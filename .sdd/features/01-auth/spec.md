@@ -1,7 +1,7 @@
-﻿# Spec: 01 – Xác thực
+# Spec: 01 – Xác thực
 
 **Bao phủ:** FR-01, FR-02, FR-03  
-**Phụ thuộc:** `00-foundation`
+**Phụ thuộc:** —
 
 ## Câu chuyện người dùng
 
@@ -25,4 +25,3 @@ Triển khai API đăng ký/đăng nhập/đăng xuất, xác minh user/phiên v
 ## Quyết định còn mở
 
 Cách lưu token (cookie/header), thời hạn access/refresh, CSRF, chính sách mật khẩu, khóa đăng nhập và khôi phục mật khẩu cần được thống nhất trong plan của slice này trước khi triển khai.
-

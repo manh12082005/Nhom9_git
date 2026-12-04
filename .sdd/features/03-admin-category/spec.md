@@ -1,7 +1,7 @@
-﻿# Spec: 03 – Quản lý danh mục Admin
+# Spec: 03 – Quản lý danh mục Admin
 
 **Bao phủ:** FR-15  
-**Phụ thuộc:** `00-foundation`; có thể làm song song với `02-catalog`
+**Phụ thuộc:** —; có thể làm song song với `02-catalog`
 
 ## Câu chuyện người dùng
 
@@ -21,4 +21,3 @@ Triển khai API liệt kê/tạo/cập nhật/ngừng sử dụng danh mục, m
 ## Quyết định còn mở
 
 Cần thống nhất xóa mềm hay cờ active, cách chuẩn hóa tên trùng và quản lý ảnh danh mục. Model Category hiện có name, description, image nhưng chưa có trường active.
-

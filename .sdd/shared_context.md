@@ -1,4 +1,4 @@
-﻿# Bloomify – Bối cảnh dự án
+# Bloomify – Bối cảnh dự án
 
 Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React và Backend Node.js/Express kết nối MongoDB qua Mongoose.
 
@@ -16,7 +16,7 @@ Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React v�
 
 ## Các lát cắt nghiệp vụ
 
-Dự án được tổ chức thành tám lát cắt tại `.sdd/features/`: foundation, authentication, public catalog, admin category, admin product, cart, order và admin order/user. Mỗi lát cắt bao gồm các phần Backend/API, database, Frontend, tích hợp và nghiệm thu cần thiết. Xem `.sdd/features/README.md` để biết thứ tự phụ thuộc.
+Dự án được tổ chức thành bảy lát cắt tại `.sdd/features/`: authentication, public catalog, admin category, admin product, cart, order và admin order/user. Mỗi lát cắt bao gồm các phần Backend/API, database, Frontend, tích hợp và nghiệm thu cần thiết. Xem `.sdd/features/README.md` để biết thứ tự phụ thuộc.
 
 Các lát cắt liên kết với nhau: sản phẩm và tồn kho do Admin quản lý được hiển thị trong catalog; sản phẩm khách chọn được đưa vào giỏ và lưu thành snapshot khi checkout; Admin xử lý đơn; khách xem trạng thái mới nhất.
 
@@ -26,4 +26,3 @@ Các lát cắt liên kết với nhau: sản phẩm và tồn kho do Admin qu�
 - Phân biệt rõ chức năng hiện có với yêu cầu dự kiến trong spec.
 - Không tự thêm nhà cung cấp thanh toán, phí giao hàng, khuyến mãi, kênh thông báo hoặc chính sách xác thực chưa được nhóm xác nhận.
 - Giữ hợp đồng API và dữ liệu nhất quán giữa các lát cắt.
-
