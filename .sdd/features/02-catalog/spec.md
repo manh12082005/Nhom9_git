@@ -1,7 +1,7 @@
-﻿# Spec: 02 – Catalog công khai
+# Spec: 02 – Catalog công khai
 
 **Bao phủ:** FR-04, FR-05, FR-06, FR-07, FR-08  
-**Phụ thuộc:** `00-foundation`; có thể làm song song với `03-admin-category`
+**Phụ thuộc:** —; có thể làm song song với `03-admin-category`
 
 ## Câu chuyện người dùng
 
@@ -23,4 +23,3 @@ Xây dựng API catalog/list/detail và các trang React công khai có kết n�
 ## Quyết định còn mở
 
 Phân trang, gallery nhiều ảnh, định dạng tiền tệ và việc tìm trong mô tả hay chỉ tên cần được thống nhất trong plan.
-

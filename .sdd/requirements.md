@@ -1,4 +1,4 @@
-﻿# Bloomify – Yêu cầu chung
+# Bloomify – Yêu cầu chung
 
 **Loại tài liệu:** Tài liệu yêu cầu sản phẩm (PRD)  
 **Trạng thái:** Bản nền để nhóm xác nhận  
@@ -72,10 +72,6 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 - **FR-17:** Admin xem danh sách/chi tiết đơn và cập nhật trạng thái theo luồng `PENDING → CONFIRMED → SHIPPING → COMPLETED`; trạng thái `CANCELLED` tuân theo quy tắc hủy do nhóm xác nhận.
 - **FR-18:** Dashboard Admin cung cấp lối tắt và số liệu tổng quan đã thống nhất về sản phẩm, tồn kho, đơn hàng và khách hàng.
 
-### Nền tảng
-
-- **FR-19:** Backend khởi động, kết nối MongoDB, cung cấp endpoint kiểm tra trạng thái và có dữ liệu mẫu phục vụ phát triển các model chính.
-
 ## 5. Yêu cầu phi chức năng
 
 - **NFR-01 – Bảo mật:** Băm password bằng bcryptjs; bảo vệ API bằng JWT; kiểm tra quyền và quyền sở hữu dữ liệu ở Backend.
@@ -102,16 +98,15 @@ Mỗi lát cắt gồm phần Backend/API/model cần thiết, giao diện Front
 
 | Lát cắt | Phạm vi | Phụ thuộc |
 |---|---|---|
-| `00-foundation` | Khởi tạo, DB, model, seed, quy ước API, health check | — |
-| `01-auth` | Đăng ký, đăng nhập, JWT, phân quyền | `00-foundation` |
-| `02-catalog` | Duyệt/tìm/lọc/sắp xếp/xem chi tiết công khai | `00-foundation` |
-| `03-admin-category` | CRUD danh mục | `00-foundation`; có thể song song với `02-catalog` |
+| `01-auth` | Đăng ký, đăng nhập, JWT, phân quyền | — |
+| `02-catalog` | Duyệt/tìm/lọc/sắp xếp/xem chi tiết công khai | — |
+| `03-admin-category` | CRUD danh mục | Có thể song song với `02-catalog` |
 | `04-admin-product` | CRUD sản phẩm | `03-admin-category` |
 | `05-cart` | Giỏ hàng Customer | `01-auth`, `02-catalog` |
 | `06-order` | Checkout, tạo đơn, lịch sử đơn của tôi | `05-cart` |
 | `07-admin-order-user` | Dashboard, tồn kho, xử lý đơn, quản lý khách | `06-order`; sử dụng auth/Admin từ `01-auth` |
 
-`00-foundation` đã có một phần khởi tạo, model và seed trong repository; cần đối chiếu checklist trước khi đánh dấu hoàn tất. Phân công thành viên là cách chia nhân lực; các lát cắt là cách tổ chức spec/plan/tasks và nghiệm thu.
+Khởi tạo dự án, kết nối database, model và seed là phần nền tảng dùng chung, không phải một feature slice riêng. Phân công thành viên là cách chia nhân lực; các lát cắt là cách tổ chức spec/plan/tasks và nghiệm thu.
 
 ## 8. Giả định và quyết định còn mở
 
@@ -137,5 +132,4 @@ Mỗi lát cắt gồm phần Backend/API/model cần thiết, giao diện Front
 
 ## 10. Liên kết đặc tả
 
-Yêu cầu chung được phân rã thành tám lát cắt trong `.sdd/features/`. Mỗi lát cắt có một `spec.md`; sau khi spec được xác nhận, bổ sung `plan.md` và `tasks.md` trong cùng thư mục.
-
+Yêu cầu chung được phân rã thành bảy lát cắt trong `.sdd/features/`. Mỗi lát cắt có một `spec.md`; sau khi spec được xác nhận, bổ sung `plan.md` và `tasks.md` trong cùng thư mục.
