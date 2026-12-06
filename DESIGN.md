@@ -1,7 +1,7 @@
 ﻿---
 version: 1
 name: Bloomify Editorial Floral Retail
-description: A refined flower shop storefront shaped by the spacious, image-led editorial rhythm of the supplied luxury retail reference. Bloomify uses a quiet black-and-white interface so bouquets, seasonal collections, and occasion photography provide the color.
+description: A refined floral retail storefront with a quiet, centered two-row shell and an expressive editorial campaign layer. Bloomify's own floral identity stays recognizable while seasonal photography, collage, type, and campaign colors create the visual drama.
 colors:
   ink: "#171614"
   body: "#45423F"
@@ -88,24 +88,24 @@ layout:
 
 ## Design Intent
 
-Bloomify should feel like a considered flower atelier presented through a premium retail magazine. Follow the reference's generous white space, restrained two-row navigation, oversized campaign photography, editorial feature grid, and carefully spaced product showcase. Translate those patterns to bouquets, seasonal flowers, and gifting occasions. Do not reproduce the reference retailer's logos, brands, product imagery, or copy.
+Bloomify should feel like a considered flower atelier presented through a premium retail magazine. Use the reference for composition only: a centered wordmark in a compact two-row white header, a fine navigation divider, a full-bleed campaign hero directly beneath it, then spacious editorial stories and a curated product showcase. Translate the structure and campaign energy into Bloomify's own floral identity. Never reproduce the reference retailer's logo, brand marks, brand names, product imagery, or copy.
 
-The interface stays quiet and legible; photography carries the color, texture, and emotion. Use near-black for primary actions and typography, warm neutral surfaces for gentle grouping, and deep botanical accents sparingly for selected states. Avoid turning every section into a card.
+Keep the shared commerce interface quiet and legible; let campaign art carry color, texture, and emotion. The token palette remains the stable foundation for navigation, controls, product information, and checkout. A campaign may introduce its own art direction and limited palette inside its hero and related editorial features without changing functional status colors or turning the whole storefront into a campaign poster. Avoid turning every section into a card.
 
 ## Page Composition
 
 ### Header
 
-- Build a compact utility header above the main navigation on desktop. Place the Bloomify wordmark centrally, with a small brand mark or service note at the left and search, account, and cart actions at the right.
-- Put the primary navigation on its own horizontal row below the utility header. Use concise Vietnamese labels such as “Hoa tươi”, “Theo dịp”, “Bộ sưu tập”, “Câu chuyện”, and “Liên hệ”.
-- Keep the header white, with a fine divider between rows. Use text links and simple line icons; avoid a heavy colored navbar or oversized menu pills.
-- On small screens, keep the wordmark and cart visible, move secondary actions into an accessible menu, and make the menu easy to dismiss.
+- Desktop header has exactly two compact white rows. The upper brand row is 68–84 px high: center the Bloomify wordmark on the viewport, place at most one quiet utility item at the far left, and balance it with search, account, and cart actions at the far right. Keep the wordmark visually centered even when the side groups have different widths; do not add a large logo lockup or promotional strip.
+- Put one minimal horizontal navigation row immediately below the brand row, 38–44 px high, separated by a 1 px `line` divider. Center five or fewer concise Vietnamese links, for example “Hoa tươi”, “Theo dịp”, “Bộ sưu tập”, “Câu chuyện”, and “Liên hệ”. Use plain text links, modest tracking, and no filled pills or oversized dropdown panels by default.
+- Keep the full header white and visually quiet. Use simple, consistently sized line icons with accessible names; expose search, account, and cart as real actions. Show the cart count when nonzero without shifting the wordmark.
+- On mobile, collapse to one compact row with menu, centered wordmark, and cart. Move search/account and primary links into a labelled, keyboard-operable drawer; provide a clear close action and preserve focus. Do not squeeze desktop navigation into a tiny horizontal strip.
 
 ### Homepage sequence
 
-1. **Campaign hero:** Use one strong, edge-to-edge floral photograph. Overlay or pair a short headline, supporting line, and one clear shopping action. Keep text contrast reliable and the bouquet as the focal point.
+1. **Campaign hero:** Place it immediately after the navigation with no announcement bar, spacer, or section heading in between. At desktop, make it full viewport width and approximately 68–82vh tall (target 560–760 px); use a full-bleed photograph or a deliberately composed floral collage. Set the campaign headline large enough to read as the dominant editorial element (desktop 72–144 px, mobile 44–72 px), with a short supporting line and one primary action. Keep copy to a compact block, position it over intentional negative space or in a defined text panel, and preserve legible contrast. The flowers or floral artwork must remain the focal point.
 2. **Occasion discovery:** Show a concise set of occasion links such as birthday, anniversary, congratulations, and opening gifts. Use small labels and crop-led imagery rather than a dense tile dashboard.
-3. **Featured editorial stories:** Use an asymmetrical image-and-copy layout for seasonal collections, flower stories, or gifting ideas. A larger feature can sit beside smaller editorial cards, matching the reference's magazine rhythm.
+3. **Featured editorial stories:** Use an asymmetrical image-and-copy layout for seasonal collections, flower stories, or gifting ideas. A larger feature can sit beside smaller editorial cards, using generous whitespace and the reference's magazine rhythm. Allow campaign-specific colors and expressive floral compositions in this editorial band while keeping typography and links legible.
 4. **New and popular bouquets:** Center a restrained section heading above a horizontal product rail on a soft neutral ground. Each product entry shows a consistent image, name, price, and an obvious detail/add action. Keep the track usable by touch, mouse, and keyboard.
 5. **Shop by flower or collection:** Present a spacious image grid with varied but aligned image proportions. Keep captions short and make the entire image-and-title unit clickable.
 6. **Flower care or Bloomify story:** Use editorial photography and concise useful content. Do not add unsupported claims about sourcing, freshness, delivery, or customer satisfaction.
@@ -116,7 +116,8 @@ The interface stays quiet and legible; photography carries the color, texture, a
 - Product listing pages use a clear title, category/filter controls, sort control, and a responsive image-first grid.
 - On desktop, show 3–4 products per row depending on viewport width; on tablet, 2; on narrow mobile, 2 compact columns only when product names and prices remain readable, otherwise 1.
 - Keep product images visually consistent with `object-fit: cover` and a stable aspect ratio. Avoid text overlays on bouquet photos.
-- Product detail pages pair a large image gallery with name, price, description, stock availability, quantity selection, and the primary “Thêm vào giỏ” action. On mobile, stack imagery before purchase details and keep the purchase action easy to reach.
+- Product detail pages pair a large image gallery with name, price, description, quantity selection, and the primary “Thêm vào giỏ” action. Customer-facing catalog and product detail surfaces only present Available products, so do not add an unnecessary availability badge there. Admin product tools show both Available and Unavailable states as text labels. Never display or imply a numeric stock count. On mobile, stack imagery before purchase details and keep the purchase action easy to reach.
+- Keep cart and checkout visually calm and task-focused: clear line items, quantity controls, prices, totals, recipient/address fields, validation, and a persistent primary next action. Do not carry campaign collage, oversized display type, or low-contrast art treatments into forms or order summaries.
 - Search, category filtering, price sorting, and empty results must remain visible and understandable as real catalog controls, not decorative chips.
 
 ## Color Use
@@ -126,8 +127,8 @@ The interface stays quiet and legible; photography carries the color, texture, a
 - **Body (`#45423F`)** is for product descriptions and editorial copy; **muted (`#817C76`)** is reserved for secondary labels and metadata.
 - **Canvas soft (`#F6F5F2`)** and **canvas warm (`#F1EEE8`)** distinguish occasional product rails or editorial sections without creating a checkerboard of backgrounds.
 - **Accent (`#6B302F`)** is a controlled floral note for active navigation, selected filters, and small highlights. Do not use it as a large page background.
-- **Botanical (`#53634D`)** is for clear stock or care-related states, never as a substitute for text labels.
-- Meet WCAG AA contrast for text and controls. Never use color alone to signal stock, selection, validation, or order state.
+- **Botanical (`#53634D`)** may support an availability or care-related state, never as a substitute for a text label. Availability is a business state (`Available`/`Unavailable`), not a quantity inventory indicator.
+- Meet WCAG AA contrast for text and controls. Never use color alone to signal availability, selection, validation, or order state.
 
 ## Typography
 
@@ -138,10 +139,11 @@ The interface stays quiet and legible; photography carries the color, texture, a
 
 ## Imagery and Art Direction
 
-- Use real bouquet and flower photography with tactile detail, natural light, and carefully composed negative space. Images should feel like a florist's seasonal editorial, not generic marketplace thumbnails.
-- Campaign photography may be wide and immersive; feature stories use consistent landscape crops; product cards use a consistent portrait or square crop across the same collection.
+- Use real bouquet and flower photography with tactile detail, natural light, and deliberate composition. Images should feel like a florist's seasonal editorial, not generic marketplace thumbnails.
+- Campaign art may be cinematic, unusually close-cropped, richly colored, or assembled as an artistic floral collage. Combine flower photography, botanical forms, wrapping textures, and graphic shapes when they support one clear campaign idea. Preserve a Bloomify signature through floral subject matter, wordmark, and restrained interface chrome; do not imitate a luxury house's recognizable campaign devices.
+- Campaign photography may be wide and immersive; feature stories use consistent landscape crops; product cards use a consistent portrait or square crop across the same collection. Keep product imagery truthful to the actual arrangement and easy to inspect.
 - Keep backgrounds, vessel details, and wrapping visible when they help customers understand the arrangement. Avoid cropping off the bouquet itself.
-- Preserve natural flower colors. Do not add heavy filters, artificial color overlays, floating decorative petals, or unrelated lifestyle stock photos.
+- Preserve natural flower colors in product imagery. Campaign artwork may use expressive color grading, graphic color fields, and collage composition when the treatment is intentional and does not misrepresent the product itself. Avoid random floating petals, generic gradients, and unrelated lifestyle stock photos.
 - Use descriptive alt text for meaningful product imagery. Decorative backgrounds receive empty alt text.
 - Until real Bloomify photography is available, use clearly replaceable sample assets; do not imply sample arrangements are live inventory.
 
@@ -157,7 +159,7 @@ The interface stays quiet and legible; photography carries the color, texture, a
 ### Product cards
 
 - Photography leads, with no permanent border or shadow. Place product name and price beneath the image on white.
-- Keep a consistent image ratio and align names/prices across a row. Use a visible stock state where inventory matters.
+- Keep a consistent image ratio and align names/prices across a row. Where a status is relevant, show the business availability state in words; never show a stock count or imply a quantity remaining.
 - Quick add may appear as a compact button beneath the product information or on deliberate hover, but must remain available to touch and keyboard users.
 
 ### Editorial cards
@@ -173,7 +175,7 @@ The interface stays quiet and legible; photography carries the color, texture, a
 
 ### Status and feedback
 
-- Show inline feedback for stock, cart updates, form errors, and order state. Pair each status color with text or an icon and announce dynamic updates accessibly.
+- Show inline feedback for availability changes, cart updates, form errors, and order state. Pair each status color with text or an icon and announce dynamic updates accessibly.
 - Loading states should preserve the page's image and text geometry to reduce layout shift. Empty states should offer a useful next step back to the catalog.
 
 ## Motion
@@ -184,10 +186,10 @@ The interface stays quiet and legible; photography carries the color, texture, a
 
 ## Responsive Behavior
 
-- **Wide desktop (≥ 1200 px):** keep both header rows, wide hero imagery, asymmetrical editorial layout, and 3–4 column product grids.
-- **Tablet (768–1199 px):** reduce page gutters, simplify the utility header, and use 2–3 columns for catalog items.
-- **Mobile (< 768 px):** compact header, one-column editorial features, touch-scroll occasion/product rails, and 1–2 catalog columns based on legibility. Use 20 px side gutters and 64 px between major sections.
-- Never rely on hover to reveal product names, price, stock, or purchase controls.
+- **Wide desktop (≥ 1200 px):** keep both compact header rows, centered wordmark, full-width 68–82vh hero, asymmetrical editorial layout, and 3–4 column product grids.
+- **Tablet (768–1199 px):** retain the centered wordmark and two-row header while reducing navigation gaps and page gutters; use a hero crop composed for the available width and 2–3 catalog columns.
+- **Mobile (< 768 px):** use the single-row compact header and menu drawer; place a full-width campaign image immediately below it, with a deliberate portrait crop or stacked image/text treatment. Use one-column editorial features, touch-scroll occasion/product rails, and 1–2 catalog columns based on legibility. Keep 20 px side gutters for text and 64 px between major sections.
+- Never rely on hover to reveal product names, prices, availability labels in Admin, or purchase controls.
 - Prevent horizontal overflow; carousels scroll within their section and expose accessible previous/next controls.
 
 ## Accessibility
@@ -204,7 +206,7 @@ The interface stays quiet and legible; photography carries the color, texture, a
 - Let high-quality floral photography establish the mood and lead each major section.
 - Preserve the reference's generous whitespace, restrained navigation, editorial features, and curated product showcase.
 - Make occasion discovery and add-to-cart actions easy to locate.
-- Keep product data, price, stock, and order information honest and legible.
+- Keep product data, price, business availability, and order information honest and legible; never imply inventory quantity.
 - Reuse spacing, image ratios, and type roles consistently across the storefront.
 
 ### Avoid
