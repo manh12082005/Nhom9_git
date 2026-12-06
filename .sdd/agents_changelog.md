@@ -10,3 +10,10 @@
 | 2026-12-04 | Việt hóa tài liệu Markdown trong `.sdd/`; giữ nguyên mã FR, tên feature, role và định danh kỹ thuật. |
 
 | 2026-12-04 | Gỡ `00-foundation` khỏi danh sách feature; giữ phần thiết lập/model/seed là nền tảng dùng chung. |
+| 2026-12-06 | Cập nhật FR-08: trang chi tiết hiển thị trạng thái hoa `Available`/`Unavailable` thay cho thông tin tồn kho. |
+
+| 2026-12-06 | Quy định Admin bật/tắt trạng thái khả dụng; catalog khách chỉ hiển thị hoa Available, giỏ hàng và checkout xác thực trạng thái thay vì tồn kho cố định. |
+| 2026-12-06 | Bổ sung quy ước code cho Frontend/Backend/API và cập nhật hướng dẫn agent về kiểm tra cấu trúc, tái sử dụng, phạm vi refactor và xử lý xung đột. |
+| 2026-12-06 | Chuẩn hóa FR-10, FR-15, FR-17, FR-18 và các spec giỏ hàng, danh mục, checkout, Admin theo nghiệp vụ đã chốt; giữ các lựa chọn còn mở để nhóm xác nhận. |
+
+| 2026-12-06 | Reorganized specifications into 12 `feat-*` features across four domains; refreshed the index and SDD references. |

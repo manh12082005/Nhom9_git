@@ -68,10 +68,10 @@ Seed only an explicitly approved disposable development database: `npm run seed`
 
 ## 6. Code conventions
 
-- Follow `.sdd/constitution.md`; do not duplicate its rules here.
-- Backend is CommonJS (`require`/`module.exports`); do not mix in `import`/`export`.
-- Frontend follows its existing ES module convention.
-- Use PascalCase for React components and camelCase for JavaScript functions/variables. Keep API paths kebab-case.
+- Follow `.sdd/constraints/coding-conventions.md` for naming, React, Backend, API, and code organization rules; do not duplicate that document here.
+- Inspect the current repository and nearby source before creating files. Reuse existing components, utilities, services, and patterns; do not create parallel implementations.
+- Follow the approved feature plan and current architecture. Do not create unapproved layers, rename files, or restructure folders. Do not refactor unrelated code to conform to a new convention.
+- If existing code conflicts with a documented convention, preserve behavior, report the specific conflict, and propose a scoped resolution; do not silently rename or restructure.
 - Document API request/response and error behavior in the feature plan; use one consistent contract within the slice.
 - Do not add dependencies, hard-code secrets, or change a data model without an approved plan/spec.
 

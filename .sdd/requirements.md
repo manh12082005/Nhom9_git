@@ -6,7 +6,7 @@
 
 ## 1. Mục tiêu và bối cảnh
 
-Bloomify là website bán hoa trực tuyến. Khách hàng hiện thường cần đến cửa hàng hoặc liên hệ riêng để xem mẫu, hỏi giá và chọn hoa. Bloomify tập trung thông tin sản phẩm vào catalog trực tuyến để khách tìm kiếm, xem chi tiết, đặt hàng và theo dõi tiến độ. Admin sử dụng khu vực quản trị để duy trì catalog, tồn kho, tài khoản khách và đơn hàng.
+Bloomify là website bán hoa trực tuyến. Khách hàng hiện thường cần đến cửa hàng hoặc liên hệ riêng để xem mẫu, hỏi giá và chọn hoa. Bloomify tập trung thông tin sản phẩm vào catalog trực tuyến để khách tìm kiếm, xem chi tiết, đặt hàng và theo dõi tiến độ. Admin sử dụng khu vực quản trị để duy trì catalog, trạng thái khả dụng của hoa, tài khoản khách và đơn hàng.
 
 Mục tiêu là cung cấp hành trình mua hoa dễ hiểu từ lúc khám phá sản phẩm đến khi đặt hàng, đồng thời giúp cửa hàng quản lý thông tin sản phẩm và đơn hàng tập trung.
 
@@ -14,7 +14,7 @@ Mục tiêu là cung cấp hành trình mua hoa dễ hiểu từ lúc khám phá
 
 - **Visitor (khách truy cập):** Chưa đăng nhập; được xem catalog, tìm kiếm/lọc và xem chi tiết sản phẩm.
 - **Customer (khách hàng):** Đăng ký/đăng nhập, quản lý giỏ, đặt hàng và xem các đơn thuộc tài khoản của mình.
-- **Admin (quản trị viên):** Quản lý danh mục/sản phẩm, tồn kho, xem/cập nhật đơn và tra cứu tài khoản khách.
+- **Admin (quản trị viên):** Quản lý danh mục/sản phẩm và trạng thái khả dụng của hoa, xem/cập nhật đơn và tra cứu tài khoản khách.
 
 Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không thay thế cho việc phân quyền API.
 
@@ -27,7 +27,7 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 - Catalog công khai: xem sản phẩm, tìm theo tên, lọc theo danh mục, sắp xếp giá và xem chi tiết.
 - Admin tạo/xem/sửa/ngừng sử dụng danh mục và sản phẩm.
 - Customer quản lý giỏ, checkout bằng thông tin giao hàng và xem đơn/trạng thái của mình.
-- Dashboard Admin cơ bản, điều chỉnh tồn kho, quản lý trạng thái đơn, tra cứu/quản lý tài khoản khách.
+- Dashboard Admin cơ bản, quản lý trạng thái khả dụng của hoa, quản lý trạng thái đơn, tra cứu/quản lý tài khoản khách.
 - Giao diện web thích ứng trên máy tính, máy tính bảng và điện thoại.
 
 ### Ngoài phạm vi hoặc chưa được xác nhận
@@ -47,36 +47,54 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 
 ### Catalog sản phẩm
 
-- **FR-04:** Visitor/Customer xem danh sách sản phẩm đang kinh doanh với tên, hình ảnh và giá.
+- **FR-04:** Visitor/Customer xem danh sách hoa đang khả dụng với tên, hình ảnh và giá. Hoa không khả dụng không xuất hiện trong catalog khách hàng.
 - **FR-05:** Người dùng tìm sản phẩm theo toàn bộ hoặc một phần tên.
 - **FR-06:** Người dùng lọc sản phẩm theo danh mục.
 - **FR-07:** Người dùng sắp xếp sản phẩm theo giá tăng dần hoặc giảm dần.
-- **FR-08:** Trang chi tiết hiển thị mô tả, giá, hình ảnh, danh mục và tình trạng tồn kho.
+- **FR-08:** Trang chi tiết hoa đang khả dụng hiển thị mô tả, giá, hình ảnh và danh mục.
 
 ### Giỏ hàng
 
-- **FR-09:** Customer thêm sản phẩm còn khả dụng vào giỏ hàng.
-- **FR-10:** Customer thay đổi số lượng trong giỏ; số lượng phải là số nguyên dương và không vượt tồn kho khả dụng.
+- **FR-09:** Customer chỉ thêm hoa đang khả dụng vào giỏ hàng.
+- **FR-10:** Bloomify quản lý trạng thái kinh doanh, không quản lý tồn kho theo số lượng.
+  - Admin đặt thủ công `Available`/`Unavailable`; trạng thái không biểu thị số hoa còn trong kho.
+  - Mỗi dòng giỏ có số lượng nguyên dương từ 1 đến N. N đề xuất là 20 hoặc 50 sản phẩm mỗi dòng và cần nhóm xác nhận; giới hạn này chống nhập sai/đơn ảo, không liên quan tồn kho.
+  - Chỉ hoa `Available` mới được thêm vào giỏ.
+  - Nếu hoa chuyển sang `Unavailable` sau khi đã vào giỏ, giỏ vẫn hiển thị dòng với nhãn “Hiện không có sẵn”. Checkout bị chặn cho đến khi Customer xóa dòng đó.
+  - Backend kiểm tra lại trạng thái ở thời điểm Customer bấm đặt hàng. Sau khi đơn tạo thành công, trạng thái hoa thay đổi về sau không ảnh hưởng đơn.
 - **FR-11:** Customer xóa sản phẩm khỏi giỏ và xem tạm tính/tổng tiền hàng.
 
 ### Đơn hàng
 
-- **FR-12:** Customer xác nhận đặt hàng với thông tin người nhận và địa chỉ giao hàng; hệ thống kiểm tra lại giá và tồn kho.
+- **FR-12:** Customer xác nhận đặt hàng với thông tin người nhận và địa chỉ giao hàng; hệ thống kiểm tra lại giá và trạng thái khả dụng của từng hoa.
 - **FR-13:** Customer xem danh sách, chi tiết và trạng thái các đơn thuộc tài khoản của mình.
 
 ### Quản trị
 
-- **FR-14:** Admin tạo, xem, sửa và ngừng kinh doanh sản phẩm; dữ liệu gồm tên, mô tả, giá, ảnh, danh mục và tồn kho ban đầu.
-- **FR-15:** Admin tạo, xem, sửa và ngừng sử dụng danh mục mà không làm mất liên kết của sản phẩm đang tham chiếu.
+- **FR-14:** Admin tạo, xem, sửa và ngừng kinh doanh sản phẩm; dữ liệu gồm tên, mô tả, giá, ảnh, danh mục và trạng thái khả dụng (`Available`/`Unavailable`). Admin xem được cả hai trạng thái và chủ động thay đổi trạng thái; chỉ hoa `Available` xuất hiện trong catalog khách hàng.
+- **FR-15:** Danh mục có trạng thái `Active`/`Inactive`.
+  - Admin ngừng sử dụng bằng cách chuyển sang `Inactive`; không xóa vật lý và giữ nguyên liên kết `category_id` của sản phẩm.
+  - Admin vẫn xem và sửa được sản phẩm thuộc danh mục `Inactive`, nhưng không tạo sản phẩm mới vào danh mục đó.
+  - Danh mục `Inactive` không xuất hiện trong bộ lọc; chuyển lại `Active` khôi phục hành vi hiển thị theo chính sách đã chọn.
+  - Cách hiển thị sản phẩm thuộc danh mục `Inactive` trong catalog tổng/tìm kiếm đang chờ nhóm chọn phương án A/B ở mục quyết định còn mở.
 - **FR-16:** Admin tra cứu thông tin cơ bản và quản lý trạng thái tài khoản khách theo chính sách đã thống nhất; không xem thông tin xác thực.
-- **FR-17:** Admin xem danh sách/chi tiết đơn và cập nhật trạng thái theo luồng `PENDING → CONFIRMED → SHIPPING → COMPLETED`; trạng thái `CANCELLED` tuân theo quy tắc hủy do nhóm xác nhận.
-- **FR-18:** Dashboard Admin cung cấp lối tắt và số liệu tổng quan đã thống nhất về sản phẩm, tồn kho, đơn hàng và khách hàng.
+- **FR-17:** Admin xem danh sách/chi tiết đơn và cập nhật trạng thái theo luồng một chiều `PENDING → CONFIRMED → SHIPPING → COMPLETED`; `COMPLETED` và `CANCELLED` là trạng thái cuối, không chuyển ngược. Quy tắc hủy:
+  - `PENDING`: Customer và Admin được hủy.
+  - `CONFIRMED`: Customer không được hủy và cần liên hệ cửa hàng; Admin được hủy và phải nhập lý do.
+  - `SHIPPING`: Customer không được hủy; quyền Admin hủy đang chờ xác nhận.
+  - `COMPLETED`: Customer và Admin không được hủy.
+  - Mọi thao tác hủy ghi nhận lý do, người hủy và thời điểm; lý do bắt buộc khi Admin hủy đơn `CONFIRMED`. `CANCELLED` là trạng thái cuối. Chỉ chuyển sang trạng thái kế tiếp trong luồng; không cho chuyển ngược. Nếu Admin thao tác nhầm, tạo đơn mới, không đảo trạng thái. Nhánh hủy là `PENDING/CONFIRMED → CANCELLED` theo quyền ở trên.
+- **FR-18:** Dashboard Admin cung cấp lối tắt và tối thiểu các số liệu:
+  1. Tổng sản phẩm `Available` và `Unavailable`.
+  2. Số đơn theo từng trạng thái: `PENDING`, `CONFIRMED`, `SHIPPING`, `COMPLETED`, `CANCELLED`.
+  3. Số tài khoản khách đang hoạt động và bị vô hiệu hóa.
+  Doanh thu là chỉ số chưa được chốt.
 
 ## 5. Yêu cầu phi chức năng
 
 - **NFR-01 – Bảo mật:** Băm password bằng bcryptjs; bảo vệ API bằng JWT; kiểm tra quyền và quyền sở hữu dữ liệu ở Backend.
-- **NFR-02 – Kiểm tra dữ liệu:** Kiểm tra input tại Backend; giá/tồn kho không âm, số lượng là số nguyên dương, tham chiếu dữ liệu phải hợp lệ.
-- **NFR-03 – Toàn vẹn dữ liệu:** Kiểm tra lại giá/tồn kho khi đặt; snapshot đơn giữ nguyên sau khi catalog thay đổi; không tạo đơn trùng khi gửi lặp.
+- **NFR-02 – Kiểm tra dữ liệu:** Kiểm tra input tại Backend; giá không âm, trạng thái khả dụng thuộc `Available`/`Unavailable`, số lượng mỗi dòng giỏ là số nguyên từ 1 đến N sau khi N được xác nhận, tham chiếu dữ liệu phải hợp lệ.
+- **NFR-03 – Toàn vẹn dữ liệu:** Backend kiểm tra lại giá và trạng thái khả dụng khi đặt; không tạo đơn nếu có dòng `Unavailable`; snapshot đơn giữ nguyên sau khi trạng thái sản phẩm thay đổi; không tạo đơn trùng khi gửi lặp.
 - **NFR-04 – Riêng tư:** Không trả password/hash/secret/token nhạy cảm; Customer không thể đọc dữ liệu của Customer khác.
 - **NFR-05 – Thích ứng màn hình:** Các luồng cốt lõi sử dụng được trên máy tính, máy tính bảng và điện thoại; nhóm sẽ thống nhất viewport cụ thể khi thiết kế.
 - **NFR-06 – Khả năng tiếp cận:** Điều khiển chính hỗ trợ bàn phím; trạng thái có nhãn chữ; form có nhãn và lỗi dễ hiểu; ảnh nội dung có alt phù hợp.
@@ -92,33 +110,41 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 - Phát triển/tích hợp Frontend và Backend theo từng lát cắt dọc có thể nghiệm thu; không chờ làm xong toàn bộ Backend mới nối Frontend.
 - Quy ước code và quy trình nhóm được ghi trong `.sdd/constitution.md`.
 
-## 7. Các lát cắt và thứ tự phụ thuộc
+## 7. Features and dependency order
 
-Mỗi lát cắt gồm phần Backend/API/model cần thiết, giao diện Frontend, tích hợp và tiêu chí nghiệm thu.
+Each feature is a vertical scope covering the required Backend/API/model, Frontend, integration, and acceptance criteria. See the [feature index](features/README.md) for the individual specifications.
 
-| Lát cắt | Phạm vi | Phụ thuộc |
+| Feature | Scope | Dependencies |
 |---|---|---|
-| `01-auth` | Đăng ký, đăng nhập, JWT, phân quyền | — |
-| `02-catalog` | Duyệt/tìm/lọc/sắp xếp/xem chi tiết công khai | — |
-| `03-admin-category` | CRUD danh mục | Có thể song song với `02-catalog` |
-| `04-admin-product` | CRUD sản phẩm | `03-admin-category` |
-| `05-cart` | Giỏ hàng Customer | `01-auth`, `02-catalog` |
-| `06-order` | Checkout, tạo đơn, lịch sử đơn của tôi | `05-cart` |
-| `07-admin-order-user` | Dashboard, tồn kho, xử lý đơn, quản lý khách | `06-order`; sử dụng auth/Admin từ `01-auth` |
+| `feat-auth-register` | Customer registration | — |
+| `feat-auth-session` | Login, JWT session, logout | Registration contract |
+| `feat-auth-access-control` | Customer/Admin authorization | Session |
+| `feat-catalog-browsing` | Public catalog and product detail | Product availability contract |
+| `feat-catalog-search-filter-sort` | Search, category filter, price sorting | Catalog browsing |
+| `feat-customer-cart` | Customer cart | Auth, catalog |
+| `feat-customer-order` | Checkout and customer order history | Cart |
+| `feat-admin-category-management` | Category management | Admin access; can progress alongside catalog |
+| `feat-admin-product-management` | Product CRUD and availability | Category management |
+| `feat-admin-customer-management` | Customer account management | Admin access |
+| `feat-admin-order-management` | Admin order processing | Customer orders, Admin access |
+| `feat-admin-dashboard` | Dashboard metrics and shortcuts | Admin product/customer/order data |
 
-Khởi tạo dự án, kết nối database, model và seed là phần nền tảng dùng chung, không phải một feature slice riêng. Phân công thành viên là cách chia nhân lực; các lát cắt là cách tổ chức spec/plan/tasks và nghiệm thu.
+Project setup, database connection, shared models, and seed data are shared foundations rather than a separate feature. Feature ownership is a documentation and delivery boundary, not a team assignment.
 
 ## 8. Giả định và quyết định còn mở
 
 - Khách chưa đăng nhập được duyệt catalog; giỏ hàng yêu cầu đăng nhập.
-- JWT là cơ chế xác thực dự kiến; vị trí lưu token, thời hạn, refresh và CSRF cần được chốt trong `01-auth`.
-- Thời điểm giữ/trừ tồn kho khi checkout hoặc khi Admin xác nhận, và việc hoàn tồn khi hủy, cần chốt giữa `06-order` và `07-admin-order-user`.
+- JWT là cơ chế xác thực dự kiến; vị trí lưu token, thời hạn, refresh và CSRF cần được chốt trong `feat-auth-session`.
+- Bloomify không quản lý tồn kho theo số lượng; trạng thái kinh doanh do Admin điều khiển.
+- **[Cần xác nhận – FR-10]** Chọn giới hạn tối đa N cho mỗi dòng giỏ: N = 20 hoặc N = 50. Giới hạn này chỉ chống nhập sai/đơn ảo, không đại diện tồn kho.
 - COD hay phương thức thanh toán khác chưa được xác nhận.
-- Khi xóa danh mục đang được dùng, cần chặn hoặc yêu cầu chuyển sản phẩm trước; mặc định phải bảo toàn liên kết.
+- Danh mục `Inactive` không bị xóa vật lý; liên kết sản phẩm được giữ.
+- **[Cần xác nhận – FR-15]** Chọn quy tắc hiển thị sản phẩm thuộc danh mục `Inactive`: **A (khuyến nghị):** sản phẩm vẫn hiện trong catalog tổng và tìm kiếm, chỉ bỏ danh mục khỏi bộ lọc; hoặc **B:** ẩn toàn bộ sản phẩm thuộc danh mục đó khỏi catalog.
 - Hình ảnh sản phẩm hiện lưu dưới dạng URL; quy trình upload file chưa được xác nhận.
-- Việc Customer tự hủy đơn và trạng thái nào cho phép hủy cần được quyết định.
 - Quản lý khách hàng ưu tiên khóa/mở tài khoản thay vì xóa vật lý; cần xác nhận chính sách.
-- Ngưỡng tồn thấp, số liệu Dashboard, phân trang và định dạng tiền tệ cần được thống nhất.
+- **[Cần xác nhận – FR-17]** Admin có được hủy đơn `SHIPPING` khi giao thất bại không; nếu có, chốt cách ghi nhận riêng.
+- **[Cần xác nhận – FR-18]** Dashboard có hiển thị doanh thu không. Nếu có, công thức đề xuất là tổng (đơn giá snapshot × số lượng) của đơn `COMPLETED`; cần chốt có tính phí ship/giảm giá không, dùng ngày hoàn thành hay ngày đặt và múi giờ `GMT+7`. `CONFIRMED`/`SHIPPING` có thể là chỉ số “doanh thu dự kiến” riêng, chưa phải doanh thu đã chốt.
+- Phân trang và định dạng tiền tệ cần được thống nhất.
 - Nhóm chưa cung cấp hạn chót và mục tiêu hiệu năng định lượng.
 
 ## 9. Thuật ngữ
@@ -132,4 +158,4 @@ Khởi tạo dự án, kết nối database, model và seed là phần nền t�
 
 ## 10. Liên kết đặc tả
 
-Yêu cầu chung được phân rã thành bảy lát cắt trong `.sdd/features/`. Mỗi lát cắt có một `spec.md`; sau khi spec được xác nhận, bổ sung `plan.md` và `tasks.md` trong cùng thư mục.
+Yêu cầu chung được phân rã thành 12 feature trong `.sdd/features/`. Mỗi feature có một `spec.md`; sau khi spec được xác nhận, bổ sung `plan.md` và `tasks.md` trong cùng thư mục.

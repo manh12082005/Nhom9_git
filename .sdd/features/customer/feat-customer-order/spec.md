@@ -1,0 +1,120 @@
+# Đặc tả tính năng: Checkout và đơn hàng Customer
+
+**Feature ID:** `feat-customer-order`  
+**FR gốc:** FR-12, FR-13  
+**Trạng thái:** TARGET; Order model tồn tại nhưng luồng checkout/history chưa được triển khai.
+
+## 1. Tổng quan tính năng và bối cảnh nghiệp vụ
+
+Customer gửi thông tin giao hàng để đặt các hoa trong giỏ, sau đó xem danh sách và chi tiết đơn của mình. Checkout lấy giá hiện hành và xác minh lại trạng thái khả dụng tại thời điểm bấm đặt; khi đơn đã tạo, thay đổi availability không sửa snapshot đơn.
+
+## 2. Phạm vi
+
+- Backend/API: kiểm tra cart/customer/address/giá/availability, tạo đơn và cung cấp history/detail theo ownership.
+- Frontend: form địa chỉ giao hàng, review cart, phản hồi thành công/lỗi, danh sách/chi tiết/trạng thái đơn.
+- Tích hợp: cart, auth, Product availability, Order Admin status lifecycle.
+- Dữ liệu: lưu snapshot name/price/quantity, amount, address, status theo model hiện có; metadata bổ sung chỉ theo plan.
+- Nghiệm thu: không tạo đơn từ stale/unavailable cart; Customer chỉ đọc đơn mình.
+
+## 3. Ngoài phạm vi
+
+- Thanh toán trực tuyến/COD/hoàn tiền/phí ship/giảm giá chưa xác nhận.
+- Admin search/status/cancellation workflow: `feat-admin-order-management` sở hữu FR-17.
+- Email/SMS/push, cam kết thời gian giao.
+
+## 4. Tác nhân và tóm tắt phân quyền
+
+| Tác nhân | Quyền |
+|---|---|
+| Customer | Checkout và xem đơn thuộc tài khoản mình. |
+| Visitor | Không checkout theo yêu cầu cart cần đăng nhập. |
+| Admin | Xử lý trạng thái ở feature Admin; không sở hữu history Customer. |
+
+## 5. Câu chuyện người dùng và kiểm thử độc lập
+
+### Story ORD-1 — Đặt giỏ hàng
+
+Với tư cách Customer, tôi muốn xác nhận giỏ cùng thông tin giao hàng để cửa hàng nhận đơn hoa.
+
+**Kiểm thử độc lập:** tạo cart có product `Available`, gửi địa chỉ hợp lệ theo contract plan, kiểm tra một Order snapshot được tạo; lặp với `Unavailable`.
+
+**Kịch bản chấp nhận:**
+
+- **Given** cart không rỗng, mọi hoa `Available` và thông tin giao hàng hợp lệ, **When** Customer bấm đặt, **Then** tạo một đơn `PENDING` với snapshot và tổng tiền theo contract.
+- **Given** giá thay đổi hoặc có hoa `Unavailable`, **When** Backend xác minh tại thời điểm bấm đặt, **Then** không tạo đơn và yêu cầu Customer xử lý lại cart.
+- **Given** đơn đã tạo, hoa trong đơn đổi thành `Unavailable`, **When** Customer xem history, **Then** snapshot/đơn không bị thay đổi bởi catalog.
+
+### Story ORD-2 — Xem lịch sử/chi tiết
+
+Với tư cách Customer, tôi muốn xem đơn đã đặt để kiểm tra sản phẩm và trạng thái xử lý.
+
+**Kiểm thử độc lập:** tạo đơn cho Customer A/B; A xem đơn mình và thử ID của B.
+
+**Kịch bản chấp nhận:**
+
+- **Given** Customer có đơn, **When** mở history/detail của mình, **Then** thấy snapshot và trạng thái mới nhất.
+- **Given** Customer khác yêu cầu đơn đó, **When** Backend kiểm tra ownership, **Then** dữ liệu đơn không bị tiết lộ.
+
+## 6. Trường hợp biên
+
+- Cart rỗng, address thiếu/không hợp lệ, Product không tồn tại/Unavailable: không tạo Order.
+- Giá/availability thay đổi giữa cart read và commit: Backend kiểm tra lại; atomicity/transaction design cần plan.
+- Request retry/time-out: không tạo đơn trùng theo NFR-03; idempotency contract chưa được định nghĩa.
+- Customer yêu cầu ID không tồn tại hoặc thuộc người khác: không lộ đơn.
+- Order status đổi sau khi tải history: lần truy vấn mới hiển thị trạng thái hiện tại; snapshot không đổi.
+
+## 7. Quy tắc nghiệp vụ
+
+- **BR-ORD-001 [TARGET]**: Checkout xác minh giá và availability server-side ngay lúc đặt. Nguồn: FR-12.
+- **BR-ORD-002 [TARGET]**: Không tạo đơn nếu bất kỳ cart line nào `Unavailable`; áp dụng FR-10/12.
+- **BR-ORD-003 [TARGET]**: Availability đổi sau tạo đơn không ảnh hưởng đơn đã tạo.
+- **BR-ORD-004 [TARGET]**: Customer chỉ đọc đơn của chính mình. Nguồn: FR-13/NFR-04.
+- **BR-ORD-005 [TARGET]**: Order lưu snapshot tên/giá/số lượng; thay đổi catalog không sửa snapshot.
+
+## 8. Yêu cầu chức năng
+
+- **FR-ORD-001 [TARGET | FR-12]**: Customer gửi checkout với thông tin người nhận/địa chỉ giao hàng.
+- **FR-ORD-002 [TARGET | FR-12]**: Backend revalidate giá và `Available` tại lúc đặt; không tạo đơn nếu cart rỗng hoặc có dòng invalid/unavailable.
+- **FR-ORD-003 [TARGET | FR-12]**: Đơn tạo thành công có trạng thái ban đầu `PENDING` và snapshot item.
+- **FR-ORD-004 [TARGET | FR-13]**: Customer xem danh sách đơn thuộc tài khoản mình.
+- **FR-ORD-005 [TARGET | FR-13]**: Customer xem chi tiết/snapshot/trạng thái mới nhất của đơn mình.
+- **FR-ORD-006 [TARGET | NFR-03]**: Retry checkout không tạo đơn trùng; cách idempotency được chốt trong plan.
+
+## 9. Yêu cầu phi chức năng
+
+- **NFR-ORD-001 [TARGET]**: Backend kiểm tra ownership và dữ liệu/availability; không tin giá/tổng do client cung cấp. Nguồn: NFR-01/03/04.
+- **NFR-ORD-002 [TARGET]**: Giữ toàn vẹn order snapshot khi catalog đổi. Nguồn: NFR-03.
+- **NFR-ORD-003 [TARGET]**: Các lỗi cart/address/order có thể hướng dẫn xử lý mà không lộ dữ liệu nội bộ. Nguồn: NFR-07.
+
+## 10. Thực thể chính
+
+- **Cart [AS-BUILT]:** user và item product/quantity.
+- **Order [AS-BUILT]:** model hiện lưu user, snapshot item name/price/quantity, total amount, shippingAddress và status enum.
+- **Address contract [NEEDS CLARIFICATION]:** requirements yêu cầu người nhận/địa chỉ nhưng model hiện chỉ có một field `shippingAddress`; không suy diễn subfields.
+- **Payment [NEEDS CLARIFICATION]:** không có phương thức được chọn.
+
+## 11. Tiêu chí thành công
+
+- **SC-ORD-001 [TARGET]**: Checkout hợp lệ tạo đúng một `PENDING` order với snapshot.
+- **SC-ORD-002 [TARGET]**: Cart có hoa `Unavailable`, giá invalid hoặc address sai không tạo đơn.
+- **SC-ORD-003 [TARGET]**: Catalog state đổi sau tạo không sửa Order snapshot.
+- **SC-ORD-004 [TARGET]**: Customer không thể đọc đơn của Customer khác.
+
+## 12. Giả định
+
+- **[AS-BUILT]** Cart/Order Mongoose models tồn tại.
+- **[TARGET]** Cart yêu cầu đăng nhập và checkout dùng cart server-side theo data model; cụ thể API cần plan xác nhận.
+- **[NEEDS CLARIFICATION]** Payment, shipping cost, address fields, transaction/idempotency implementation.
+
+## 13. Phụ thuộc
+
+- `feat-customer-cart` cung cấp cart contract và availability error state.
+- `feat-auth-session`/`feat-auth-access-control` cung cấp Customer identity và ownership.
+- `feat-admin-order-management` tiêu thụ Order/status contract để xử lý sau checkout.
+
+## 14. Câu hỏi mở
+
+- **Q-ORD-001 [NEEDS CLARIFICATION]** Thanh toán nào nằm trong demo, nếu có?
+- **Q-ORD-002 [NEEDS CLARIFICATION]** Các trường người nhận/địa chỉ và phí ship/discount là gì?
+- **Q-ORD-003 [NEEDS CLARIFICATION]** Chống gửi lặp dùng idempotency key hay cơ chế nào?
+- **Q-ORD-004 [NEEDS CLARIFICATION]** Giao dịch ghi order/cart cần transaction semantics nào?

@@ -15,7 +15,7 @@ Tài liệu này quy định nguyên tắc kỹ thuật và phối hợp áp d�
 ## 3. Kiến trúc và ranh giới
 
 - Frontend và Backend là hai ứng dụng riêng. React gọi Backend qua HTTP API; Backend chịu trách nhiệm xác thực, phân quyền, kiểm tra dữ liệu và nghiệp vụ.
-- Backend là nguồn quyết định cuối cùng cho giá, tồn kho, quyền sở hữu giỏ/đơn và trạng thái đơn; không tin các giá trị nhạy cảm do client gửi.
+- Backend là nguồn quyết định cuối cùng cho giá, trạng thái khả dụng, quyền sở hữu giỏ/đơn và trạng thái đơn; không tin các giá trị nhạy cảm do client gửi. Bloomify không quản lý tồn kho theo số lượng.
 - Mỗi feature được phát triển theo lát cắt dọc: API/model cần thiết, giao diện React, kết nối Axios và tiêu chí nghiệm thu cùng thuộc phạm vi feature đó.
 - Mỗi feature phải định nghĩa hợp đồng API và thay đổi dữ liệu trong `plan.md` trước khi triển khai; không tự thay đổi hợp đồng dùng chung mà chưa cập nhật spec liên quan.
 - Không giả định cấu trúc `controllers/services/routes` đã tồn tại; kiểm tra cây mã nguồn trước khi chọn vị trí đặt code.
@@ -27,8 +27,8 @@ Tài liệu này quy định nguyên tắc kỹ thuật và phối hợp áp d�
 - Không lưu mật khẩu dạng rõ. Không trả password, password hash, JWT secret hoặc token nhạy cảm về client.
 - Customer chỉ truy cập giỏ và đơn của mình. Backend phải kiểm tra role cho mọi thao tác Admin.
 - Order lưu snapshot tên, giá và số lượng sản phẩm tại thời điểm đặt; cập nhật catalog không được sửa nội dung đơn cũ.
-- Kiểm tra dữ liệu ở Backend: giá/tồn kho không âm, số lượng giỏ/đơn là số nguyên dương, ObjectId và tham chiếu phải hợp lệ.
-- Quyết định về giữ/trừ/hoàn tồn, thanh toán, hủy đơn và xóa dữ liệu phải được ghi rõ trong feature spec trước khi code.
+- Kiểm tra dữ liệu ở Backend: giá không âm, số lượng giỏ/đơn là số nguyên dương và theo giới hạn đã xác nhận, ObjectId và tham chiếu phải hợp lệ.
+- Quy tắc thanh toán, các trường hợp hủy đơn còn mở và xóa dữ liệu phải được ghi rõ trong feature spec trước khi code.
 
 ## 5. Quy ước phát triển
 
