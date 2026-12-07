@@ -18,3 +18,6 @@
 
 | 2026-12-06 | Reorganized specifications into 12 `feat-*` features across four domains; refreshed the index and SDD references. |
 | 2026-12-07 | Triển khai catalog search/filter/sort và pagination theo query contract đã duyệt; cập nhật backend, CatalogPage, tests và SDD progress. |
+| 2026-12-07 | Hoàn thiện plan/task `feat-customer-order` theo các quyết định checkout đã xác nhận; ghi contract/schema và giữ implementation BLOCKED tới khi Auth/Cart APIs, middleware và replica-set environment sẵn sàng. |
+| 2026-12-07 | Tạo draft plan/task `feat-customer-cart`, ghi nhận quy tắc giá stale đã chốt, hiện trạng model/API và các cổng xác nhận quantity, persistence, concurrency, price-review storage và Auth dependency. |
+| 2026-12-07 | Ghi nhận các quyết định Customer Cart: quantity tối đa 20, server-side không guest/merge/expiry, `reviewedPrice` server-owned, optimistic concurrency/409, add trùng cộng quantity; giữ implementation BLOCKED tới khi Auth middleware sẵn sàng. |

@@ -4,6 +4,28 @@
 **FR gốc:** FR-12, FR-13  
 **Trạng thái:** TARGET; Order model tồn tại nhưng luồng checkout/history chưa được triển khai.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q-ORD-001 → Không tích hợp thanh toán/COD trong feature này; checkout chỉ tạo
+  Order `PENDING`.
+- Q-ORD-002 → Thông tin giao hàng có ba phần: người nhận, số điện thoại và địa
+  chỉ giao hàng; cho phép cập nhật Order schema/API để lưu riêng. Phí giao hàng
+  và discount tiếp tục ngoài phạm vi.
+- Q-CART-003 → Nếu giá hiện tại khác giá Customer đã xem trong cart, checkout
+  bị chặn; Customer phải xem lại giá rồi gửi lại. Contract cart phải cung cấp
+  dữ liệu cần để Backend phát hiện giá đã đổi, không dùng giá client để tính
+  tiền.
+- Q-ORD-003 → Dùng `Idempotency-Key` theo Customer, lưu trên Order với unique
+  constraint để retry không tạo đơn trùng; cập nhật schema/index được duyệt.
+- Q-ORD-004 → Dùng MongoDB transaction và yêu cầu môi trường MongoDB chạy
+  replica set. Cart được giữ nguyên sau khi Order tạo thành công.
+- Customer order history không phân trang trong phạm vi hiện tại; trả danh sách
+  mới nhất trước. Checkout/detail trả Order object; history dùng `{ orders }`.
+- Auth/session/access-control và Cart API vẫn do các feature tương ứng sở hữu;
+  feature order chờ các dependency này, không mở rộng sang triển khai chúng.
+
 ## 1. Tổng quan tính năng và bối cảnh nghiệp vụ
 
 Customer gửi thông tin giao hàng để đặt các hoa trong giỏ, sau đó xem danh sách và chi tiết đơn của mình. Checkout lấy giá hiện hành và xác minh lại trạng thái khả dụng tại thời điểm bấm đặt; khi đơn đã tạo, thay đổi availability không sửa snapshot đơn.
@@ -90,8 +112,10 @@ Với tư cách Customer, tôi muốn xem đơn đã đặt để kiểm tra s�
 
 - **Cart [AS-BUILT]:** user và item product/quantity.
 - **Order [AS-BUILT]:** model hiện lưu user, snapshot item name/price/quantity, total amount, shippingAddress và status enum.
-- **Address contract [NEEDS CLARIFICATION]:** requirements yêu cầu người nhận/địa chỉ nhưng model hiện chỉ có một field `shippingAddress`; không suy diễn subfields.
-- **Payment [NEEDS CLARIFICATION]:** không có phương thức được chọn.
+- **Address contract [RESOLVED]:** lưu riêng người nhận, số điện thoại và địa
+  chỉ giao hàng; schema hiện có cần cập nhật theo plan đã duyệt.
+- **Payment [OUT OF SCOPE]:** không tích hợp thanh toán hoặc COD trong feature
+  này; phí giao hàng/discount không thuộc phạm vi hiện tại.
 
 ## 11. Tiêu chí thành công
 
@@ -104,7 +128,11 @@ Với tư cách Customer, tôi muốn xem đơn đã đặt để kiểm tra s�
 
 - **[AS-BUILT]** Cart/Order Mongoose models tồn tại.
 - **[TARGET]** Cart yêu cầu đăng nhập và checkout dùng cart server-side theo data model; cụ thể API cần plan xác nhận.
-- **[NEEDS CLARIFICATION]** Payment, shipping cost, address fields, transaction/idempotency implementation.
+- **[RESOLVED]** Payment/COD ngoài phạm vi; address gồm người nhận, số điện
+  thoại, địa chỉ giao hàng; idempotency dùng key lưu trên Order; transaction
+  yêu cầu MongoDB replica set; cart giữ nguyên sau checkout.
+- **[DEPENDENCY]** Contract server-verifiable để phát hiện giá trong cart đã
+  thay đổi do `feat-customer-cart` sở hữu.
 
 ## 13. Phụ thuộc
 
@@ -114,7 +142,6 @@ Với tư cách Customer, tôi muốn xem đơn đã đặt để kiểm tra s�
 
 ## 14. Câu hỏi mở
 
-- **Q-ORD-001 [NEEDS CLARIFICATION]** Thanh toán nào nằm trong demo, nếu có?
-- **Q-ORD-002 [NEEDS CLARIFICATION]** Các trường người nhận/địa chỉ và phí ship/discount là gì?
-- **Q-ORD-003 [NEEDS CLARIFICATION]** Chống gửi lặp dùng idempotency key hay cơ chế nào?
-- **Q-ORD-004 [NEEDS CLARIFICATION]** Giao dịch ghi order/cart cần transaction semantics nào?
+- **Q-ORD-005 [DEPENDENCY]** `feat-customer-cart` phải cung cấp contract để
+  checkout phát hiện giá khác với giá Customer đã xem; Order không được tạo
+  trước khi Customer xem lại giá thay đổi.
