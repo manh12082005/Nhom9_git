@@ -28,13 +28,15 @@ const seedDatabase = async () => {
                 fullName: "Bloomify Admin",
                 email: "admin@bloomify.com",
                 password: "123456",
-                role: "ADMIN"
+                role: "ADMIN",
+                status: "ACTIVE"
             },
             {
                 fullName: "Demo Customer",
                 email: "customer@bloomify.com",
                 password: "123456",
-                role: "CUSTOMER"
+                role: "CUSTOMER",
+                status: "ACTIVE"
             }
         ]);
 
@@ -42,19 +44,23 @@ const seedDatabase = async () => {
         const categories = await Category.create([
             {
                 name: "Birthday Flowers",
-                description: "Flowers for birthday celebrations"
+                description: "Flowers for birthday celebrations",
+                status: "ACTIVE"
             },
             {
                 name: "Love Flowers",
-                description: "Romantic flowers for loved ones"
+                description: "Romantic flowers for loved ones",
+                status: "ACTIVE"
             },
             {
                 name: "Opening Flowers",
-                description: "Flowers for grand openings"
+                description: "Flowers for grand openings",
+                status: "ACTIVE"
             },
             {
                 name: "Congratulations Flowers",
-                description: "Flowers for special achievements"
+                description: "Flowers for special achievements",
+                status: "ACTIVE"
             }
         ]);
 
@@ -66,7 +72,8 @@ const seedDatabase = async () => {
                 price: 350000,
                 stock: 20,
                 category: categories[1]._id,
-                image: ""
+                image: "",
+                availability: "AVAILABLE"
             },
             {
                 name: "Pink Tulip Bouquet",
@@ -74,7 +81,8 @@ const seedDatabase = async () => {
                 price: 450000,
                 stock: 15,
                 category: categories[0]._id,
-                image: ""
+                image: "",
+                availability: "AVAILABLE"
             },
             {
                 name: "Sunflower Bouquet",
@@ -82,7 +90,8 @@ const seedDatabase = async () => {
                 price: 300000,
                 stock: 25,
                 category: categories[2]._id,
-                image: ""
+                image: "",
+                availability: "AVAILABLE"
             },
             {
                 name: "White Lily Bouquet",
@@ -90,7 +99,8 @@ const seedDatabase = async () => {
                 price: 500000,
                 stock: 10,
                 category: categories[3]._id,
-                image: ""
+                image: "",
+                availability: "AVAILABLE"
             }
         ]);
 

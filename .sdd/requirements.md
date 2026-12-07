@@ -76,8 +76,8 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
   - Admin ngừng sử dụng bằng cách chuyển sang `Inactive`; không xóa vật lý và giữ nguyên liên kết `category_id` của sản phẩm.
   - Admin vẫn xem và sửa được sản phẩm thuộc danh mục `Inactive`, nhưng không tạo sản phẩm mới vào danh mục đó.
   - Danh mục `Inactive` không xuất hiện trong bộ lọc; chuyển lại `Active` khôi phục hành vi hiển thị theo chính sách đã chọn.
-  - Cách hiển thị sản phẩm thuộc danh mục `Inactive` trong catalog tổng/tìm kiếm đang chờ nhóm chọn phương án A/B ở mục quyết định còn mở.
-- **FR-16:** Admin tra cứu thông tin cơ bản và quản lý trạng thái tài khoản khách theo chính sách đã thống nhất; không xem thông tin xác thực.
+  - Sản phẩm `Available` thuộc danh mục `Inactive` vẫn hiện trong catalog tổng/tìm kiếm; danh mục `Inactive` bị bỏ khỏi bộ lọc (đã chốt phương án A).
+- **FR-16:** Admin tra cứu thông tin cơ bản và chuyển trạng thái Customer `ACTIVE`/`INACTIVE`; tài khoản `INACTIVE` bị từ chối login và API ngay, kể cả khi JWT cũ còn hạn. Không xem thông tin xác thực.
 - **FR-17:** Admin xem danh sách/chi tiết đơn và cập nhật trạng thái theo luồng một chiều `PENDING → CONFIRMED → SHIPPING → COMPLETED`; `COMPLETED` và `CANCELLED` là trạng thái cuối, không chuyển ngược. Quy tắc hủy:
   - `PENDING`: Customer và Admin được hủy.
   - `CONFIRMED`: Customer không được hủy và cần liên hệ cửa hàng; Admin được hủy và phải nhập lý do.
@@ -134,14 +134,14 @@ Project setup, database connection, shared models, and seed data are shared foun
 ## 8. Giả định và quyết định còn mở
 
 - Khách chưa đăng nhập được duyệt catalog; giỏ hàng yêu cầu đăng nhập.
-- JWT là cơ chế xác thực dự kiến; vị trí lưu token, thời hạn, refresh và CSRF cần được chốt trong `feat-auth-session`.
+- JWT dùng header Bearer, lưu trong `sessionStorage`, hết hạn sau 8 giờ; không có refresh token hoặc cookie nên không dùng cookie-based CSRF flow. Logout xóa token phía client; server-side revoke chưa có.
 - Bloomify không quản lý tồn kho theo số lượng; trạng thái kinh doanh do Admin điều khiển.
 - **[Cần xác nhận – FR-10]** Chọn giới hạn tối đa N cho mỗi dòng giỏ: N = 20 hoặc N = 50. Giới hạn này chỉ chống nhập sai/đơn ảo, không đại diện tồn kho.
 - COD hay phương thức thanh toán khác chưa được xác nhận.
 - Danh mục `Inactive` không bị xóa vật lý; liên kết sản phẩm được giữ.
-- **[Cần xác nhận – FR-15]** Chọn quy tắc hiển thị sản phẩm thuộc danh mục `Inactive`: **A (khuyến nghị):** sản phẩm vẫn hiện trong catalog tổng và tìm kiếm, chỉ bỏ danh mục khỏi bộ lọc; hoặc **B:** ẩn toàn bộ sản phẩm thuộc danh mục đó khỏi catalog.
+- **FR-15 catalog policy (RESOLVED — A):** sản phẩm `Available` thuộc danh mục `Inactive` vẫn hiện trong catalog tổng/tìm kiếm; danh mục `Inactive` bị bỏ khỏi bộ lọc.
 - Hình ảnh sản phẩm hiện lưu dưới dạng URL; quy trình upload file chưa được xác nhận.
-- Quản lý khách hàng ưu tiên khóa/mở tài khoản thay vì xóa vật lý; cần xác nhận chính sách.
+- Chính sách FR-16 đã được xác nhận: dùng `ACTIVE`/`INACTIVE`; `INACTIVE` chặn login/API ngay; không xóa Customer vật lý.
 - **[Cần xác nhận – FR-17]** Admin có được hủy đơn `SHIPPING` khi giao thất bại không; nếu có, chốt cách ghi nhận riêng.
 - **[Cần xác nhận – FR-18]** Dashboard có hiển thị doanh thu không. Nếu có, công thức đề xuất là tổng (đơn giá snapshot × số lượng) của đơn `COMPLETED`; cần chốt có tính phí ship/giảm giá không, dùng ngày hoàn thành hay ngày đặt và múi giờ `GMT+7`. `CONFIRMED`/`SHIPPING` có thể là chỉ số “doanh thu dự kiến” riêng, chưa phải doanh thu đã chốt.
 - Phân trang và định dạng tiền tệ cần được thống nhất.

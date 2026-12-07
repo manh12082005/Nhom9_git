@@ -30,6 +30,12 @@ const productSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "Category",
             required: true
+        },
+        availability: {
+            type: String,
+            enum: ["AVAILABLE", "UNAVAILABLE"],
+            default: "AVAILABLE",
+            index: true
         }
     },
     {

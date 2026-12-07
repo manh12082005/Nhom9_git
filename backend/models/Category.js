@@ -16,6 +16,12 @@ const categorySchema = new mongoose.Schema(
         image: {
             type: String,
             default: ""
+        },
+        status: {
+            type: String,
+            enum: ["ACTIVE", "INACTIVE"],
+            default: "ACTIVE",
+            index: true
         }
     },
     {

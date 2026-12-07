@@ -101,5 +101,5 @@ Với tư cách chủ cửa hàng, tôi muốn Backend kiểm tra role và owner
 
 ## 14. Câu hỏi mở
 
-- **Q-ACL-001 [NEEDS CLARIFICATION]** Role thay đổi/account bị khóa có thu hồi ngay phiên đang tồn tại không?
+- **Q-ACL-001 [RESOLVED]** Role và trạng thái account được đọc lại từ User trong DB trên mỗi request; Customer `INACTIVE` bị từ chối ngay dù JWT cũ còn hạn.
 - **Q-ACL-002 [NEEDS CLARIFICATION]** API trả 401/403 và body lỗi theo contract nào? Chốt trong plan dùng chung.

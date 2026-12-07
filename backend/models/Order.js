@@ -48,6 +48,20 @@ const orderSchema = new mongoose.Schema(
                 "CANCELLED"
             ],
             default: "PENDING"
+        },
+        cancelledBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null
+        },
+        cancelledAt: {
+            type: Date,
+            default: null
+        },
+        cancellationReason: {
+            type: String,
+            default: "",
+            trim: true
         }
     },
     {
