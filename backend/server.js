@@ -1,8 +1,9 @@
-
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 require("dotenv").config();
 
+const { validateEnv, getAuthConfig } = require("./config/env");
 const connectDB = require("./config/db");
 const adminRoutes = require("./routes/api/v1/adminRoutes");
 const categoryRoutes = require("./routes/api/v1/categoryRoutes");
@@ -10,11 +11,39 @@ const productRoutes = require("./routes/api/v1/productRoutes");
 const orderRoutes = require("./routes/api/v1/orderRoutes");
 const authRoutes = require("./routes/api/v1/authRoutes");
 const { sendError } = require("./utils/apiResponse");
+const { verifyOrigin } = require("./middlewares/authMiddleware");
+const authRoutes = require("./routes/authRoutes");
+const cartRoutes = require("./routes/cartRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const productRoutes = require("./routes/productRoutes");
+
+validateEnv();
+
+const { clientUrl } = getAuthConfig();
+const allowedOrigins = String(clientUrl || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 
 const app = express();
 
-app.use(cors());
+app.use(
+    cors({
+        origin: allowedOrigins.length > 1 ? allowedOrigins : allowedOrigins[0] || false,
+        credentials: true
+    })
+);
 app.use(express.json());
+app.use("/api", verifyOrigin);
+
+app.use("/uploads", express.static(path.join(__dirname, "upload")));
+
+app.use("/api/products", productRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/cart", cartRoutes);
+app.use("/api/orders", orderRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({

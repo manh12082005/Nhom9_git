@@ -105,3 +105,14 @@ Với tư cách Customer hoặc Admin đã có tài khoản, tôi muốn đăng 
 - **Q-SES-001 [RESOLVED]** Login trả JWT dùng header Bearer; Frontend lưu access token trong `sessionStorage` và xóa khi logout. Không dùng cookie.
 - **Q-SES-002 [RESOLVED]** Access JWT hết hạn sau 8 giờ; hết hạn yêu cầu đăng nhập lại. Không triển khai refresh token. Logout xóa phiên phía client; token không bị revoke server-side.
 - **Q-SES-003 [RESOLVED cho Customer status]** Customer INACTIVE bị từ chối login và authenticated API ngay; login lỗi không tiết lộ email tồn tại. Middleware đọc role/status hiện tại từ DB.
+- **Q-SES-001 [NEEDS C
+cookie HttpOnly, không để token trong localStorage hay JavaScript LARIFICATION]** JWT lưu bằng cookie hay header/client storage? Ảnh hưởng CSRF và frontend integration.
+- **Q-SES-
+Chỉ một access JWT, không refresh token (spec đã xếp refresh token ngoài phạm vi).-
+Claims: sub (user id), role, iat, exp. Ký HS256 bằng JWT_SECRET lấy từ biến môi trường (ít nhất 32 byte ngẫu nhiên, thiếu thì app không khởi động). Khi verify phải ghim algorithms: ['HS256'].-
+Thời hạn: Customer 7 ngày, Admin 8 giờ, cấu hình qua env-.
+Logout: Backend xóa cookie, Frontend xóa state user. Không thu hồi JWT phía server ở phiên bản này. 002 [NEEDS CLARIFICATION]** Access/refresh token có tồn tại, thời hạn bao lâu và logout thu hồi thế nào?
+- **
+Phiên bản này không có khái niệm khóa tài khoản: User model không có trường trạng thái và spec không cho thêm.-Chỉ kiểm tra role sau khi mật khẩu đúng. Nếu role ngoài CUSTOMER/ADMIN (dữ liệu hỏng), không cấp phiên, trả 403 ACCOUNT_UNAVAILABLE với thông báo "Tài khoản hiện không thể đăng nhập. Vui lòng liên hệ cửa hàng để được hỗ trợ." Chi tiết chỉ ghi log server.
+-Mã ACCOUNT_UNAVAILABLE cũng dùng được nếu sau này thêm trạng thái khóa.
+ Q-SES-003 [NEEDS CLARIFICATION]** Khi role không hợp lệ hoặc account bị khóa, thông báo/login behavior là gì?

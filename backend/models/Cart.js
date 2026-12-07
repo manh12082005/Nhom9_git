@@ -1,6 +1,24 @@
 
 const mongoose = require("mongoose");
 
+const cartItemSchema = new mongoose.Schema({
+    product: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Product",
+        required: true
+    },
+    quantity: {
+        type: Number,
+        required: true,
+        min: 1,
+        max: 20
+    },
+    reviewedPrice: {
+        type: Number,
+        min: 0
+    }
+});
+
 const cartSchema = new mongoose.Schema(
     {
         user: {
@@ -9,23 +27,11 @@ const cartSchema = new mongoose.Schema(
             required: true,
             unique: true
         },
-        items: [
-            {
-                product: {
-                    type: mongoose.Schema.Types.ObjectId,
-                    ref: "Product",
-                    required: true
-                },
-                quantity: {
-                    type: Number,
-                    required: true,
-                    min: 1
-                }
-            }
-        ]
+        items: [cartItemSchema]
     },
     {
-        timestamps: true
+        timestamps: true,
+        optimisticConcurrency: true
     }
 );
 

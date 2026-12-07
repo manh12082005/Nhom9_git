@@ -2,11 +2,21 @@
 
 **Feature ID:** `feat-catalog-search-filter-sort`  
 **FR gốc:** FR-05, FR-06, FR-07  
-**Trạng thái:** TARGET; các điều khiển catalog chưa được triển khai.
+**Trạng thái:** AS-BUILT; search, category filter, price sort và pagination đã được triển khai theo contract đã duyệt.
 
 ## 1. Tổng quan tính năng và bối cảnh nghiệp vụ
 
 Khách tìm mẫu hoa theo tên, thu hẹp kết quả theo danh mục và sắp xếp theo giá để duyệt catalog hiệu quả. Feature bổ sung thao tác truy vấn cho catalog; dữ liệu và chi tiết sản phẩm công khai thuộc `feat-catalog-browsing`.
+
+## Clarifications
+
+### Session 2026-12-07
+
+- Q-CFS-001 → Search không phân biệt hoa thường, chỉ tìm trên tên Product; trim query và coi chuỗi rỗng/whitespace là không áp dụng search. Không tìm trong mô tả.
+- Q-CFS-002 → Có phân trang server-side, cố định 12 sản phẩm/trang; khi giá bằng nhau, sắp xếp phụ theo `_id` tăng dần.
+- Q-CFS-002 → Response phân trang dùng `{ items, pagination: { page, pageSize, totalItems, totalPages } }`.
+- Q-CFS-003 → Chọn phương án B của FR-15: ẩn Product thuộc Category `Inactive`, thống nhất với `feat-catalog-browsing`.
+- API query contract được duyệt: `q`, `categoryId`, `sort=price_asc|price_desc`, `page`; giữ HTTP 400 cho query không hợp lệ và áp dụng search/category đồng thời.
 
 ## 2. Phạm vi
 
@@ -14,13 +24,13 @@ Khách tìm mẫu hoa theo tên, thu hẹp kết quả theo danh mục và sắp
 - Frontend: điều khiển tìm kiếm/lọc/sắp xếp và kết quả phù hợp; giữ trạng thái filter/sort rõ ràng.
 - Tích hợp: chỉ áp dụng trên hoa được phép xuất hiện theo catalog browsing và FR-15.
 - Dữ liệu: đọc Product/Category hiện có; không thay đổi dữ liệu.
-- Nghiệm thu: điều kiện đồng thời cho kết quả khớp tên/category và đúng thứ tự giá.
+- Nghiệm thu: điều kiện đồng thời cho kết quả khớp tên/category, đúng thứ tự giá và phân trang 12 sản phẩm/trang.
 
 ## 3. Ngoài phạm vi
 
 - Tạo/sửa Product/Category: Admin features.
 - Chi tiết hoa: `feat-catalog-browsing`.
-- Tìm trong mô tả, pagination, filter URL persistence: chưa xác nhận.
+- Tìm trong mô tả và filter URL persistence: ngoài phạm vi; pagination 12 sản phẩm/trang thuộc phạm vi.
 
 ## 4. Tác nhân và tóm tắt phân quyền
 
@@ -54,14 +64,15 @@ Với tư cách khách, tôi muốn lọc theo category và xem giá tăng/giả
 **Kịch bản chấp nhận:**
 
 - **Given** một category và một thứ tự giá được chọn, **When** áp dụng đồng thời, **Then** mọi kết quả thuộc category đó và có thứ tự giá tương ứng.
-- **Given** category `Inactive`, **When** mở bộ lọc, **Then** category không xuất hiện; hành vi sản phẩm thuộc category đó theo phương án FR-15 chưa xác nhận.
+- **Given** category `Inactive`, **When** mở bộ lọc hoặc tìm trong catalog, **Then** category không xuất hiện và sản phẩm thuộc category đó không được trả về theo phương án B của FR-15.
 
 ## 6. Trường hợp biên
 
-- Chuỗi tìm kiếm rỗng/whitespace: hành vi reset hoặc trả danh sách chưa có mô tả trong FR, cần plan xác định.
+- Chuỗi tìm kiếm rỗng/whitespace được trim và tương đương không áp dụng search.
 - Không khớp tên/category hoặc tổ hợp filter không có sản phẩm: empty state.
 - Filter category không còn active trong lúc request: không trả category như lựa chọn hợp lệ.
-- Giá bằng nhau: thứ tự phụ khi tie chưa được xác định.
+- Query whitespace được trim và bỏ qua; giá bằng nhau sắp xếp theo `_id` tăng dần.
+- Page không hợp lệ trả HTTP 400; page vượt quá tổng số trang trả `items` rỗng cùng metadata hiện tại.
 - API lỗi: thông báo theo NFR-07.
 
 ## 7. Quy tắc nghiệp vụ
@@ -70,7 +81,7 @@ Với tư cách khách, tôi muốn lọc theo category và xem giá tăng/giả
 - **BR-CFS-002 [TARGET]**: Filter theo danh mục. Nguồn: FR-06.
 - **BR-CFS-003 [TARGET]**: Sort giá tăng dần/giảm dần. Nguồn: FR-07.
 - **BR-CFS-004 [TARGET]**: Không để `Unavailable` lọt vào kết quả tìm kiếm; tham chiếu `BR-CB-001` tại `feat-catalog-browsing`.
-- **BR-CFS-005 [NEEDS CLARIFICATION]**: Quy tắc products thuộc category `Inactive` theo FR-15.
+- **BR-CFS-005 [RESOLVED]**: Product thuộc Category `Inactive` không xuất hiện trong catalog/search; Category đó không có trong bộ lọc. Dùng phương án B của FR-15.
 
 ## 8. Yêu cầu chức năng
 
@@ -78,7 +89,7 @@ Với tư cách khách, tôi muốn lọc theo category và xem giá tăng/giả
 - **FR-CFS-002 [TARGET | FR-06]**: Người dùng lọc sản phẩm theo danh mục đang được cung cấp trong catalog.
 - **FR-CFS-003 [TARGET | FR-07]**: Người dùng sắp xếp giá tăng dần hoặc giảm dần.
 - **FR-CFS-004 [TARGET | FR-05–07]**: Khi kết hợp tìm/lọc/sort, kết quả thỏa đồng thời các điều kiện.
-- **FR-CFS-005 [NEEDS CLARIFICATION]**: Case sensitivity, tìm trong mô tả, tie-break và pagination chưa được requirements chốt.
+- **FR-CFS-005 [RESOLVED]**: Search không phân biệt hoa thường và chỉ tìm trong tên; whitespace không áp dụng search. Catalog phân trang 12 sản phẩm/trang; Product cùng giá được xếp theo `_id` tăng dần.
 
 ## 9. Yêu cầu phi chức năng
 
@@ -88,7 +99,7 @@ Với tư cách khách, tôi muốn lọc theo category và xem giá tăng/giả
 ## 10. Thực thể chính
 
 - **Product [AS-BUILT]:** hiện có `name`, `price`, `category` và các trường sản phẩm khác.
-- **Category [AS-BUILT]:** entity có model hiện tại; `Active`/`Inactive` là TARGET, field chưa tồn tại.
+- **Category [AS-BUILT]:** entity có model hiện tại và `status` `Active`/`Inactive`.
 - **Search/filter criteria [TARGET]:** input logic, không phải entity lưu trữ mới.
 
 ## 11. Tiêu chí thành công
@@ -101,7 +112,7 @@ Với tư cách khách, tôi muốn lọc theo category và xem giá tăng/giả
 
 - **[AS-BUILT]** Product có trường tên/giá và reference category.
 - **[TARGET]** Tính năng áp dụng trên catalog công khai.
-- **[NEEDS CLARIFICATION]** Search case sensitivity, mô tả và tie-break.
+- Search case-insensitive, chỉ trên tên; pagination 12 sản phẩm/trang và tie-break `_id` tăng dần đã được xác nhận.
 
 ## 13. Phụ thuộc
 
@@ -111,6 +122,4 @@ Với tư cách khách, tôi muốn lọc theo category và xem giá tăng/giả
 
 ## 14. Câu hỏi mở
 
-- **Q-CFS-001 [NEEDS CLARIFICATION]** Tìm kiếm có phân biệt hoa thường không và có tìm trong mô tả không?
-- **Q-CFS-002 [NEEDS CLARIFICATION]** Có pagination không, page size bao nhiêu và tie giá xử lý thế nào?
-- **Q-CFS-003 [NEEDS CLARIFICATION]** Chọn phương án nào cho category `Inactive` theo FR-15?
+Không còn câu hỏi mở ảnh hưởng đến contract của feature. Các quyết định đã chốt được ghi trong mục Clarifications.

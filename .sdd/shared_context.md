@@ -19,12 +19,26 @@ Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React v�
 - Customer status policy đã chốt: `INACTIVE` bị từ chối ở login và ở mỗi request xác thực bằng cách đọc status hiện hành từ DB. Frontend Admin dùng JWT Bearer trong `sessionStorage`; access token hết hạn sau 8 giờ, không có refresh hoặc server-side revoke endpoint.
 - Category catalog policy đã chốt: Product `AVAILABLE` thuộc category `INACTIVE` vẫn hiện ở catalog tổng/tìm kiếm; category `INACTIVE` không xuất hiện trong bộ lọc.
 - `frontend/src/App.jsx` hiện vẫn là màn hình khởi tạo của Vite. Không mô tả toàn bộ giao diện bán hàng như chức năng đã hoàn thành.
+- Backend hiện có `config` (`db.js`, `env.js`), `models`, `middlewares` (`authMiddleware.js`), `controllers` (`authController.js`), `routes` (`authRoutes.js`), `seed.js`, `server.js`; đã có các endpoint `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` (JWT `HS256` lưu trong cookie `HttpOnly`) cùng lớp phân quyền `authenticate`, `requireRole`, `verifyOrigin` (CSRF) và ownership helpers (`isOwner`, `assertOwnership`, `findOwnedResource`) với chuẩn lỗi `{ message, error: { code } }`.
+- `frontend/src/App.jsx` đã bọc `AuthProvider` và cấu hình `BrowserRouter` với `/`, `/account` (bảo vệ role `CUSTOMER`), `/admin` (bảo vệ role `ADMIN`), `/login` (`LoginPage`), `/register` (`RegisterPage`), `ProtectedRoute` và `ForbiddenPage` (`403`); các luồng bán hàng và quản trị nghiệp vụ chưa hoàn thiện.
 
 ## Cấu trúc feature nghiệp vụ
 
 Dự án được tổ chức thành 12 feature trong bốn domain tại `.sdd/features/`: `auth` (đăng ký, phiên, phân quyền), `catalog` (duyệt và tìm/lọc/sắp xếp), `customer` (giỏ và đơn hàng), và `admin` (danh mục, sản phẩm, khách hàng, đơn hàng, dashboard). Mỗi feature có spec riêng; xem `.sdd/features/README.md` để biết thứ tự phụ thuộc.
 
 Các feature liên kết với nhau: hoa có trạng thái khả dụng do Admin đặt được hiển thị trong catalog; hoa khách chọn được đưa vào giỏ và lưu thành snapshot khi checkout; Admin xử lý đơn; khách xem trạng thái mới nhất. Nghiệp vụ không dùng số lượng tồn kho.
+
+Catalog search/filter/sort đã triển khai: tìm theo tên không phân biệt hoa
+thường, lọc category, sắp xếp giá và phân trang server-side 12 sản phẩm/trang
+qua `GET /api/products`.
+
+Customer Cart đã triển khai qua `/api/cart`, dùng server-side ownership,
+quantity 1..20, `reviewedPrice`/price confirmation và optimistic concurrency.
+Frontend có Cart page, header count và add-to-cart từ Product detail.
+`feat-customer-order` đã có checkout với Order snapshot/idempotency/transaction,
+history và detail; backend 34/34 tests, frontend lint + 37/37 tests và
+production build đều đạt. HTTP integration acceptance và tích hợp Admin order
+status còn tồn đọng; không xem feature đã nghiệm thu hoàn toàn.
 
 ## Nguyên tắc làm việc
 

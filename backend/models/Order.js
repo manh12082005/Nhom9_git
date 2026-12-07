@@ -34,9 +34,23 @@ const orderSchema = new mongoose.Schema(
             required: true,
             min: 0
         },
+        recipientName: {
+            type: String,
+            trim: true
+        },
+        recipientPhone: {
+            type: String,
+            trim: true
+        },
         shippingAddress: {
             type: String,
-            required: true
+            required: true,
+            trim: true
+        },
+        idempotencyKey: {
+            type: String,
+            trim: true,
+            maxlength: 128
         },
         status: {
             type: String,
@@ -66,6 +80,14 @@ const orderSchema = new mongoose.Schema(
     },
     {
         timestamps: true
+    }
+);
+
+orderSchema.index(
+    { user: 1, idempotencyKey: 1 },
+    {
+        unique: true,
+        partialFilterExpression: { idempotencyKey: { $exists: true } }
     }
 );
 
