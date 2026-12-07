@@ -20,6 +20,10 @@ Dự án được tổ chức thành 12 feature trong bốn domain tại `.sdd/f
 
 Các feature liên kết với nhau: hoa có trạng thái khả dụng do Admin đặt được hiển thị trong catalog; hoa khách chọn được đưa vào giỏ và lưu thành snapshot khi checkout; Admin xử lý đơn; khách xem trạng thái mới nhất. Nghiệp vụ không dùng số lượng tồn kho.
 
+Catalog search/filter/sort đã triển khai: tìm theo tên không phân biệt hoa
+thường, lọc category, sắp xếp giá và phân trang server-side 12 sản phẩm/trang
+qua `GET /api/products`.
+
 ## Nguyên tắc làm việc
 
 - Coi mã nguồn và package manifest là nguồn đúng về hành vi đã triển khai.

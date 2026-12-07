@@ -2,6 +2,9 @@ const Product = require("../models/Product");
 const Category = require("../models/Category");
 
 const publicCategoryFields = "name status parentCategory";
+const catalogPageSize = 12;
+
+const escapeRegularExpression = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const toPublicProduct = (product, includeDescription = false) => {
     const category = product.category && typeof product.category === "object"
@@ -93,40 +96,86 @@ const getPublicCategories = async () => {
     return toCategoryTree(categories);
 };
 
-const getPublicCatalog = async (categoryId) => {
-    let categoryIds;
+const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1 } = {}) => {
+    const activeCategories = await Category.find({ status: "Active" })
+        .select("_id parentCategory")
+        .lean();
+    const activeCategoriesById = new Map(
+        activeCategories.map((category) => [category._id.toString(), category])
+    );
+    const visibleCategories = activeCategories.filter((category) => (
+        !category.parentCategory
+        || activeCategoriesById.has(category.parentCategory.toString())
+    ));
 
+    let categoryIds = visibleCategories.map((category) => category._id);
     if (categoryId) {
-        const category = await Category.findOne({ _id: categoryId, status: "Active" })
-            .select("_id parentCategory");
+        const selectedCategory = activeCategoriesById.get(categoryId.toString());
+        const isVisibleCategory = visibleCategories.some(
+            (category) => category._id.toString() === categoryId.toString()
+        );
 
-        if (!category) {
-            return [];
-        }
-
-        categoryIds = [category._id];
-        if (!category.parentCategory) {
-            const childCategories = await Category.find({
-                parentCategory: category._id,
-                status: "Active"
-            }).select("_id");
-            categoryIds.push(...childCategories.map((child) => child._id));
+        if (!selectedCategory || !isVisibleCategory) {
+            categoryIds = [];
+        } else if (!selectedCategory.parentCategory) {
+            categoryIds = visibleCategories
+                .filter((category) => (
+                    category._id.toString() === categoryId.toString()
+                    || category.parentCategory?.toString() === categoryId.toString()
+                ))
+                .map((category) => category._id);
+        } else {
+            categoryIds = [selectedCategory._id];
         }
     }
 
-    const query = { status: "Available" };
-    if (categoryIds) {
-        query.category = { $in: categoryIds };
+    const query = {
+        status: "Available",
+        category: { $in: categoryIds }
+    };
+    const searchTerm = q.trim();
+    if (searchTerm) {
+        query.name = {
+            $regex: escapeRegularExpression(searchTerm),
+            $options: "i"
+        };
     }
 
-    const products = await Product.find(query)
+    const totalItems = await Product.countDocuments(query);
+    const totalPages = Math.ceil(totalItems / catalogPageSize);
+    const pagination = {
+        page,
+        pageSize: catalogPageSize,
+        totalItems,
+        totalPages
+    };
+
+    if (totalItems === 0 || page > totalPages) {
+        return { items: [], pagination };
+    }
+
+    const productQuery = Product.find(query);
+    if (sort === "price_asc") {
+        productQuery.sort({ price: 1, _id: 1 });
+    } else if (sort === "price_desc") {
+        productQuery.sort({ price: -1, _id: 1 });
+    }
+
+    const products = await productQuery
+        .skip((page - 1) * catalogPageSize)
+        .limit(catalogPageSize)
         .populate({
             path: "category",
             select: publicCategoryFields,
             populate: { path: "parentCategory", select: "name status" }
         });
 
-    return products.filter(isPubliclyVisible).map((product) => toPublicProduct(product));
+    return {
+        items: products
+            .filter(isPubliclyVisible)
+            .map((product) => toPublicProduct(product)),
+        pagination
+    };
 };
 
 const getPublicProductById = async (productId) => {

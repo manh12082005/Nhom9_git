@@ -3,9 +3,9 @@ import CategoryNavigation from '../components/CategoryNavigation'
 import ProductCard from '../components/ProductCard'
 import { getCatalog, getCategories } from '../services/productService'
 
-const loadCatalogData = (categoryId) => Promise.all([
+const loadCatalogData = (criteria) => Promise.all([
   getCategories(),
-  getCatalog(categoryId),
+  getCatalog(criteria),
 ])
 
 function CatalogPage() {
@@ -13,6 +13,11 @@ function CatalogPage() {
   const [categories, setCategories] = useState([])
   const [selectedCategoryId, setSelectedCategoryId] = useState(null)
   const [expandedCategoryId, setExpandedCategoryId] = useState(null)
+  const [searchInput, setSearchInput] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
+  const [sort, setSort] = useState('')
+  const [page, setPage] = useState(1)
+  const [pagination, setPagination] = useState(null)
   const [status, setStatus] = useState('loading')
 
   useEffect(() => {
@@ -20,11 +25,17 @@ function CatalogPage() {
 
     const loadInitialCatalog = async () => {
       try {
-        const [categoryData, productData] = await loadCatalogData(selectedCategoryId)
+        const [categoryData, catalogData] = await loadCatalogData({
+          q: searchQuery,
+          categoryId: selectedCategoryId,
+          sort,
+          page,
+        })
         if (!ignore) {
           setCategories(categoryData)
-          setProducts(productData)
-          setStatus(productData.length > 0 ? 'success' : 'empty')
+          setProducts(catalogData.items)
+          setPagination(catalogData.pagination)
+          setStatus(catalogData.items.length > 0 ? 'success' : 'empty')
         }
       } catch {
         if (!ignore) {
@@ -38,7 +49,7 @@ function CatalogPage() {
     return () => {
       ignore = true
     }
-  }, [selectedCategoryId])
+  }, [page, searchQuery, selectedCategoryId, sort])
 
   const handleCategorySelect = (categoryId) => {
     if (categoryId === selectedCategoryId) {
@@ -46,6 +57,7 @@ function CatalogPage() {
     }
 
     setStatus('loading')
+    setPage(1)
     setSelectedCategoryId(categoryId)
   }
 
@@ -57,18 +69,59 @@ function CatalogPage() {
     setExpandedCategoryId(null)
   }
 
+  const handleSearchSubmit = (event) => {
+    event.preventDefault()
+    const nextSearchQuery = searchInput.trim()
+    if (nextSearchQuery !== searchQuery || page !== 1) {
+      setStatus('loading')
+    }
+    setPage(1)
+    setSearchQuery(nextSearchQuery)
+  }
+
+  const handleSearchClear = () => {
+    if (searchInput || searchQuery || page !== 1) {
+      setStatus('loading')
+    }
+    setSearchInput('')
+    setSearchQuery('')
+    setPage(1)
+  }
+
+  const handleSortChange = (event) => {
+    if (event.target.value !== sort || page !== 1) {
+      setStatus('loading')
+    }
+    setSort(event.target.value)
+    setPage(1)
+  }
+
+  const handlePageChange = (nextPage) => {
+    setStatus('loading')
+    setPage(nextPage)
+  }
+
   const handleRetry = async () => {
     setStatus('loading')
 
     try {
-      const [categoryData, productData] = await loadCatalogData(selectedCategoryId)
+      const [categoryData, catalogData] = await loadCatalogData({
+        q: searchQuery,
+        categoryId: selectedCategoryId,
+        sort,
+        page,
+      })
       setCategories(categoryData)
-      setProducts(productData)
-      setStatus(productData.length > 0 ? 'success' : 'empty')
+      setProducts(catalogData.items)
+      setPagination(catalogData.pagination)
+      setStatus(catalogData.items.length > 0 ? 'success' : 'empty')
     } catch {
       setStatus('error')
     }
   }
+
+  const hasSearch = Boolean(searchQuery)
+  const hasSearchInput = Boolean(searchQuery || searchInput)
 
   return (
     <main className="page catalog-page">
@@ -86,6 +139,36 @@ function CatalogPage() {
         onClose={handleCategoryClose}
       />
 
+      <section className="catalog-controls" aria-label="Tìm kiếm và sắp xếp hoa">
+        <form className="catalog-search" onSubmit={handleSearchSubmit}>
+          <label htmlFor="catalog-search-input">Tìm hoa theo tên</label>
+          <div className="catalog-search-fields">
+            <input
+              id="catalog-search-input"
+              type="search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              placeholder="Nhập tên hoa"
+            />
+            <button type="submit" className="primary-button">Tìm kiếm</button>
+            {hasSearchInput && (
+              <button type="button" className="catalog-secondary-button" onClick={handleSearchClear}>
+                Xóa tìm kiếm
+              </button>
+            )}
+          </div>
+        </form>
+
+        <div className="catalog-sort">
+          <label htmlFor="catalog-sort">Sắp xếp theo giá</label>
+          <select id="catalog-sort" value={sort} onChange={handleSortChange}>
+            <option value="">Mặc định</option>
+            <option value="price_asc">Giá từ thấp đến cao</option>
+            <option value="price_desc">Giá từ cao đến thấp</option>
+          </select>
+        </div>
+      </section>
+
       {status === 'loading' && (
         <div className="state-panel" role="status" aria-live="polite">
           Đang tải catalog...
@@ -94,13 +177,26 @@ function CatalogPage() {
 
       {status === 'empty' && (
         <div className="state-panel">
-          <h2>{selectedCategoryId ? 'Danh mục chưa có hoa khả dụng' : 'Chưa có hoa khả dụng'}</h2>
+          <h2>
+            {hasSearch
+              ? 'Không tìm thấy hoa phù hợp'
+              : selectedCategoryId
+                ? 'Danh mục chưa có hoa khả dụng'
+                : 'Chưa có hoa khả dụng'}
+          </h2>
           <p>
-            {selectedCategoryId
-              ? 'Thử chọn danh mục khác để xem thêm sản phẩm.'
-              : 'Vui lòng quay lại sau để xem bộ sưu tập mới.'}
+            {hasSearch
+              ? 'Thử từ khóa khác hoặc xóa tìm kiếm để xem thêm sản phẩm.'
+              : selectedCategoryId
+                ? 'Thử chọn danh mục khác để xem thêm sản phẩm.'
+                : 'Vui lòng quay lại sau để xem bộ sưu tập mới.'}
           </p>
-          {selectedCategoryId && (
+          {hasSearch && (
+            <button type="button" className="primary-button" onClick={handleSearchClear}>
+              Xóa tìm kiếm
+            </button>
+          )}
+          {!hasSearch && selectedCategoryId && (
             <button type="button" className="primary-button" onClick={() => handleCategorySelect(null)}>
               Xem tất cả hoa
             </button>
@@ -119,11 +215,36 @@ function CatalogPage() {
       )}
 
       {status === 'success' && (
-        <section className="product-grid" aria-label="Danh sách hoa khả dụng">
-          {products.map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))}
-        </section>
+        <>
+          <section className="product-grid" aria-label="Danh sách hoa khả dụng">
+            {products.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </section>
+          {pagination && pagination.totalPages > 1 && (
+            <nav className="catalog-pagination" aria-label="Phân trang sản phẩm">
+              <button
+                type="button"
+                className="catalog-secondary-button"
+                disabled={page <= 1}
+                onClick={() => handlePageChange(page - 1)}
+              >
+                Trang trước
+              </button>
+              <span aria-live="polite">
+                Trang {pagination.page} / {pagination.totalPages}
+              </span>
+              <button
+                type="button"
+                className="catalog-secondary-button"
+                disabled={page >= pagination.totalPages}
+                onClick={() => handlePageChange(page + 1)}
+              >
+                Trang tiếp
+              </button>
+            </nav>
+          )}
+        </>
       )}
     </main>
   )

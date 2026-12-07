@@ -16,9 +16,14 @@ export const getProductImageUrl = (imagePath) => {
   }
 }
 
-export const getCatalog = async (categoryId) => {
+export const getCatalog = async ({ q, categoryId, sort, page = 1 } = {}) => {
+  const params = { page }
+  if (q) params.q = q
+  if (categoryId) params.categoryId = categoryId
+  if (sort) params.sort = sort
+
   const response = await apiClient.get('/api/products', {
-    params: categoryId ? { categoryId } : {},
+    params,
   })
   return response.data
 }

@@ -17,3 +17,4 @@
 | 2026-12-06 | Chuẩn hóa FR-10, FR-15, FR-17, FR-18 và các spec giỏ hàng, danh mục, checkout, Admin theo nghiệp vụ đã chốt; giữ các lựa chọn còn mở để nhóm xác nhận. |
 
 | 2026-12-06 | Reorganized specifications into 12 `feat-*` features across four domains; refreshed the index and SDD references. |
+| 2026-12-07 | Triển khai catalog search/filter/sort và pagination theo query contract đã duyệt; cập nhật backend, CatalogPage, tests và SDD progress. |
