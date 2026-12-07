@@ -11,6 +11,14 @@ Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React v�
 - Trường của Product: name, description, price, image, stock, category.
 - Cart gắn với một user và chứa các item gồm product/quantity.
 - Order lưu user, snapshot từng item (name, price, quantity), total amount, shipping address và status (`PENDING`, `CONFIRMED`, `SHIPPING`, `COMPLETED`, `CANCELLED`).
+- Backend hiện có `config`, `models`, `seed.js`, `server.js`; không giả định đã có controllers/routes/services nếu chưa xuất hiện trong cây thư mục.
+- Backend hiện bổ sung `middleware/`, `controllers/`, `routes/api/v1/`, `utils/` và `scripts/` cho các lát cắt Admin. API Admin đọc Bearer JWT, nạp User hiện hành từ DB rồi kiểm tra role `ADMIN`. Login API `POST /api/v1/auth/login` cấp token 8 giờ có `sub` claim; frontend session service dùng `sessionStorage`.
+- Category có status `ACTIVE`/`INACTIVE`; chạy `npm run migrate:categories` với MongoDB URI phù hợp để backfill document cũ trước khi dùng endpoint danh mục Active. Không chạy seed trên database không disposable.
+- Product có `availability` (`AVAILABLE`/`UNAVAILABLE`) độc lập với trường `stock`; Customer User có `status` (`ACTIVE`/`INACTIVE`). Chạy `npm run migrate:products` và `npm run migrate:customers` trên database phù hợp để backfill trước khi dùng các bộ lọc theo trạng thái.
+- Order hỗ trợ `cancelledBy`, `cancelledAt`, `cancellationReason`; admin/customer status APIs dùng cập nhật có điều kiện để chặn chuyển trạng thái stale. Dashboard tổng hợp product/order/customer counts; doanh thu không được tính.
+- Customer status policy đã chốt: `INACTIVE` bị từ chối ở login và ở mỗi request xác thực bằng cách đọc status hiện hành từ DB. Frontend Admin dùng JWT Bearer trong `sessionStorage`; access token hết hạn sau 8 giờ, không có refresh hoặc server-side revoke endpoint.
+- Category catalog policy đã chốt: Product `AVAILABLE` thuộc category `INACTIVE` vẫn hiện ở catalog tổng/tìm kiếm; category `INACTIVE` không xuất hiện trong bộ lọc.
+- `frontend/src/App.jsx` hiện vẫn là màn hình khởi tạo của Vite. Không mô tả toàn bộ giao diện bán hàng như chức năng đã hoàn thành.
 - Backend hiện có `config` (`db.js`, `env.js`), `models`, `middlewares` (`authMiddleware.js`), `controllers` (`authController.js`), `routes` (`authRoutes.js`), `seed.js`, `server.js`; đã có các endpoint `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` (JWT `HS256` lưu trong cookie `HttpOnly`) cùng lớp phân quyền `authenticate`, `requireRole`, `verifyOrigin` (CSRF) và ownership helpers (`isOwner`, `assertOwnership`, `findOwnedResource`) với chuẩn lỗi `{ message, error: { code } }`.
 - `frontend/src/App.jsx` đã bọc `AuthProvider` và cấu hình `BrowserRouter` với `/`, `/account` (bảo vệ role `CUSTOMER`), `/admin` (bảo vệ role `ADMIN`), `/login` (`LoginPage`), `/register` (`RegisterPage`), `ProtectedRoute` và `ForbiddenPage` (`403`); các luồng bán hàng và quản trị nghiệp vụ chưa hoàn thiện.
 

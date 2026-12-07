@@ -16,6 +16,8 @@ Customer đăng nhập để truy cập giỏ và đơn của mình; Admin đăn
 - Dữ liệu: xác minh mật khẩu bằng cơ chế của User model; nơi lưu token và cách kết thúc phiên chưa xác định.
 - Nghiệm thu: login hợp lệ cấp phiên, sai không cấp phiên, logout kết thúc trải nghiệm phiên theo chính sách đã chốt.
 
+**Contract được chốt cho Admin integration:** `POST /api/v1/auth/login` nhận `{ email, password }`; thành công trả safe user DTO và JWT để Frontend gửi `Authorization: Bearer <token>`. Frontend giữ token trong `sessionStorage`, access token hết hạn sau 8 giờ và logout xóa session phía client. Server-side token revoke và refresh token không được triển khai.
+
 ## 3. Ngoài phạm vi
 
 - Đăng ký Customer: `feat-auth-register`.
@@ -57,7 +59,7 @@ Với tư cách Customer hoặc Admin đã có tài khoản, tôi muốn đăng 
 
 - **BR-SES-001 [TARGET]**: Chỉ thông tin đăng nhập hợp lệ mới được cấp phiên JWT. Nguồn: FR-02.
 - **BR-SES-002 [TARGET]**: Lỗi đăng nhập không tiết lộ tài khoản có tồn tại. Nguồn: tiêu chí xác thực hiện có trong bộ requirements.
-- **BR-SES-003 [NEEDS CLARIFICATION]**: Logout client-side có đồng nghĩa server-side thu hồi JWT hay không; phụ thuộc cách lưu token và thời hạn.
+- **BR-SES-003 [RESOLVED]**: Logout xóa JWT ở client; token stateless có thể còn hiệu lực đến hết 8 giờ, trừ khi tài khoản bị INACTIVE hoặc role/status bị từ chối khi xác thực request.
 - **BR-SES-004 [AS-BUILT]**: User model có `comparePassword` dựa trên bcryptjs; sự tồn tại của model không chứng minh API login đã dùng được.
 
 ## 8. Yêu cầu chức năng
@@ -77,7 +79,7 @@ Với tư cách Customer hoặc Admin đã có tài khoản, tôi muốn đăng 
 ## 10. Thực thể chính
 
 - **User [AS-BUILT]:** `email`, `password`, `role`; password được bcryptjs hash trong model.
-- **JWT session [TARGET/NEEDS CLARIFICATION]:** phiên mang identity/role dự kiến; claim, expiry, storage, refresh, CSRF và revoke chưa được xác định.
+- **JWT session [TARGET]:** claim `sub` chứa user id; expiry 8 giờ; token dùng Bearer header và sessionStorage; không có refresh/revoke endpoint.
 - Không tự thêm collection session hoặc refresh token entity.
 
 ## 11. Tiêu chí thành công
@@ -100,6 +102,9 @@ Với tư cách Customer hoặc Admin đã có tài khoản, tôi muốn đăng 
 
 ## 14. Câu hỏi mở
 
+- **Q-SES-001 [RESOLVED]** Login trả JWT dùng header Bearer; Frontend lưu access token trong `sessionStorage` và xóa khi logout. Không dùng cookie.
+- **Q-SES-002 [RESOLVED]** Access JWT hết hạn sau 8 giờ; hết hạn yêu cầu đăng nhập lại. Không triển khai refresh token. Logout xóa phiên phía client; token không bị revoke server-side.
+- **Q-SES-003 [RESOLVED cho Customer status]** Customer INACTIVE bị từ chối login và authenticated API ngay; login lỗi không tiết lộ email tồn tại. Middleware đọc role/status hiện tại từ DB.
 - **Q-SES-001 [NEEDS C
 cookie HttpOnly, không để token trong localStorage hay JavaScript LARIFICATION]** JWT lưu bằng cookie hay header/client storage? Ảnh hưởng CSRF và frontend integration.
 - **Q-SES-

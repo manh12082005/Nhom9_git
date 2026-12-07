@@ -14,6 +14,12 @@
 | 2026-12-06 | Bổ sung quy ước code cho Frontend/Backend/API và cập nhật hướng dẫn agent về kiểm tra cấu trúc, tái sử dụng, phạm vi refactor và xử lý xung đột. |
 | 2026-12-06 | Chuẩn hóa FR-10, FR-15, FR-17, FR-18 và các spec giỏ hàng, danh mục, checkout, Admin theo nghiệp vụ đã chốt; giữ các lựa chọn còn mở để nhóm xác nhận. |
 | 2026-12-06 | Reorganized specifications into 12 `feat-*` features across four domains; refreshed the index and SDD references. |
+| 2026-12-07 | Triển khai nền tảng category Admin: status ACTIVE/INACTIVE, migration backfill, API list/detail/create/update/status, public active categories và RBAC Bearer JWT; cập nhật seed và API response helpers. |
+| 2026-12-07 | Triển khai Admin product/customer/order/dashboard API: product availability và catalog filtering, Customer ACTIVE/INACTIVE với chặn API, order transitions/cancellation metadata, dashboard counts; thêm safe projections và các migration scripts. |
+| 2026-12-07 | Thêm Axios API client dùng Bearer token từ sessionStorage và service module cho category, product, customer, order, dashboard; cập nhật contracts và tasks hoàn thành. |
+| 2026-12-07 | Thêm auth service/session context và route guard cho khu Admin; Customer status policy được chốt ACTIVE/INACTIVE và ghi vào spec, middleware/API. |
+| 2026-12-07 | Cập nhật FR-16 trong requirements: Customer INACTIVE bị chặn login và API ngay, vẫn giữ lịch sử và tài khoản. |
+| 2026-12-07 | Chốt FR-15 catalog policy A và JWT Bearer/sessionStorage với thời hạn 8 giờ; đồng bộ spec, requirements, auth contract và migration/runtime configuration. |
 | 2026-12-07 | Triển khai catalog search/filter/sort và pagination theo query contract đã duyệt; cập nhật backend, CatalogPage, tests và SDD progress. |
 | 2026-12-07 | Hoàn thiện plan/task `feat-customer-order` theo các quyết định checkout đã xác nhận; ghi contract/schema và giữ implementation BLOCKED tới khi Auth/Cart APIs, middleware và replica-set environment sẵn sàng. |
 | 2026-12-07 | Tạo draft plan/task `feat-customer-cart`, ghi nhận quy tắc giá stale đã chốt, hiện trạng model/API và các cổng xác nhận quantity, persistence, concurrency, price-review storage và Auth dependency. |

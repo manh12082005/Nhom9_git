@@ -33,6 +33,12 @@ const userSchema = new mongoose.Schema(
             type: String,
             enum: ["CUSTOMER", "ADMIN"],
             default: "CUSTOMER"
+        },
+        status: {
+            type: String,
+            enum: ["ACTIVE", "INACTIVE"],
+            default: "ACTIVE",
+            index: true
         }
     },
     {

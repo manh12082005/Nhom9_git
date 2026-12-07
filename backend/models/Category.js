@@ -19,6 +19,9 @@ const categorySchema = new mongoose.Schema(
         },
         status: {
             type: String,
+            enum: ["ACTIVE", "INACTIVE"],
+            default: "ACTIVE",
+            index: true
             enum: ["Active", "Inactive"],
             default: "Active"
         },

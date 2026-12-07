@@ -101,6 +101,8 @@ Với tư cách chủ cửa hàng, tôi muốn Backend kiểm tra role và owner
 
 ## 14. Câu hỏi mở
 
+- **Q-ACL-001 [RESOLVED]** Role và trạng thái account được đọc lại từ User trong DB trên mỗi request; Customer `INACTIVE` bị từ chối ngay dù JWT cũ còn hạn.
+- **Q-ACL-002 [NEEDS CLARIFICATION]** API trả 401/403 và body lỗi theo contract nào? Chốt trong plan dùng chung.
 - **Q-
 có hiệu lực ngay ở mức quyền, nhờ nạp user từ DB ở mỗi request được bảo vệ. Không thu hồi token, không thêm field hay collection. ACL-001 [NEEDS CLARIFICATION]** Role thay đổi/account bị khóa có thu hồi ngay phiên đang tồn tại không?
 - **Q-A M-ọi nguyên nhân 401 dùng cùng một body, nên người gọi không biết token hết hạn hay sai chữ ký. Nguyên nhân thật chỉ ghi log server, kèm user id, route và lý do từ chối.

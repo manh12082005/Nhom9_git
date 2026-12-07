@@ -2,7 +2,7 @@
 
 **Feature ID:** `feat-admin-category-management`  
 **FR gốc:** FR-15  
-**Trạng thái:** TARGET; Category model hiện chưa có trường Active/Inactive.
+**Trạng thái:** TARGET; chính sách catalog cho category Inactive đã chọn phương án A.
 
 ## 1. Tổng quan tính năng và bối cảnh nghiệp vụ
 Admin quản lý nhóm hoa và có thể ngừng sử dụng danh mục mà không làm đứt liên kết của sản phẩm cũ.
@@ -12,10 +12,10 @@ Admin quản lý nhóm hoa và có thể ngừng sử dụng danh mục mà khô
 - Inactive là soft-disable; giữ nguyên liên kết `category_id`.
 - Admin vẫn xem/sửa sản phẩm đang thuộc danh mục Inactive, nhưng không tạo sản phẩm mới vào đó.
 - Bộ lọc công khai chỉ liệt kê danh mục Active.
+- Sản phẩm Available thuộc danh mục Inactive vẫn hiện trong catalog tổng/tìm kiếm.
 
 ## 3. Ngoài phạm vi
 - Xóa vật lý danh mục hoặc chuyển hàng loạt sản phẩm.
-- Quyết định ẩn sản phẩm thuộc danh mục Inactive khỏi trang tổng/tìm kiếm (chờ xác nhận).
 
 ## 4. Tác nhân và tóm tắt phân quyền
 | Tác nhân | Quyền |
@@ -38,7 +38,7 @@ Admin quản lý nhóm hoa và có thể ngừng sử dụng danh mục mà khô
 - **BR-CAT-002 (TARGET):** chuyển Inactive không xóa hoặc đổi liên kết sản phẩm.
 - **BR-CAT-003 (TARGET):** không tạo sản phẩm mới vào danh mục Inactive.
 - **BR-CAT-004 (TARGET):** bộ lọc khách chỉ hiển thị danh mục Active.
-- **BR-CAT-005 (NEEDS CLARIFICATION):** chính sách hiển thị sản phẩm thuộc danh mục Inactive trong trang tổng và tìm kiếm.
+- **BR-CAT-005 (RESOLVED):** Product Available thuộc danh mục Inactive vẫn hiện trong catalog tổng/tìm kiếm; category Inactive chỉ bị bỏ khỏi bộ lọc.
 
 ## 8. Yêu cầu chức năng
 - **FR-CAT-001 (TARGET):** Admin tạo, xem, sửa và chuyển trạng thái danh mục.
@@ -67,4 +67,4 @@ Admin quản lý nhóm hoa và có thể ngừng sử dụng danh mục mà khô
 - `feat-catalog-search-filter-sort` tiêu thụ danh sách danh mục Active.
 
 ## 14. Câu hỏi mở
-- **Q-CAT-001:** chọn chính sách catalog sản phẩm thuộc danh mục Inactive: vẫn hiện trang tổng/tìm kiếm (A) hay ẩn toàn bộ (B)?
+- **Q-CAT-001 (RESOLVED — A):** Product Available thuộc danh mục Inactive vẫn hiện trong catalog tổng/tìm kiếm; category không xuất hiện trong bộ lọc.
