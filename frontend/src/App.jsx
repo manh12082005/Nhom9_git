@@ -1,28 +1,3 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { AuthProvider } from './context/AuthContext'
-import AdminRoute from './components/admin/AdminRoute'
-import AdminLayout from './components/admin/AdminLayout'
-import AdminLoginPage from './pages/admin/AdminLoginPage'
-import AdminDashboardPage from './pages/admin/AdminDashboardPage'
-import CategoryManagementPage from './pages/admin/CategoryManagementPage'
-import ProductManagementPage from './pages/admin/ProductManagementPage'
-import CustomerManagementPage from './pages/admin/CustomerManagementPage'
-import OrderManagementPage from './pages/admin/OrderManagementPage'
-import './App.css'
-
-export default function App() {
-  return <BrowserRouter><AuthProvider><Routes>
-    <Route path="/admin/login" element={<AdminLoginPage />} />
-    <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
-      <Route index element={<AdminDashboardPage />} />
-      <Route path="categories" element={<CategoryManagementPage />} />
-      <Route path="products" element={<ProductManagementPage />} />
-      <Route path="customers" element={<CustomerManagementPage />} />
-      <Route path="orders" element={<OrderManagementPage />} />
-    </Route>
-    <Route path="*" element={<Navigate to="/admin" replace />} />
-  </Routes></AuthProvider></BrowserRouter>
-}
 import { useState } from "react";
 import {
   Link,
@@ -35,8 +10,17 @@ import {
 import "./App.css";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
+import { useAdminAuth } from "./context/AdminAuthContext";
 import { AuthProvider } from "./context/AuthProvider";
 import { CartProvider } from "./context/CartProvider";
+import { AdminAuthProvider } from "./context/AdminAuthContext";
+import AdminRoute from "./components/admin/AdminRoute";
+import AdminLayout from "./components/admin/AdminLayout";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
+import CategoryManagementPage from "./pages/admin/CategoryManagementPage";
+import ProductManagementPage from "./pages/admin/ProductManagementPage";
+import CustomerManagementPage from "./pages/admin/CustomerManagementPage";
+import OrderManagementPage from "./pages/admin/OrderManagementPage";
 import { useCart } from "./context/CartContext";
 import CatalogPage from "./pages/CatalogPage";
 import CartPage from "./pages/CartPage";
@@ -49,7 +33,9 @@ import ProductDetailPage from "./pages/ProductDetailPage";
 import RegisterPage from "./pages/RegisterPage";
 
 function CatalogLayout() {
-  const { user } = useAuth();
+  const { user: customerUser } = useAuth();
+  const { user: adminUser } = useAdminAuth();
+  const user = adminUser || customerUser;
   const { cart } = useCart();
   const accountPath =
     user?.role === "ADMIN" ? "/admin" : user ? "/account" : "/login";
@@ -209,6 +195,14 @@ function SessionOverviewPage({ areaTitle }) {
 function AppRoutes() {
   return (
     <Routes>
+      <Route path="/admin/login" element={<Navigate to="/login" replace />} />
+      <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
+        <Route index element={<AdminDashboardPage />} />
+        <Route path="categories" element={<CategoryManagementPage />} />
+        <Route path="products" element={<ProductManagementPage />} />
+        <Route path="customers" element={<CustomerManagementPage />} />
+        <Route path="orders" element={<OrderManagementPage />} />
+      </Route>
       <Route element={<CatalogLayout />}>
         <Route path="/" element={<CatalogPage />} />
         <Route path="/products/:id" element={<ProductDetailPage />} />
@@ -253,14 +247,6 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allowedRoles={["ADMIN"]}>
-            <SessionOverviewPage areaTitle="Khu vực Quản trị" />
-          </ProtectedRoute>
-        }
-      />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forbidden" element={<ForbiddenPage />} />
@@ -273,7 +259,7 @@ export function App() {
   return (
     <AuthProvider>
       <CartProvider>
-        <AppRoutes />
+        <AdminAuthProvider><AppRoutes /></AdminAuthProvider>
       </CartProvider>
     </AuthProvider>
   );

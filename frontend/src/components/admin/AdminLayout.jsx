@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
+import { useAdminAuth } from '../../context/AdminAuthContext'
 import AdminIcon from './AdminIcon'
 
 const navigation = [
@@ -12,7 +12,7 @@ const navigation = [
 ]
 
 export default function AdminLayout() {
-  const { user, logout } = useAuth()
+  const { user, logout } = useAdminAuth()
   const [isNavigationOpen, setIsNavigationOpen] = useState(false)
   const location = useLocation()
   const currentPage = navigation.find((item) => item.end
