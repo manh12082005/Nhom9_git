@@ -1,11 +1,11 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
+import { useAdminAuth } from '../../context/AdminAuthContext'
 
 export default function AdminRoute({ children }) {
-  const { user } = useAuth()
+  const { user } = useAdminAuth()
   const location = useLocation()
 
-  if (!user) return <Navigate to="/admin/login" replace state={{ from: location }} />
-  if (user.role !== 'ADMIN') return <Navigate to="/admin/login" replace state={{ forbidden: true }} />
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  if (user.role !== 'ADMIN') return <Navigate to="/login" replace state={{ from: location.pathname }} />
   return children ?? <Outlet />
 }

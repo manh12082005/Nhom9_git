@@ -1,44 +1,39 @@
-import apiClient from './apiClient'
+import axios from 'axios'
+import adminApiClient from './apiClient'
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+const customerOrderClient = axios.create({
+  baseURL: `${API_BASE_URL}/api/orders`,
+  withCredentials: true,
+  headers: { 'Content-Type': 'application/json' },
+})
 
 export async function getAdminOrders(params = {}) {
-  return (await apiClient.get('/admin/orders', { params })).data
+  return (await adminApiClient.get('/admin/orders', { params })).data
 }
 
 export async function getAdminOrder(orderId) {
-  return (await apiClient.get(`/admin/orders/${orderId}`)).data
+  return (await adminApiClient.get(`/admin/orders/${orderId}`)).data
 }
 
 export async function updateOrderStatus(orderId, payload) {
-  return (await apiClient.patch(`/admin/orders/${orderId}/status`, payload)).data
+  return (await adminApiClient.patch(`/admin/orders/${orderId}/status`, payload)).data
 }
 
 export async function cancelCustomerOrder(orderId, reason = '') {
-  return (await apiClient.patch(`/orders/${orderId}/cancel`, { reason })).data
-import axios from "axios";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-
-const orderClient = axios.create({
-  baseURL: `${API_BASE_URL}/api/orders`,
-  withCredentials: true,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
+  return (await customerOrderClient.patch(`/${encodeURIComponent(orderId)}/cancel`, { reason })).data
+}
 
 export async function createOrder(payload, idempotencyKey) {
-  const response = await orderClient.post("/", payload, {
-    headers: { "Idempotency-Key": idempotencyKey },
-  });
-  return response.data;
+  return (await customerOrderClient.post('/', payload, {
+    headers: { 'Idempotency-Key': idempotencyKey },
+  })).data
 }
 
 export async function fetchOrders() {
-  const response = await orderClient.get("/");
-  return response.data;
+  return (await customerOrderClient.get('/')).data
 }
 
 export async function fetchOrder(orderId) {
-  const response = await orderClient.get(`/${encodeURIComponent(orderId)}`);
-  return response.data;
+  return (await customerOrderClient.get(`/${encodeURIComponent(orderId)}`)).data
 }

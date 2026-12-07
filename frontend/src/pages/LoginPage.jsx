@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useAdminAuth } from "../context/AdminAuthContext";
 import "./LoginPage.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,7 +26,8 @@ function validateLoginForm(values) {
 export default function LoginPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login: loginCustomer, logout: logoutCustomer } = useAuth();
+  const { login: loginAdmin, logout: logoutAdmin } = useAdminAuth();
 
   const initialMessage = location.state?.message || "";
   const initialEmail = location.state?.email || "";
@@ -81,16 +83,30 @@ export default function LoginPage() {
     setStatusMessage("");
 
     try {
-      const responseData = await login({
+      const credentials = {
         email: formValues.email.trim(),
         password: formValues.password,
-      });
+      };
 
-      const role = responseData?.user?.role;
+      await logoutCustomer();
+      logoutAdmin();
+      const adminResponse = await loginAdmin(credentials);
+      const role = adminResponse?.data?.user?.role;
+      let responseData;
+
+      if (role === "ADMIN") {
+        responseData = adminResponse.data;
+      } else if (role === "CUSTOMER") {
+        responseData = await loginCustomer(credentials);
+      } else {
+        throw new Error("Tài khoản không có quyền truy cập.");
+      }
+
+      const signedInRole = role || responseData?.user?.role;
       const requestedPath = location.state?.from;
       let targetPath = "/";
 
-      if (role === "ADMIN") {
+      if (signedInRole === "ADMIN") {
         targetPath =
           typeof requestedPath === "string" &&
           requestedPath.startsWith("/admin")
@@ -114,7 +130,7 @@ export default function LoginPage() {
       }
 
       setSubmitError(
-        responseData?.message ||
+        responseData?.error?.message || responseData?.message || error?.message ||
           "Không thể đăng nhập lúc này. Vui lòng thử lại sau."
       );
     } finally {
@@ -131,7 +147,7 @@ export default function LoginPage() {
           </Link>
           <h1 className="login-title">Đăng nhập</h1>
           <p className="login-subtitle">
-            Đăng nhập để quản lý giỏ hoa và theo dõi đơn hàng của bạn.
+            Đăng nhập bằng tài khoản Bloomify. Hệ thống sẽ đưa bạn đến khu vực phù hợp với quyền truy cập.
           </p>
         </header>
 
