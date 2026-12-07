@@ -101,6 +101,8 @@ Với tư cách Visitor, tôi muốn đăng ký bằng họ tên, email và mậ
 
 ## 14. Câu hỏi mở
 
-- **Q-REG-001 [NEEDS CLARIFICATION]** Chính sách độ dài/phức tạp mật khẩu là gì? Ảnh hưởng validation Frontend và Backend.
+- **Q-REG-001 [NEED -Tối thiểu 8 ký tự, tối đa 64 ký tự (đếm theo ký tự Unicode) và không quá 72 byte UTF-8.-Không bắt buộc chữ hoa, số hay ký tự đặc biệt.
+S CLARIFICATION]** Chính sách độ dài/phức tạp mật khẩu là gì? Ảnh hưởng validation Frontend và Bac
+Chuyển sang trang đăng nhập, kèm thông báo "Đăng ký thành công, vui lòng đăng nhập". Có thể điền sẵn email vào form login để đỡ thao tác. kend.
 - **Q-REG-002 [NEEDS CLARIFICATION]** Đăng ký thành công tự đăng nhập hay chuyển sang trang login?
 - **Q-REG-003 [NEEDS CLARIFICATION]** Có cần xác minh email không? Hiện FR-01 không yêu cầu và `.sdd/requirements.md` liệt kê xác minh email ngoài phạm vi.

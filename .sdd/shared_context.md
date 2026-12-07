@@ -11,8 +11,8 @@ Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React v�
 - Trường của Product: name, description, price, image, stock, category.
 - Cart gắn với một user và chứa các item gồm product/quantity.
 - Order lưu user, snapshot từng item (name, price, quantity), total amount, shipping address và status (`PENDING`, `CONFIRMED`, `SHIPPING`, `COMPLETED`, `CANCELLED`).
-- Backend hiện có `config`, `models`, `seed.js`, `server.js`; không giả định đã có controllers/routes/services nếu chưa xuất hiện trong cây thư mục.
-- `frontend/src/App.jsx` hiện vẫn là màn hình khởi tạo của Vite. Không mô tả toàn bộ giao diện bán hàng như chức năng đã hoàn thành.
+- Backend hiện có `config` (`db.js`, `env.js`), `models`, `controllers` (`authController.js`), `routes` (`authRoutes.js`), `seed.js`, `server.js`; đã có các endpoint `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` (JWT `HS256` lưu trong cookie `HttpOnly`).
+- `frontend/src/App.jsx` đã bọc `AuthProvider` và cấu hình `BrowserRouter` với `/`, `/admin` (màn hình tạm hiển thị phiên + Đăng xuất), `/login` (`LoginPage`), `/register` (`RegisterPage`); các luồng bán hàng và phân quyền API đầy đủ chưa hoàn thiện.
 
 ## Cấu trúc feature nghiệp vụ
 

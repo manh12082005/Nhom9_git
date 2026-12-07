@@ -1,13 +1,22 @@
-
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
+const { validateEnv, getAuthConfig } = require("./config/env");
 const connectDB = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
 
+validateEnv();
+
+const { clientUrl } = getAuthConfig();
 const app = express();
 
-app.use(cors());
+app.use(
+    cors({
+        origin: clientUrl,
+        credentials: true
+    })
+);
 app.use(express.json());
 
 app.get("/", (req, res) => {
@@ -15,6 +24,8 @@ app.get("/", (req, res) => {
         message: "Welcome to Bloomify Backend API!"
     });
 });
+
+app.use("/api/auth", authRoutes);
 
 const PORT = process.env.PORT || 5000;
 

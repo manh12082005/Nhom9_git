@@ -17,3 +17,7 @@
 | 2026-12-06 | Chuẩn hóa FR-10, FR-15, FR-17, FR-18 và các spec giỏ hàng, danh mục, checkout, Admin theo nghiệp vụ đã chốt; giữ các lựa chọn còn mở để nhóm xác nhận. |
 
 | 2026-12-06 | Reorganized specifications into 12 `feat-*` features across four domains; refreshed the index and SDD references. |
+| 2026-12-07 | Triển khai `feat-auth-register`: thêm `plan.md`, `tasks.md`, API `POST /api/auth/register` (`backend/controllers/authController.js`, `backend/routes/authRoutes.js`, `backend/server.js`) và giao diện đăng ký (`frontend/src/services/authService.js`, `frontend/src/pages/RegisterPage.jsx`, `RegisterPage.css`, `frontend/src/App.jsx`, `frontend/src/index.css`). |
+| 2026-12-07 | Cập nhật `frontend/index.html` theo `DESIGN.md` và nghiệm thu hoàn tất `T6` cho `feat-auth-register` (`POST /api/auth/register` với MongoDB, `npm run lint`, `npm run build`). |
+| 2026-12-07 | Triển khai `feat-auth-session` (`T001`–`T010`, `T012`): thêm `backend/config/env.js`, cập nhật `backend/server.js` (CORS `credentials: true`), `backend/.env.example`, bổ sung `login`/`getCurrentSession`/`logout` dùng cookie `HttpOnly` + JWT `HS256` trong `authController.js` & `authRoutes.js`, tạo `AuthContext.jsx`/`AuthProvider.jsx`, `LoginPage.jsx`/`LoginPage.css`, cập nhật `authService.js` và `App.jsx`. |
+| 2026-12-07 | Nghiệm thu hoàn tất `T011` cho `feat-auth-session`: xác minh trực tiếp `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` với MongoDB và cookie `HttpOnly`. |
