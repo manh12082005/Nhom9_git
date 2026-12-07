@@ -7,7 +7,9 @@ const { validateEnv, getAuthConfig } = require("./config/env");
 const connectDB = require("./config/db");
 const { verifyOrigin } = require("./middlewares/authMiddleware");
 const authRoutes = require("./routes/authRoutes");
+const cartRoutes = require("./routes/cartRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
+const orderRoutes = require("./routes/orderRoutes");
 const productRoutes = require("./routes/productRoutes");
 
 validateEnv();
@@ -34,6 +36,8 @@ app.use("/uploads", express.static(path.join(__dirname, "upload")));
 app.use("/api/products", productRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/cart", cartRoutes);
+app.use("/api/orders", orderRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({

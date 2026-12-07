@@ -24,6 +24,14 @@ Catalog search/filter/sort đã triển khai: tìm theo tên không phân biệt
 thường, lọc category, sắp xếp giá và phân trang server-side 12 sản phẩm/trang
 qua `GET /api/products`.
 
+Customer Cart đã triển khai qua `/api/cart`, dùng server-side ownership,
+quantity 1..20, `reviewedPrice`/price confirmation và optimistic concurrency.
+Frontend có Cart page, header count và add-to-cart từ Product detail.
+`feat-customer-order` đã có checkout với Order snapshot/idempotency/transaction,
+history và detail; backend 34/34 tests, frontend lint + 37/37 tests và
+production build đều đạt. HTTP integration acceptance và tích hợp Admin order
+status còn tồn đọng; không xem feature đã nghiệm thu hoàn toàn.
+
 ## Nguyên tắc làm việc
 
 - Coi mã nguồn và package manifest là nguồn đúng về hành vi đã triển khai.

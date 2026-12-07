@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import ProductImage from '../components/ProductImage'
+import { useAuth } from '../context/AuthContext'
+import { useCart } from '../context/CartContext'
 import { getProductDetail } from '../services/productService'
 
 const formatPrice = (price) => `${Number(price).toLocaleString('vi-VN')} đ`
 
 function ProductDetailPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
+  const { user, isLoadingSession } = useAuth()
+  const { addItem, isMutating, errorMessage, clearError } = useCart()
   const [product, setProduct] = useState(null)
   const [status, setStatus] = useState('loading')
+  const [quantity, setQuantity] = useState('1')
+  const [cartNotice, setCartNotice] = useState('')
 
   const loadProduct = async () => {
     setStatus('loading')
@@ -22,6 +29,21 @@ function ProductDetailPage() {
         setStatus('not-found')
       } else {
         setStatus('error')
+      }
+    }
+  }
+
+  const handleAddToCart = async (event) => {
+    event.preventDefault()
+    clearError()
+    setCartNotice('')
+
+    try {
+      await addItem({ productId: id, quantity: Number(quantity) })
+      setCartNotice('Đã thêm hoa vào giỏ hàng.')
+    } catch (error) {
+      if (error.response?.status === 401) {
+        navigate('/login', { state: { from: `/products/${id}` } })
       }
     }
   }
@@ -110,6 +132,47 @@ function ProductDetailPage() {
           <h1>{product.name}</h1>
           <p className="product-detail-price">{formatPrice(product.price)}</p>
           <p className="product-description">{product.description}</p>
+          {user?.role === 'CUSTOMER' ? (
+            <form className="product-add-form" onSubmit={handleAddToCart}>
+              <label htmlFor="product-quantity">Số lượng</label>
+              <input
+                id="product-quantity"
+                type="number"
+                min="1"
+                max="20"
+                step="1"
+                required
+                value={quantity}
+                onChange={(event) => setQuantity(event.target.value)}
+                disabled={isMutating}
+              />
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={isMutating || isLoadingSession}
+              >
+                {isMutating ? 'Đang thêm...' : 'Thêm vào giỏ'}
+              </button>
+            </form>
+          ) : !isLoadingSession && !user ? (
+            <Link
+              className="primary-button"
+              to="/login"
+              state={{ from: `/products/${id}` }}
+            >
+              Đăng nhập để thêm vào giỏ
+            </Link>
+          ) : null}
+          {cartNotice ? (
+            <p className="cart-feedback" role="status" aria-live="polite">
+              {cartNotice}
+            </p>
+          ) : null}
+          {errorMessage ? (
+            <p className="cart-feedback is-error" role="alert">
+              {errorMessage}
+            </p>
+          ) : null}
         </div>
       </section>
     </main>

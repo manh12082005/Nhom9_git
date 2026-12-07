@@ -22,11 +22,18 @@
   `409` để Frontend reload Cart và cho Customer thử lại.
 - Khi thêm lại Product đã có, cộng quantity vào dòng hiện tại; từ chối nếu tổng
   quantity vượt 20.
+- Add lại Product không xác nhận giá đã thay đổi; `reviewedPrice` hiện tại
+  được giữ cho tới khi Customer dùng confirm-price.
 - Response Cart bao gồm current price, `reviewedPrice`, price-review state,
   total quantity và server-calculated totals. Stale mutation trả `409`;
   Product ref bị thiếu vẫn phải có thể được nhận diện và xóa.
-- Auth session/access-control vẫn là dependency; Cart feature chờ middleware
-  Customer do Auth cung cấp và không tự triển khai auth.
+- Cart API dùng lỗi `{ message, error: { code } }`; input sai trả 400,
+  Product/dòng không tồn tại trả 404, Product unavailable hoặc stale version
+  trả 409; Auth middleware tiếp tục sở hữu 401/403. Product ref bị thiếu trả
+  `product: null`, `isMissing: true`, và totals null khi có line thiếu; line
+  vẫn có thể xóa.
+- Auth session/access-control đã có trong source; Cart tái sử dụng middleware
+  Customer do Auth cung cấp, không tự triển khai auth.
 
 ## 1. Tổng quan tính năng và bối cảnh nghiệp vụ
 
@@ -162,6 +169,6 @@ Với tư cách Customer, tôi muốn nhận biết hoa trong giỏ không còn 
   lại và xác nhận giá mới; contract Cart cần hỗ trợ phát hiện việc giá đã đổi.
 - **Q-CART-004 [RESOLVED]** Optimistic concurrency/version; stale update trả
   `409` và yêu cầu tải lại Cart.
-- **API semantics [PARTIALLY RESOLVED]** Một dòng cho mỗi Product; add trùng
-  cộng quantity. Error envelope/status codes và response cho Product ref bị
-  thiếu cần chốt trước khi code.
+- **API semantics [RESOLVED]** Một dòng cho mỗi Product; add trùng cộng
+  quantity. Cart lỗi dùng `{ message, error: { code } }`; Product ref thiếu
+  được giữ để xóa, với `product: null`, `isMissing: true` và totals null.

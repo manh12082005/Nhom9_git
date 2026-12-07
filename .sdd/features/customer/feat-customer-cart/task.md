@@ -27,61 +27,70 @@ identity contract được nhóm xác nhận.
   từ chối nếu tổng quantity vượt 20.
 - [x] P008 Chốt không mở rộng sang Auth; chờ `feat-auth-session` và
   `feat-auth-access-control`.
-- [ ] P009 Xác nhận Auth session/access-control đã triển khai middleware Customer
-  và identity contract để Cart tích hợp.
-- [ ] P010 Chốt API error envelope/status codes và cách trả Cart line khi
-  Product ref bị thiếu, trước khi bắt đầu code.
+- [x] P009 Xác nhận Auth session/access-control đã triển khai `authenticate`,
+  `requireRole` và `req.user` để Cart tích hợp; dùng middleware Auth sẵn có.
+- [x] P010 Chốt lỗi API `{ message, error: { code } }`, status 400/404/409
+  và contract Product ref thiếu: trả `product: null`, `isMissing: true`, totals
+  null, giữ khả năng remove.
 
-**BLOCKED:** T001–T014 chưa bắt đầu cho tới khi P009 và P010 hoàn tất. Không
-tạo Cart endpoint thiếu ownership, không tự triển khai auth và không dùng giá
+**Trạng thái hiện tại:** T001–T011 hoàn tất; T012–T014 BLOCKED tới khi
+`feat-customer-order` sẵn sàng. Không tự triển khai auth và không dùng giá
 client làm nguồn tin cậy.
 
 ## Giai đoạn 1: Cart backend vertical slice
 
-- [ ] T001 Tạo Cart routes/controller/service và mount sau middleware Customer
+- [x] T001 Tạo Cart routes/controller/service và mount sau middleware Customer
   đã được Auth/Access-Control sở hữu.
-- [ ] T002 Implement `GET /api/cart`: query theo authenticated user, populate
+- [x] T002 Implement `GET /api/cart`: query theo authenticated user, populate
   line details, availability, stale-price state và server-calculated totals.
-- [ ] T003 Implement add line; validate Product Available, ObjectId, integer
+- [x] T003 Implement add line; validate Product Available, ObjectId, integer
   quantity 1..N và semantics duplicate product đã duyệt.
-- [ ] T004 Implement update quantity/remove với ownership, max N và concurrency
+- [x] T004 Implement update quantity/remove với ownership, max N và concurrency
   contract; giữ line khi Product chuyển Unavailable.
-- [ ] T005 Implement server-side price review/confirm theo schema/API đã duyệt;
+- [x] T005 Implement server-side price review/confirm theo schema/API đã duyệt;
   không nhận giá từ client để tính hoặc xác nhận.
-- [ ] T006 Bổ sung backend tests cho ownership, validation, availability,
+- [x] T006 Bổ sung backend tests cho ownership, validation, availability,
   stale price, totals, duplicate line, missing Product và concurrent updates.
 
 ## Giai đoạn 2: Cart UI/API integration vertical slice
 
-- [ ] T007 Tạo `cartService.js` để đọc/add/update/remove/confirm price theo
+- [x] T007 Tạo `cartService.js` để đọc/add/update/remove/confirm price theo
   contract API đã duyệt.
-- [ ] T008 Tạo cart page/component và route; hiển thị line items, quantity,
+- [x] T008 Tạo cart page/component và route; hiển thị line items, quantity,
   subtotal/total, loading/empty/error và action xóa.
-- [ ] T009 Thêm cart action/count ở header theo `DESIGN.md`, giữ count không lệch
+- [x] T009 Thêm cart action/count ở header theo `DESIGN.md`, giữ count không lệch
   wordmark (count là tổng quantity) và thao tác được bằng keyboard/touch.
-- [ ] T010 Hiển thị rõ `Unavailable` và `price requires review`; ngăn checkout
+- [x] T010 Hiển thị rõ `Unavailable` và `price requires review`; ngăn checkout
   khi Cart còn Product unavailable hoặc giá stale.
-- [ ] T011 Bổ sung frontend tests cho load/empty/error, quantity/remove, total,
+- [x] T011 Bổ sung frontend tests cho load/empty/error, quantity/remove, total,
   stale-price confirmation, unavailable state và keyboard actions.
 
 ## Giai đoạn 3: Checkout handoff và nghiệm thu
 
-- [ ] T012 Tích hợp `feat-customer-order`: checkout server-side reject cart
+- [ ] T012 **BLOCKED** Tích hợp `feat-customer-order`: checkout server-side reject
+  cart
   unavailable/stale; giữ Cart nguyên sau khi Order thành công theo quyết định
   đã xác nhận.
-- [ ] T013 Kiểm thử end-to-end: add → price/state change → reload/review →
+- [ ] T013 **BLOCKED** Kiểm thử end-to-end: add → price/state change → reload/review →
   checkout handoff; xác nhận không dùng giá client.
-- [ ] T014 Chạy backend/frontend tests, lint, production build; ghi evidence và
-  chỉ đánh dấu task hoàn thành sau khi pass.
+- [ ] T014 **BLOCKED** Hoàn tất nghiệm thu integration sau T012–T013; ghi
+  evidence và chỉ đánh dấu task hoàn thành sau khi pass.
+
+**Validation đã chạy cho T001–T011:** backend `npm test` (24/24 pass);
+frontend `npm test` (27/27 pass), `npm run lint` (không cảnh báo) và
+`npm run build` pass.
+
+**Blocker T012–T013:** Order API/checkout chưa được triển khai; không bật hoặc
+giả lập checkout trong Cart UI. Theo dõi dependency tại
+`.sdd/features/customer/feat-customer-order/task.md`.
 
 ## Phụ thuộc
 
 | Công việc | Phụ thuộc |
 |---|---|
 | P002–P008 | P001; các lựa chọn đã được người dùng xác nhận |
-| P009 | Auth session/access-control middleware và identity contract được triển khai |
-| P010 | P001; xác nhận API details còn mở |
-| T001–T006 | P002–P007, P009 và P010 |
+| P009–P010 | Auth middleware đã triển khai; contract API đã được xác nhận |
+| T001–T006 | P002–P010 |
 | T007–T011 | Cart API contract; T001–T006 theo endpoint liên quan |
 | T012–T013 | Auth/Cart/Order slices đã tích hợp |
 | T014 | T001–T013 và test/build evidence |

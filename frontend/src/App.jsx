@@ -11,19 +11,74 @@ import "./App.css";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 import { AuthProvider } from "./context/AuthProvider";
+import { CartProvider } from "./context/CartProvider";
+import { useCart } from "./context/CartContext";
 import CatalogPage from "./pages/CatalogPage";
+import CartPage from "./pages/CartPage";
+import CheckoutPage from "./pages/CheckoutPage";
 import ForbiddenPage from "./pages/ForbiddenPage";
 import LoginPage from "./pages/LoginPage";
+import OrderDetailPage from "./pages/OrderDetailPage";
+import OrderHistoryPage from "./pages/OrderHistoryPage";
 import ProductDetailPage from "./pages/ProductDetailPage";
 import RegisterPage from "./pages/RegisterPage";
 
 function CatalogLayout() {
+  const { user } = useAuth();
+  const { cart } = useCart();
+  const accountPath =
+    user?.role === "ADMIN" ? "/admin" : user ? "/account" : "/login";
+  const accountLabel =
+    user?.role === "ADMIN"
+      ? "Khu vực quản trị"
+      : user
+        ? "Tài khoản"
+        : "Đăng nhập";
+
   return (
     <>
       <header className="site-header">
         <Link className="wordmark" to="/" aria-label="Bloomify trang chủ">
           Bloomify
         </Link>
+        <nav className="site-header-actions" aria-label="Tài khoản và giỏ hàng">
+          <Link
+            className="site-header-action"
+            to={accountPath}
+            aria-label={accountLabel}
+            title={accountLabel}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M5 21c.5-4 3-6 7-6s6.5 2 7 6" />
+            </svg>
+          </Link>
+          <Link
+            className="site-header-action cart-header-action"
+            to="/cart"
+            aria-label={
+              cart.totalQuantity > 0
+                ? `Giỏ hàng, ${cart.totalQuantity} sản phẩm`
+                : "Giỏ hàng"
+            }
+            title="Giỏ hàng"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 8h14l1 13H4L5 8Z" />
+              <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+            </svg>
+            {cart.totalQuantity > 0 ? (
+              <span className="cart-count" aria-hidden="true">
+                {cart.totalQuantity}
+              </span>
+            ) : null}
+            <span className="sr-only" aria-live="polite" aria-atomic="true">
+              {cart.totalQuantity > 0
+                ? `Giỏ hàng có ${cart.totalQuantity} sản phẩm`
+                : ""}
+            </span>
+          </Link>
+        </nav>
       </header>
       <Outlet />
     </>
@@ -110,6 +165,10 @@ function SessionOverviewPage({ areaTitle }) {
                   Trang chủ
                 </Link>{" "}
                 ·{" "}
+                <Link to="/orders" className="login-link">
+                  Đơn hàng
+                </Link>{" "}
+                ·{" "}
                 <Link to="/account" className="login-link">
                   Tài khoản
                 </Link>
@@ -128,6 +187,38 @@ function AppRoutes() {
       <Route element={<CatalogLayout />}>
         <Route path="/" element={<CatalogPage />} />
         <Route path="/products/:id" element={<ProductDetailPage />} />
+        <Route
+          path="/cart"
+          element={
+            <ProtectedRoute allowedRoles={["CUSTOMER"]}>
+              <CartPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/checkout"
+          element={
+            <ProtectedRoute allowedRoles={["CUSTOMER"]}>
+              <CheckoutPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute allowedRoles={["CUSTOMER"]}>
+              <OrderHistoryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders/:id"
+          element={
+            <ProtectedRoute allowedRoles={["CUSTOMER"]}>
+              <OrderDetailPage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
       <Route
         path="/account"
@@ -156,7 +247,9 @@ function AppRoutes() {
 export function App() {
   return (
     <AuthProvider>
-      <AppRoutes />
+      <CartProvider>
+        <AppRoutes />
+      </CartProvider>
     </AuthProvider>
   );
 }

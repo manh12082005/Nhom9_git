@@ -2,8 +2,8 @@
 
 **Feature ID:** `feat-customer-cart` | **Ngày:** 2026-12-07
 **Đặc tả:** `spec.md`
-**Trạng thái:** Chính sách nghiệp vụ đã chốt; còn API details và Auth
-prerequisite. Implementation BLOCKED cho tới khi Auth middleware Customer sẵn sàng.
+**Trạng thái:** Cart backend/UI đã triển khai; checkout handoff và end-to-end
+vẫn chờ `feat-customer-order`.
 
 ## 1. Mục tiêu
 
@@ -14,17 +14,19 @@ chặn khi cart còn dòng unavailable hoặc giá chưa được Customer xem l
 
 ## 2. Hiện trạng đã xác minh
 
-- Backend Express/Mongoose dùng CommonJS. Hiện `server.js` chỉ mount catalog
-  routes; chưa có Cart routes/controller/service hoặc auth middleware.
-- Frontend hiện chỉ có catalog/product detail routes; chưa có cart page, cart
-  state/provider hoặc API service.
-- `Cart` model hiện lưu một document/user duy nhất với `items[{ product,
-  quantity }]`; quantity có `min: 1`, chưa có max. Chưa có giá đã xem, trạng
-  thái review, version hoặc API semantics.
+- Backend Express/Mongoose dùng CommonJS. `server.js` mount catalog, Auth và
+  `/api/cart`; Cart routes/controller/service dùng `authenticate`,
+  `requireRole("CUSTOMER")` và `req.user`.
+- Frontend có cart page, context/provider, API service, header count và action
+  thêm từ Product detail.
+- `Cart` model lưu một document/user duy nhất với `items[{ product, quantity,
+  reviewedPrice }]`; quantity giới hạn 1..20, optimistic concurrency bật.
+  Cart service cung cấp totals, availability/stale-price state và
+  `product: null` cho dangling references.
 - `Product` model có `price`, `status: Available|Unavailable` và `stock`.
   Availability đã có trong code; nghiệp vụ không sử dụng `stock`.
-- Auth/session/access-control là feature riêng và hiện chưa có API/middleware;
-  Customer identity phải đến từ middleware được các feature auth sở hữu.
+- Auth/session/access-control là feature riêng đã được tích hợp; Cart dùng
+  middleware Customer do Auth sở hữu, không triển khai auth riêng.
 - Backend có `node:test`; Frontend có Vitest/Testing Library. Không cần thêm
   dependency cho hướng dự kiến.
 
@@ -54,6 +56,8 @@ chặn khi cart còn dòng unavailable hoặc giá chưa được Customer xem l
 - Không nhận `userId` từ body/query; tìm Cart bằng identity đã xác thực.
 - Khi thêm, Backend nạp Product từ DB và xác nhận `Available`; chỉ ghi product
   ref và quantity cùng metadata đã được plan duyệt.
+- Add lại Product đã có tăng quantity nhưng giữ nguyên `reviewedPrice`; không
+  xem thao tác add là xác nhận giá mới.
 - Không tin Product name, price, subtotal hoặc total do Frontend gửi.
 - Product chuyển `Unavailable` không bị loại khỏi Cart; vẫn trả đủ thông tin
   snapshot cần để Customer nhận diện và xóa dòng.
@@ -62,17 +66,17 @@ chặn khi cart còn dòng unavailable hoặc giá chưa được Customer xem l
 
 ## 4. Phụ thuộc và điều kiện chặn
 
-1. `feat-auth-session` và `feat-auth-access-control` phải cung cấp phiên,
-   `req.user`/identity và pattern Customer ownership. Không tạo middleware
-   token/cart riêng.
+1. `feat-auth-session` và `feat-auth-access-control` đã cung cấp phiên,
+   `req.user`/identity cùng `authenticate`/`requireRole`. Cart dùng các
+   middleware này và không tạo auth riêng.
 2. `feat-catalog-browsing`/`feat-admin-product-management` cung cấp Product
    identity, giá và trạng thái `Available`/`Unavailable`.
 3. `feat-customer-order` dùng Cart API/status-price contract để chặn checkout
    khi có dòng unavailable hoặc giá stale. Order spec đã xác nhận stale price
    phải yêu cầu review trước khi đặt.
-4. Các quyết định Cart đã chốt; không triển khai endpoint trước khi Auth
-   dependencies cung cấp Customer identity/middleware. Schema price review và
-   optimistic concurrency theo các lựa chọn đã duyệt.
+4. Các chính sách và API details trong mục 5–6 đã được xác nhận. Không dùng
+   giá client; schema `reviewedPrice` và optimistic concurrency theo contract
+   đã duyệt.
 
 ## 5. Quyết định đã xác nhận
 
@@ -84,38 +88,39 @@ chặn khi cart còn dòng unavailable hoặc giá chưa được Customer xem l
 | Price review data | Lưu `reviewedPrice` trong Cart item; khởi tạo từ Product DB và chỉ cập nhật qua confirm action lấy giá server-side. | Đã duyệt |
 | Q-CART-004 | Optimistic concurrency bằng Mongoose `__v`; stale mutation trả `409` và Frontend reload Cart. | Đã duyệt |
 | Add existing Product | Một dòng/Product; add cùng Product cộng quantity hiện tại, reject tổng > 20. | Đã duyệt |
-| API details | Add trùng Product cộng quantity đã chốt; envelope/status codes và biểu diễn Cart line có Product bị xóa cần xác nhận trước khi code. | Còn mở |
+| API details | Lỗi `{ message, error: { code } }`; 400 input sai, 404 Product/dòng không tồn tại, 409 Product unavailable hoặc stale version; Auth giữ 401/403. Missing Product trả line `product: null`, `isMissing: true`, subtotal/total null khi có line thiếu và vẫn cho phép xóa. | Đã duyệt |
 | Auth dependency | Không tự triển khai Auth; chờ `feat-auth-session` và `feat-auth-access-control`. | Đã duyệt |
 
 Không tự triển khai Auth middleware trong Cart feature.
 
 ## 6. API contract
 
-Các path/body dưới đây là đề xuất triển khai. Quy tắc đã xác nhận được đánh
-dấu rõ; envelope/status codes và response cho Product ref bị thiếu cần chốt
-trước khi code.
+Các path/body/status/response dưới đây là contract đã xác nhận.
 
 ### `GET /api/cart`
 
 - Auth: Customer đã đăng nhập.
 - Backend tìm Cart theo authenticated user; nếu chưa có Cart, trả response giỏ
   rỗng `{ items: [], totalQuantity: 0, subtotal: 0, total: 0, version: 0 }`.
-- Mỗi dòng hiển thị thông tin Product cần cho cart: id, name, image, current
-  price/status, `reviewedPrice`, quantity, line subtotal và `requiresPriceReview`.
+- Mỗi dòng hiển thị `productId`, Product `id/name/image/current price/status`
+  (hoặc `product: null`, `isMissing: true`), `reviewedPrice`, quantity,
+  `lineSubtotal` và `requiresPriceReview`.
 - Response `{ items, totalQuantity, subtotal, total, version }`. Giá/tổng được
   tính từ Product hiện tại server-side; không trả stock count.
-- Dangling Product ref không bị âm thầm bỏ; cách biểu diễn, tính totals và
-  status/error response cần chốt trước khi code.
+- Dangling Product ref trả line có `productId`, `product: null`,
+  `isMissing: true`, `lineSubtotal: null`; `subtotal` và `total` trả `null`
+  nếu Cart có bất kỳ line thiếu Product. Line vẫn có thể xóa bằng `productId`.
 
 ### `POST /api/cart/items`
 
 - Auth: Customer.
 - Body đề xuất: `{ productId, quantity }`; không nhận userId hoặc giá.
-- Validate ObjectId, quantity integer 1..N và Product `Available`.
+- Validate ObjectId, quantity integer 1..20 và Product `Available`.
 - Add cùng Product tăng quantity trên dòng hiện tại; từ chối nếu tổng vượt 20.
-- Tạo dòng mới ghi `reviewedPrice` từ Product DB. Product unavailable hoặc
-  không tồn tại phải bị từ chối; status/error envelope theo API convention cần
-  xác nhận trước khi code.
+- Tạo dòng mới ghi `reviewedPrice` từ Product DB. Add Product unavailable trả
+  `409 PRODUCT_UNAVAILABLE`; Product không tồn tại trả `404 PRODUCT_NOT_FOUND`.
+- Lỗi dùng `{ message, error: { code } }`; quantity/productId không hợp lệ trả
+  `400 VALIDATION_ERROR`.
 - Thành công trả Cart response mới nhất.
 
 ### `PATCH /api/cart/items/:productId`
@@ -123,7 +128,9 @@ trước khi code.
 - Auth: Customer; truy vấn Cart bằng actor hiện tại.
 - Body `{ quantity, version }`; validate integer 1..20, so version với
   `Cart.__v` và tăng version khi ghi.
-- Stale version trả `409`; Frontend reload Cart rồi để Customer thử lại.
+- Stale version trả `409 STALE_CART`; Frontend reload Cart rồi để Customer thử lại.
+- Nếu Cart bị thay đổi sau khi service đọc document nhưng trước khi save,
+  Mongoose optimistic concurrency cũng trả `409 STALE_CART`.
 - Cho phép quantity update khi Product unavailable; không xóa dòng hoặc cho
   phép checkout.
 
@@ -131,16 +138,17 @@ trước khi code.
 
 - Auth: Customer; chỉ xóa dòng thuộc Cart actor hiện tại.
 - Dòng unavailable/stale vẫn có thể xóa.
-- Mutation thành công trả Cart response mới nhất; error envelope/status theo
-  API convention cần xác nhận trước khi code.
+- Body `{ version }`; stale version trả `409 STALE_CART`.
+- Dòng không tồn tại hoặc không thuộc Cart Customer trả `404 CART_ITEM_NOT_FOUND`.
+- Mutation thành công trả Cart response mới nhất.
 
 ### `POST /api/cart/items/:productId/confirm-price`
 
 - Để áp dụng Q-CART-003: server đọc Product price mới nhất và ghi nhận
   Customer đã xem/xác nhận giá đó; body không chứa giá.
 - Body `{ version }`; chỉ cập nhật `reviewedPrice` nếu version còn mới.
-  Product không tồn tại bị từ chối theo API error contract sẽ chốt; thành công
-  trả Cart response mới nhất.
+  Stale version trả `409 STALE_CART`; Product không tồn tại trả
+  `404 PRODUCT_NOT_FOUND`. Thành công trả Cart response mới nhất.
 
 ## 7. Data flow đề xuất
 
@@ -168,22 +176,24 @@ Checkout handoff
 
 ### Backend
 
-- Tạo `backend/routes/cartRoutes.js`, `backend/controllers/cartController.js`
+- Đã tạo `backend/routes/cartRoutes.js`, `backend/controllers/cartController.js`
   và `backend/services/cartService.js` theo layer hiện có.
-- Mount `/api/cart` trong `server.js` sau khi Auth middleware sẵn sàng; dùng
-  middleware Customer/access-control được feature auth sở hữu.
+- Đã mount `/api/cart` trong `server.js`; dùng middleware
+  Customer/access-control được feature auth sở hữu.
 - Giữ validation/quantity, Product availability, totals, price-review state,
   ownership và persistence ở service; Controller chỉ điều phối HTTP.
 - Bổ sung `reviewedPrice` vào embedded Cart item; bật
-  `optimisticConcurrency: true` trên Cart schema và expose version `__v`.
+  `optimisticConcurrency: true` trên Cart schema. Response expose `__v` dưới
+  tên `version`; mutation có version stale trả `409 STALE_CART`.
 - Persist theo server-side Cart/user, không đặt TTL/auto-expiry.
-- Product bị xóa/missing ref phải trả lỗi/đánh dấu theo contract được chốt;
-  không giả định dòng đó là Available hoặc silently drop.
+- Product bị xóa/missing ref giữ lại dưới dạng removable line; không tính tổng
+  khi còn line thiếu Product và không silently drop.
 
 ### Frontend
 
-- Tạo `frontend/src/services/cartService.js` và cart page/component theo convention.
-- Thêm link/cart count ở header theo `DESIGN.md`; cart count chỉ hiển thị khi
+- Đã tạo `frontend/src/services/cartService.js`, `CartProvider`/`CartContext`
+  và Cart page theo convention.
+- Header link/cart count đã được tích hợp theo `DESIGN.md`; cart count chỉ hiển thị khi
   khác 0 (tổng quantity), không làm lệch wordmark.
 - Cart layout task-focused: ảnh/tên/giá/số lượng/subtotal, remove action, total
   và nút checkout; unavailable/stale có nhãn chữ và hướng xử lý.
@@ -207,6 +217,9 @@ Checkout handoff
   theo auth contract.
 - Chạy test/lint/build hiện có; không thêm dependency hoặc seed/mutate dữ liệu
   môi trường dùng chung.
+- Validation hiện tại: backend `npm test` pass 24/24; frontend `npm test` pass
+  27/27, `npm run lint` không cảnh báo và `npm run build` pass. Checkout/
+  end-to-end nghiệm thu vẫn chờ Order API và MongoDB replica-set dependency.
 
 ## 10. Ngoài phạm vi/không tự suy diễn
 

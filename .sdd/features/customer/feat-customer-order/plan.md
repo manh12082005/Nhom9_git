@@ -2,8 +2,10 @@
 
 **Feature ID:** `feat-customer-order` | **Ngày:** 2026-12-07
 **Đặc tả:** `spec.md`
-**Trạng thái kế hoạch:** Các quyết định nghiệp vụ đã được xác nhận; implementation
-BLOCKED cho tới khi các feature Auth/Cart phụ thuộc được triển khai và tích hợp.
+**Trạng thái kế hoạch:** Auth, Cart API và disposable MongoDB replica-set/
+transaction prerequisite đã được xác minh; checkout và history/detail đã có
+implementation, đang chờ hoàn tất HTTP integration acceptance và Admin status
+lifecycle dependency.
 
 ## 1. Mục tiêu
 
@@ -17,23 +19,25 @@ Không triển khai dependency Auth/Cart trong feature order.
 
 ## 2. Hiện trạng đã xác minh
 
-- Backend hiện dùng Express 5, Mongoose và CommonJS; `server.js` chỉ mount
-  route catalog (`/api/products`, `/api/categories`). Chưa có order/cart/auth
-  route, controller, service hoặc auth middleware.
-- Frontend hiện chỉ có route catalog và product detail; chưa có checkout,
-  order history/detail, auth context hay cart UI/API service.
-- `Cart` model hiện có `user` unique và `items[{ product, quantity }]`;
-  chưa có giá snapshot, version, hoặc giới hạn số lượng tối đa.
-- `Order` model hiện có `user`, item snapshot (`product`, `name`, `price`,
-  `quantity`), `totalAmount`, một field `shippingAddress` kiểu String và
-  status enum mặc định `PENDING`. Chưa có idempotency key hoặc audit/history
-  fields. Thay đổi schema giao hàng/idempotency đã được duyệt trong clarifications.
+- Backend hiện dùng Express 5, Mongoose và CommonJS; có route catalog, Auth
+  (`/api/products`, `/api/categories`, `/api/auth`), Cart (`/api/cart`) và
+  Order (`/api/orders`) routes, controllers, services.
+- Frontend đã có `AuthProvider`, login/register, role guards và Cart UI/API;
+  checkout, order history và order detail pages đã được tích hợp.
+- `Cart` model có `user` unique, `items[{ product, quantity, reviewedPrice }]`,
+  optimistic concurrency và giới hạn quantity tối đa 20; Cart API enforce
+  ownership, availability, stale-price review và totals server-side.
+- `Order` model lưu `user`, item snapshot (`product`, `name`, `price`,
+  `quantity`), `totalAmount`, recipient và shipping address riêng, status enum
+  cùng `idempotencyKey`; unique partial index theo Customer/key đã được thêm
+  theo clarifications đã duyệt.
 - `Product` có `price` và `status` (`Available`/`Unavailable`); không dùng
   `stock` cho nghiệp vụ.
-- User model có `CUSTOMER`/`ADMIN`, nhưng chưa có API cấp phiên hoặc middleware
-  chứng minh identity đã được xác thực.
-- `config/db.js` kết nối qua `mongoose.connect`; chưa có bằng chứng cấu hình
-  MongoDB replica set/transaction trong môi trường phát triển hay triển khai.
+- Auth session/access-control cung cấp cookie session, `authenticate`,
+  `requireRole` và `req.user`; Order routes đang dùng middleware Customer sẵn có.
+- `config/db.js` kết nối qua `mongoose.connect`; MongoDB 9.0 replica set được
+  khởi tạo riêng trên data path disposable và transaction commit/rollback đã
+  được xác minh. Môi trường triển khai vẫn cần replica set.
 - Backend dùng `node:test`; Frontend dùng Vitest/Testing Library. Không cần
   thêm dependency cho hướng triển khai dự kiến.
 
@@ -76,18 +80,16 @@ Không triển khai dependency Auth/Cart trong feature order.
 
 ## 4. Phụ thuộc và điều kiện chặn
 
-1. `feat-auth-session` phải cung cấp phiên và identity contract.
-   `feat-auth-access-control` phải cung cấp middleware/ownership pattern;
-   endpoint Customer dùng actor đã xác thực, không tin ID trong body.
-2. `feat-customer-cart` phải chốt persistence/API, quantity limit và cách báo
-   cart có Product unavailable hoặc giá đã thay đổi. Để áp dụng chính sách
-   stale-price mà không tin giá client, Cart API phải cung cấp giá/revision
-   được lưu hoặc xác minh server-side tại lần Customer xem lại. Cart hiện chưa
-   có API; user đã chọn chờ feature này, không mở rộng scope.
+1. `feat-auth-session` và `feat-auth-access-control` đã có trong source:
+    session cookie, `authenticate`, `requireRole` và `req.user` sẵn sàng.
+2. `feat-customer-cart` đã triển khai Cart API và `reviewedPrice` server-side.
+   Order service phải dùng Cart/Product server-side và luôn tự revalidate
+   availability/price trong transaction; không tin flags/giá từ client.
 3. `feat-admin-product-management` phải cung cấp trạng thái Product khả dụng;
    `feat-admin-order-management` phải dùng chung Order status contract.
-4. Chưa code API/UI checkout cho tới khi Auth/Cart dependencies sẵn sàng; xác
-   minh contract và environment replica set trước khi bắt đầu transaction tests.
+4. MongoDB 9.0 replica set được khởi tạo riêng với data path tạm; đã xác minh
+   primary, transaction commit và rollback rồi dừng process/xóa dữ liệu probe.
+   Không kết nối hoặc chạy migration trên database cấu hình không xác nhận.
 
 ## 5. Quyết định đã xác nhận
 
@@ -95,9 +97,9 @@ Không triển khai dependency Auth/Cart trong feature order.
 |---|---|---|
 | Q-ORD-001 | Không thanh toán/COD; checkout chỉ tạo Order `PENDING`. | Đã duyệt |
 | Q-ORD-002 | Tách `recipientName`, `recipientPhone`, `shippingAddress`; không thêm phí ship/discount. | Đã duyệt |
-| Q-CART-003 | Nếu giá đổi so với giá Customer đã xem, chặn checkout và yêu cầu xem lại; Cart feature phải cung cấp dữ liệu để phát hiện stale price. | Chính sách đã duyệt; dependency Cart còn thiếu |
+| Q-CART-003 | Nếu giá đổi so với giá Customer đã xem, chặn checkout và yêu cầu xem lại; Cart feature phải cung cấp dữ liệu để phát hiện stale price. | Đã duyệt; Cart API `reviewedPrice` đã sẵn sàng |
 | Q-ORD-003 | Nhận `Idempotency-Key`; lưu trên Order với unique compound index theo Customer; retry cùng key/payload trả lại Order cũ. | Đã duyệt |
-| Q-ORD-004 | Dùng MongoDB transaction; môi trường phải chạy replica set. | Đã duyệt; cần xác minh environment |
+| Q-ORD-004 | Dùng MongoDB transaction; môi trường phải chạy replica set. | Đã duyệt; transaction đã xác minh trên replica set disposable |
 | API history | `GET /api/orders` không phân trang, mới nhất trước, response `{ orders: [...] }`; checkout/detail trả order object. | Đã duyệt |
 | Cart sau checkout | Giữ nguyên cart sau khi Order tạo thành công. | Đã duyệt |
 | Dependency scope | Không triển khai Auth/Cart trong feature này; chờ các feature đó cung cấp API/middleware. | Đã duyệt |
@@ -124,9 +126,9 @@ phải theo contract của feature sở hữu.
 - Lỗi dự kiến: `400` input/address/cart không hợp lệ; `401` chưa xác thực;
   `403` sai role theo auth contract; `404` Order không tồn tại/không thuộc
   Customer; `409` stale price/availability hoặc key được dùng với payload
-  khác. Lỗi thường dùng `{ message }`; stale conflict thêm
+  khác. Lỗi dùng `{ message, error: { code } }`; stale conflict thêm
   `changedItems: [{ productId, name, currentPrice, reason }]` để UI hướng dẫn
-  xem lại cart. Status auth phải đồng bộ middleware.
+  xem lại cart. Replay cùng key/payload trả `200`, lần tạo mới trả `201`.
 
 ### `GET /api/orders`
 
