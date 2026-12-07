@@ -8,15 +8,16 @@
 | 2026-12-04 | Bổ sung PRD, hiến chương dự án và bảy spec theo lát cắt dọc trong `.sdd/features/`. |
 | 2026-12-04 | Chuẩn hóa `.agents/AGENTS.md` với thứ tự đọc tài liệu, quy trình SDD, cấu trúc/lệnh hiện có, an toàn và tiêu chí hoàn thành. |
 | 2026-12-04 | Việt hóa tài liệu Markdown trong `.sdd/`; giữ nguyên mã FR, tên feature, role và định danh kỹ thuật. |
-
 | 2026-12-04 | Gỡ `00-foundation` khỏi danh sách feature; giữ phần thiết lập/model/seed là nền tảng dùng chung. |
 | 2026-12-06 | Cập nhật FR-08: trang chi tiết hiển thị trạng thái hoa `Available`/`Unavailable` thay cho thông tin tồn kho. |
-
 | 2026-12-06 | Quy định Admin bật/tắt trạng thái khả dụng; catalog khách chỉ hiển thị hoa Available, giỏ hàng và checkout xác thực trạng thái thay vì tồn kho cố định. |
 | 2026-12-06 | Bổ sung quy ước code cho Frontend/Backend/API và cập nhật hướng dẫn agent về kiểm tra cấu trúc, tái sử dụng, phạm vi refactor và xử lý xung đột. |
 | 2026-12-06 | Chuẩn hóa FR-10, FR-15, FR-17, FR-18 và các spec giỏ hàng, danh mục, checkout, Admin theo nghiệp vụ đã chốt; giữ các lựa chọn còn mở để nhóm xác nhận. |
-
 | 2026-12-06 | Reorganized specifications into 12 `feat-*` features across four domains; refreshed the index and SDD references. |
+| 2026-12-07 | Triển khai catalog search/filter/sort và pagination theo query contract đã duyệt; cập nhật backend, CatalogPage, tests và SDD progress. |
+| 2026-12-07 | Hoàn thiện plan/task `feat-customer-order` theo các quyết định checkout đã xác nhận; ghi contract/schema và giữ implementation BLOCKED tới khi Auth/Cart APIs, middleware và replica-set environment sẵn sàng. |
+| 2026-12-07 | Tạo draft plan/task `feat-customer-cart`, ghi nhận quy tắc giá stale đã chốt, hiện trạng model/API và các cổng xác nhận quantity, persistence, concurrency, price-review storage và Auth dependency. |
+| 2026-12-07 | Ghi nhận các quyết định Customer Cart: quantity tối đa 20, server-side không guest/merge/expiry, `reviewedPrice` server-owned, optimistic concurrency/409, add trùng cộng quantity; giữ implementation BLOCKED tới khi Auth middleware sẵn sàng. |
 | 2026-12-07 | Triển khai `feat-auth-register`: thêm `plan.md`, `tasks.md`, API `POST /api/auth/register` (`backend/controllers/authController.js`, `backend/routes/authRoutes.js`, `backend/server.js`) và giao diện đăng ký (`frontend/src/services/authService.js`, `frontend/src/pages/RegisterPage.jsx`, `RegisterPage.css`, `frontend/src/App.jsx`, `frontend/src/index.css`). |
 | 2026-12-07 | Cập nhật `frontend/index.html` theo `DESIGN.md` và nghiệm thu hoàn tất `T6` cho `feat-auth-register` (`POST /api/auth/register` với MongoDB, `npm run lint`, `npm run build`). |
 | 2026-12-07 | Triển khai `feat-auth-session` (`T001`–`T010`, `T012`): thêm `backend/config/env.js`, cập nhật `backend/server.js` (CORS `credentials: true`), `backend/.env.example`, bổ sung `login`/`getCurrentSession`/`logout` dùng cookie `HttpOnly` + JWT `HS256` trong `authController.js` & `authRoutes.js`, tạo `AuthContext.jsx`/`AuthProvider.jsx`, `LoginPage.jsx`/`LoginPage.css`, cập nhật `authService.js` và `App.jsx`. |

@@ -1,10 +1,34 @@
 import { useState } from "react";
-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import {
+  Link,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useNavigate,
+} from "react-router-dom";
+import "./App.css";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 import { AuthProvider } from "./context/AuthProvider";
+import CatalogPage from "./pages/CatalogPage";
+import ForbiddenPage from "./pages/ForbiddenPage";
 import LoginPage from "./pages/LoginPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
 import RegisterPage from "./pages/RegisterPage";
+
+function CatalogLayout() {
+  return (
+    <>
+      <header className="site-header">
+        <Link className="wordmark" to="/" aria-label="Bloomify trang chủ">
+          Bloomify
+        </Link>
+      </header>
+      <Outlet />
+    </>
+  );
+}
 
 function SessionOverviewPage({ areaTitle }) {
   const navigate = useNavigate();
@@ -98,36 +122,41 @@ function SessionOverviewPage({ areaTitle }) {
   );
 }
 
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<CatalogLayout />}>
+        <Route path="/" element={<CatalogPage />} />
+        <Route path="/products/:id" element={<ProductDetailPage />} />
+      </Route>
+      <Route
+        path="/account"
+        element={
+          <ProtectedRoute allowedRoles={["CUSTOMER"]}>
+            <SessionOverviewPage areaTitle="Tài khoản khách hàng" />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute allowedRoles={["ADMIN"]}>
+            <SessionOverviewPage areaTitle="Khu vực Quản trị" />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forbidden" element={<ForbiddenPage />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
 export function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path="/"
-            element={<SessionOverviewPage areaTitle="Trang chủ Bloomify" />}
-          />
-          <Route
-            path="/account"
-            element={
-              <ProtectedRoute allowedRoles={["CUSTOMER"]}>
-                <SessionOverviewPage areaTitle="Tài khoản khách hàng" />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute allowedRoles={["ADMIN"]}>
-                <SessionOverviewPage areaTitle="Khu vực Quản trị" />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
+      <AppRoutes />
     </AuthProvider>
   );
 }
