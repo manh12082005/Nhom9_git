@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 import { AuthProvider } from "./context/AuthProvider";
 import LoginPage from "./pages/LoginPage";
@@ -57,15 +58,39 @@ function SessionOverviewPage({ areaTitle }) {
           </div>
         ) : null}
 
-        {!isLoadingSession && !user ? (
+        {!isLoadingSession ? (
           <footer className="login-footer">
-            <Link to="/login" className="login-link">
-              Đăng nhập
-            </Link>{" "}
-            ·{" "}
-            <Link to="/register" className="login-link">
-              Đăng ký
-            </Link>
+            {!user ? (
+              <>
+                <Link to="/login" className="login-link">
+                  Đăng nhập
+                </Link>{" "}
+                ·{" "}
+                <Link to="/register" className="login-link">
+                  Đăng ký
+                </Link>
+              </>
+            ) : user.role === "ADMIN" ? (
+              <>
+                <Link to="/" className="login-link">
+                  Trang chủ
+                </Link>{" "}
+                ·{" "}
+                <Link to="/admin" className="login-link">
+                  Khu vực Quản trị
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/" className="login-link">
+                  Trang chủ
+                </Link>{" "}
+                ·{" "}
+                <Link to="/account" className="login-link">
+                  Tài khoản
+                </Link>
+              </>
+            )}
           </footer>
         ) : null}
       </div>
@@ -78,8 +103,26 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<SessionOverviewPage areaTitle="Trang chủ Bloomify" />} />
-          <Route path="/admin" element={<SessionOverviewPage areaTitle="Khu vực Quản trị" />} />
+          <Route
+            path="/"
+            element={<SessionOverviewPage areaTitle="Trang chủ Bloomify" />}
+          />
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute allowedRoles={["CUSTOMER"]}>
+                <SessionOverviewPage areaTitle="Tài khoản khách hàng" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={["ADMIN"]}>
+                <SessionOverviewPage areaTitle="Khu vực Quản trị" />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

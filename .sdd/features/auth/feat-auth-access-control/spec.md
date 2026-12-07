@@ -101,5 +101,16 @@ Với tư cách chủ cửa hàng, tôi muốn Backend kiểm tra role và owner
 
 ## 14. Câu hỏi mở
 
-- **Q-ACL-001 [NEEDS CLARIFICATION]** Role thay đổi/account bị khóa có thu hồi ngay phiên đang tồn tại không?
-- **Q-ACL-002 [NEEDS CLARIFICATION]** API trả 401/403 và body lỗi theo contract nào? Chốt trong plan dùng chung.
+- **Q-
+có hiệu lực ngay ở mức quyền, nhờ nạp user từ DB ở mỗi request được bảo vệ. Không thu hồi token, không thêm field hay collection. ACL-001 [NEEDS CLARIFICATION]** Role thay đổi/account bị khóa có thu hồi ngay phiên đang tồn tại không?
+- **Q-A M-ọi nguyên nhân 401 dùng cùng một body, nên người gọi không biết token hết hạn hay sai chữ ký. Nguyên nhân thật chỉ ghi log server, kèm user id, route và lý do từ chối.
+-Không trả dữ liệu cá nhân hay tên role cần có trong response lỗi (NFR-ACL-002).-
+Request không có Origin (curl, Postman) cho qua, vì CSRF cần trình duyệt và trình duyệt gửi Origin với method ghi. Nhóm cần xác nhận điểm này.
+t| HTTP | error.code          | Khi nào                                                                           | message                                    |
+| ---- | ------------------- | --------------------------------------------------------------------------------- | ------------------------------------------ |
+| 401  | UNAUTHENTICATED     | Thiếu cookie, JWT sai chữ ký/hết hạn/hỏng, user không còn tồn tại                 | Vui lòng đăng nhập để tiếp tục.            |
+| 403  | FORBIDDEN           | Đã đăng nhập nhưng sai role                                                       | Bạn không có quyền thực hiện thao tác này. |
+| 403  | ACCOUNT_UNAVAILABLE | Role không hợp lệ (bước 4 ở trên)                                            Tài khoản hiện không thể đăng nhập. Vui lòng liên hệ cửa hàng để được hỗ trợ.ư login                                  |
+| 403  | INVALID_ORIGIN      | Method ghi có Origin không nằm trong danh sách cho phép (CSRF, đã chốt ở session) | Yêu cầu không hợp lệ.                      |
+| 404  | NOT_FOUND           | Tài nguyên không tồn tại hoặc không thuộc về actor                                | Không tìm thấy dữ liệu.                    |
+| 500  | INTERNAL_ERROR      | Lỗi DB hoặc lỗi không lường trước                                         Đã xảy ra lỗi. Vui lòng thử lại sau.ư register                               |ract nào? Chốt trong plan dùng chung.

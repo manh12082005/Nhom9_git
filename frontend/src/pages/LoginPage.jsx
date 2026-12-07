@@ -87,11 +87,25 @@ export default function LoginPage() {
       });
 
       const role = responseData?.user?.role;
+      const requestedPath = location.state?.from;
+      let targetPath = "/";
+
       if (role === "ADMIN") {
-        navigate("/admin", { replace: true });
-      } else {
-        navigate("/", { replace: true });
+        targetPath =
+          typeof requestedPath === "string" &&
+          requestedPath.startsWith("/admin")
+            ? requestedPath
+            : "/admin";
+      } else if (
+        typeof requestedPath === "string" &&
+        requestedPath !== "/login" &&
+        requestedPath !== "/register" &&
+        !requestedPath.startsWith("/admin")
+      ) {
+        targetPath = requestedPath;
       }
+
+      navigate(targetPath, { replace: true });
     } catch (error) {
       const responseData = error?.response?.data;
 

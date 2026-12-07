@@ -4,20 +4,27 @@ require("dotenv").config();
 
 const { validateEnv, getAuthConfig } = require("./config/env");
 const connectDB = require("./config/db");
+const { verifyOrigin } = require("./middlewares/authMiddleware");
 const authRoutes = require("./routes/authRoutes");
 
 validateEnv();
 
 const { clientUrl } = getAuthConfig();
+const allowedOrigins = String(clientUrl || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
 const app = express();
 
 app.use(
     cors({
-        origin: clientUrl,
+        origin: allowedOrigins.length > 1 ? allowedOrigins : allowedOrigins[0] || false,
         credentials: true
     })
 );
 app.use(express.json());
+app.use("/api", verifyOrigin);
 
 app.get("/", (req, res) => {
     res.status(200).json({

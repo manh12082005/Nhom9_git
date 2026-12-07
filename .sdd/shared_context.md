@@ -11,8 +11,8 @@ Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React v�
 - Trường của Product: name, description, price, image, stock, category.
 - Cart gắn với một user và chứa các item gồm product/quantity.
 - Order lưu user, snapshot từng item (name, price, quantity), total amount, shipping address và status (`PENDING`, `CONFIRMED`, `SHIPPING`, `COMPLETED`, `CANCELLED`).
-- Backend hiện có `config` (`db.js`, `env.js`), `models`, `controllers` (`authController.js`), `routes` (`authRoutes.js`), `seed.js`, `server.js`; đã có các endpoint `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` (JWT `HS256` lưu trong cookie `HttpOnly`).
-- `frontend/src/App.jsx` đã bọc `AuthProvider` và cấu hình `BrowserRouter` với `/`, `/admin` (màn hình tạm hiển thị phiên + Đăng xuất), `/login` (`LoginPage`), `/register` (`RegisterPage`); các luồng bán hàng và phân quyền API đầy đủ chưa hoàn thiện.
+- Backend hiện có `config` (`db.js`, `env.js`), `models`, `middlewares` (`authMiddleware.js`), `controllers` (`authController.js`), `routes` (`authRoutes.js`), `seed.js`, `server.js`; đã có các endpoint `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` (JWT `HS256` lưu trong cookie `HttpOnly`) cùng lớp phân quyền `authenticate`, `requireRole`, `verifyOrigin` (CSRF) và ownership helpers (`isOwner`, `assertOwnership`, `findOwnedResource`) với chuẩn lỗi `{ message, error: { code } }`.
+- `frontend/src/App.jsx` đã bọc `AuthProvider` và cấu hình `BrowserRouter` với `/`, `/account` (bảo vệ role `CUSTOMER`), `/admin` (bảo vệ role `ADMIN`), `/login` (`LoginPage`), `/register` (`RegisterPage`), `ProtectedRoute` và `ForbiddenPage` (`403`); các luồng bán hàng và quản trị nghiệp vụ chưa hoàn thiện.
 
 ## Cấu trúc feature nghiệp vụ
 

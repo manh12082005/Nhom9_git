@@ -1,18 +1,19 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const { getAuthConfig } = require("../config/env");
+const {
+    AUTH_COOKIE_NAME,
+    ALLOWED_ROLES,
+    ERROR_MESSAGES,
+    sendErrorResponse
+} = require("../middlewares/authMiddleware");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_CHARS = 8;
 const MAX_PASSWORD_CHARS = 64;
 const MAX_PASSWORD_BYTES = 72;
 
-const AUTH_COOKIE_NAME = "bloomify_token";
-const ALLOWED_ROLES = new Set(["CUSTOMER", "ADMIN"]);
 const GENERIC_LOGIN_ERROR = "Email hoặc mật khẩu không đúng";
-const ACCOUNT_UNAVAILABLE_MESSAGE =
-    "Tài khoản hiện không thể đăng nhập. Vui lòng liên hệ cửa hàng để được hỗ trợ.";
-const INVALID_SESSION_MESSAGE = "Phiên đăng nhập không hợp lệ hoặc đã hết hạn";
 
 const DURATION_MULTIPLIERS_MS = {
     s: 1000,
@@ -46,32 +47,6 @@ const getCookieOptions = (isProduction) => ({
     secure: isProduction,
     path: "/"
 });
-
-const extractCookie = (cookieHeader, targetName) => {
-    if (typeof cookieHeader !== "string" || !cookieHeader) {
-        return null;
-    }
-
-    const pairs = cookieHeader.split(";");
-    for (const pair of pairs) {
-        const separatorIndex = pair.indexOf("=");
-        if (separatorIndex === -1) {
-            continue;
-        }
-
-        const name = pair.slice(0, separatorIndex).trim();
-        if (name === targetName) {
-            const rawValue = pair.slice(separatorIndex + 1).trim();
-            try {
-                return decodeURIComponent(rawValue);
-            } catch {
-                return rawValue;
-            }
-        }
-    }
-
-    return null;
-};
 
 const formatUserResponse = (user) => ({
     id: user._id,
@@ -149,20 +124,28 @@ const register = async (req, res) => {
         const { errors, normalizedData } = validateRegisterInput(req.body || {});
 
         if (Object.keys(errors).length > 0) {
-            return res.status(400).json({
-                message: "Dữ liệu đăng ký không hợp lệ",
-                errors
-            });
+            return sendErrorResponse(
+                res,
+                400,
+                "VALIDATION_ERROR",
+                "Dữ liệu đăng ký không hợp lệ",
+                { errors }
+            );
         }
 
         const existingUser = await User.findOne({ email: normalizedData.email });
         if (existingUser) {
-            return res.status(409).json({
-                message: "Email đã được sử dụng",
-                errors: {
-                    email: "Email đã được sử dụng"
+            return sendErrorResponse(
+                res,
+                409,
+                "EMAIL_EXISTS",
+                "Email đã được sử dụng",
+                {
+                    errors: {
+                        email: "Email đã được sử dụng"
+                    }
                 }
-            });
+            );
         }
 
         const newUser = await User.create({
@@ -178,24 +161,35 @@ const register = async (req, res) => {
         });
     } catch (error) {
         if (error && error.code === 11000) {
-            return res.status(409).json({
-                message: "Email đã được sử dụng",
-                errors: {
-                    email: "Email đã được sử dụng"
+            return sendErrorResponse(
+                res,
+                409,
+                "EMAIL_EXISTS",
+                "Email đã được sử dụng",
+                {
+                    errors: {
+                        email: "Email đã được sử dụng"
+                    }
                 }
-            });
+            );
         }
 
         if (error && error.name === "ValidationError") {
-            return res.status(400).json({
-                message: "Dữ liệu đăng ký không hợp lệ"
-            });
+            return sendErrorResponse(
+                res,
+                400,
+                "VALIDATION_ERROR",
+                "Dữ liệu đăng ký không hợp lệ"
+            );
         }
 
         console.error("Register error:", error ? error.message : "Unknown error");
-        return res.status(500).json({
-            message: "Đã có lỗi xảy ra, vui lòng thử lại sau"
-        });
+        return sendErrorResponse(
+            res,
+            500,
+            "INTERNAL_ERROR",
+            ERROR_MESSAGES.INTERNAL_ERROR
+        );
     }
 };
 
@@ -204,34 +198,45 @@ const login = async (req, res) => {
         const { errors, normalizedData } = validateLoginInput(req.body || {});
 
         if (Object.keys(errors).length > 0) {
-            return res.status(400).json({
-                message: "Dữ liệu đăng nhập không hợp lệ",
-                errors
-            });
+            return sendErrorResponse(
+                res,
+                400,
+                "VALIDATION_ERROR",
+                "Dữ liệu đăng nhập không hợp lệ",
+                { errors }
+            );
         }
 
         const user = await User.findOne({ email: normalizedData.email });
         if (!user) {
-            return res.status(401).json({
-                message: GENERIC_LOGIN_ERROR
-            });
+            return sendErrorResponse(
+                res,
+                401,
+                "UNAUTHENTICATED",
+                GENERIC_LOGIN_ERROR
+            );
         }
 
         const isPasswordValid = await user.comparePassword(normalizedData.password);
         if (!isPasswordValid) {
-            return res.status(401).json({
-                message: GENERIC_LOGIN_ERROR
-            });
+            return sendErrorResponse(
+                res,
+                401,
+                "UNAUTHENTICATED",
+                GENERIC_LOGIN_ERROR
+            );
         }
 
         if (!ALLOWED_ROLES.has(user.role)) {
             console.warn(
                 `Blocked login for user ${String(user._id)} due to unsupported role.`
             );
-            return res.status(403).json({
-                code: "ACCOUNT_UNAVAILABLE",
-                message: ACCOUNT_UNAVAILABLE_MESSAGE
-            });
+            return sendErrorResponse(
+                res,
+                403,
+                "ACCOUNT_UNAVAILABLE",
+                ERROR_MESSAGES.ACCOUNT_UNAVAILABLE
+            );
         }
 
         const {
@@ -269,60 +274,19 @@ const login = async (req, res) => {
         });
     } catch (error) {
         console.error("Login error:", error ? error.message : "Unknown error");
-        return res.status(500).json({
-            message: "Đã có lỗi xảy ra, vui lòng thử lại sau"
-        });
+        return sendErrorResponse(
+            res,
+            500,
+            "INTERNAL_ERROR",
+            ERROR_MESSAGES.INTERNAL_ERROR
+        );
     }
 };
 
-const getCurrentSession = async (req, res) => {
-    try {
-        const token = extractCookie(req.headers.cookie, AUTH_COOKIE_NAME);
-        if (!token) {
-            return res.status(401).json({
-                message: INVALID_SESSION_MESSAGE
-            });
-        }
-
-        const { jwtSecret } = getAuthConfig();
-        const payload = jwt.verify(token, jwtSecret, {
-            algorithms: ["HS256"]
-        });
-
-        if (!payload || !payload.sub || !ALLOWED_ROLES.has(payload.role)) {
-            return res.status(401).json({
-                message: INVALID_SESSION_MESSAGE
-            });
-        }
-
-        const user = await User.findById(payload.sub).select("_id fullName email role");
-        if (!user || !ALLOWED_ROLES.has(user.role)) {
-            return res.status(401).json({
-                message: INVALID_SESSION_MESSAGE
-            });
-        }
-
-        return res.status(200).json({
-            user: formatUserResponse(user)
-        });
-    } catch (error) {
-        if (
-            error &&
-            (error.name === "JsonWebTokenError" ||
-                error.name === "TokenExpiredError" ||
-                error.name === "NotBeforeError")
-        ) {
-            return res.status(401).json({
-                message: INVALID_SESSION_MESSAGE
-            });
-        }
-
-        console.error("Get session error:", error ? error.message : "Unknown error");
-        return res.status(500).json({
-            message: "Đã có lỗi xảy ra, vui lòng thử lại sau"
-        });
-    }
-};
+const getCurrentSession = (req, res) =>
+    res.status(200).json({
+        user: req.user
+    });
 
 const logout = (req, res) => {
     const { isProduction } = getAuthConfig();
