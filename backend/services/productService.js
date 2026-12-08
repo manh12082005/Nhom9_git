@@ -92,7 +92,7 @@ const toCategoryTree = (categories) => {
 };
 
 const getPublicCategories = async () => {
-    const categories = await Category.find({ status: "ACTIVE" })
+    const categories = await Category.find({ status: "Active" })
         .select("_id name parentCategory")
         .lean();
 
@@ -100,7 +100,7 @@ const getPublicCategories = async () => {
 };
 
 const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1 } = {}) => {
-    const activeCategories = await Category.find({ status: "ACTIVE" })
+    const activeCategories = await Category.find({ status: "Active" })
         .select("_id parentCategory")
         .lean();
     const activeCategoriesById = new Map(
@@ -133,7 +133,7 @@ const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1 } = {}) => 
     }
 
     const query = {
-        availability: "AVAILABLE",
+        status: "Available",
         category: { $in: categoryIds }
     };
     const searchTerm = q.trim();
@@ -182,7 +182,7 @@ const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1 } = {}) => 
 };
 
 const getPublicProductById = async (productId) => {
-    const product = await Product.findOne({ _id: productId, availability: "AVAILABLE" })
+    const product = await Product.findOne({ _id: productId, status: "Available" })
         .populate({
             path: "category",
             select: publicCategoryFields,

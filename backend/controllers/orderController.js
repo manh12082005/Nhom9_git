@@ -204,10 +204,6 @@ module.exports = {
     updateOrderStatus,
     cancelCustomerOrder,
     checkout,
-    getAdminOrder,
-    getAdminOrders,
     getOrderDetail,
-    getOrderHistory,
-    updateOrderStatus,
-    cancelCustomerOrder
+    getOrderHistory
 };
