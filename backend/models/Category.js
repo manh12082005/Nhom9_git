@@ -22,8 +22,6 @@ const categorySchema = new mongoose.Schema(
             enum: ["ACTIVE", "INACTIVE"],
             default: "ACTIVE",
             index: true
-            enum: ["Active", "Inactive"],
-            default: "Active"
         },
         parentCategory: {
             type: mongoose.Schema.Types.ObjectId,

@@ -2,7 +2,7 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const { sendSuccess, sendError } = require("../utils/apiResponse");
 
-const login = async (req, res) => {
+const adminLogin = async (req, res) => {
     const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const password = typeof req.body.password === "string" ? req.body.password : "";
     if (!email || !password) {
@@ -28,8 +28,6 @@ const login = async (req, res) => {
         user: { id: user._id.toString(), fullName: user.fullName, email: user.email, role: user.role }
     });
 };
-
-module.exports = { login };
 const { getAuthConfig } = require("../config/env");
 const {
     AUTH_COOKIE_NAME,
@@ -330,6 +328,7 @@ const logout = (req, res) => {
 module.exports = {
     register,
     login,
+    adminLogin,
     getCurrentSession,
     logout
 };

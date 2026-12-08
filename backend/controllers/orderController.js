@@ -201,6 +201,10 @@ const getOrderDetail = async (req, res) => {
 
 module.exports = {
     checkout,
+    getAdminOrder,
+    getAdminOrders,
     getOrderDetail,
-    getOrderHistory
+    getOrderHistory,
+    updateOrderStatus,
+    cancelCustomerOrder
 };
