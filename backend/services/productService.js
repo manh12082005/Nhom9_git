@@ -38,13 +38,13 @@ const toPublicProduct = (product, includeDescription = false) => {
 
 const isPubliclyVisible = (product) => Boolean(
     product
-    && product.status === "Available"
+    && product.availability === "AVAILABLE"
     && product.category
     && typeof product.category === "object"
-    && product.category.status === "Active"
+    && product.category.status === "ACTIVE"
     && (!product.category.parentCategory
         || (typeof product.category.parentCategory === "object"
-            && product.category.parentCategory.status === "Active"))
+            && product.category.parentCategory.status === "ACTIVE"))
 );
 
 const toCategoryTree = (categories) => {
@@ -89,7 +89,7 @@ const toCategoryTree = (categories) => {
 };
 
 const getPublicCategories = async () => {
-    const categories = await Category.find({ status: "Active" })
+    const categories = await Category.find({ status: "ACTIVE" })
         .select("_id name parentCategory")
         .lean();
 
@@ -97,7 +97,7 @@ const getPublicCategories = async () => {
 };
 
 const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1 } = {}) => {
-    const activeCategories = await Category.find({ status: "Active" })
+    const activeCategories = await Category.find({ status: "ACTIVE" })
         .select("_id parentCategory")
         .lean();
     const activeCategoriesById = new Map(
@@ -130,7 +130,7 @@ const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1 } = {}) => 
     }
 
     const query = {
-        status: "Available",
+        availability: "AVAILABLE",
         category: { $in: categoryIds }
     };
     const searchTerm = q.trim();
@@ -179,7 +179,7 @@ const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1 } = {}) => 
 };
 
 const getPublicProductById = async (productId) => {
-    const product = await Product.findOne({ _id: productId, status: "Available" })
+    const product = await Product.findOne({ _id: productId, availability: "AVAILABLE" })
         .populate({
             path: "category",
             select: publicCategoryFields,

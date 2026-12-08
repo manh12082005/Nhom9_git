@@ -41,27 +41,6 @@ const seedDatabase = async () => {
         ]);
 
         // Tạo danh mục
-        const categories = await Category.create([
-            {
-                name: "Birthday Flowers",
-                description: "Flowers for birthday celebrations",
-                status: "ACTIVE"
-            },
-            {
-                name: "Love Flowers",
-                description: "Romantic flowers for loved ones",
-                status: "ACTIVE"
-            },
-            {
-                name: "Opening Flowers",
-                description: "Flowers for grand openings",
-                status: "ACTIVE"
-            },
-            {
-                name: "Congratulations Flowers",
-                description: "Flowers for special achievements",
-                status: "ACTIVE"
-            }
         const [vaseFlowers, finishedFlowers, eventFlowers] = await Category.create([
             { name: "Hoa thả bình", description: "Hoa tươi để cắm bình" },
             { name: "Hoa thành phẩm", description: "Các kiểu hoa được thiết kế sẵn" },
@@ -86,54 +65,6 @@ const seedDatabase = async () => {
 
         // Tạo sản phẩm
         await Product.create([
-            {
-                name: "Red Rose Bouquet",
-                description: "Beautiful red roses bouquet",
-                price: 350000,
-                stock: 20,
-                category: categories[1]._id,
-                image: "",
-                availability: "AVAILABLE"
-                status: "Available",
-                category: finishedFlowerCategories[2]._id,
-                image:  "/uploads/Peoly.jpg"
-            },
-            {
-                name: "Pink Tulip Bouquet",
-                description: "Elegant pink tulips",
-                price: 450000,
-                stock: 15,
-                category: categories[0]._id,
-                image: "",
-                availability: "AVAILABLE"
-                status: "Available",
-                category: eventFlowerCategories[3]._id,
-                image: "/uploads/Peoly.jpg"
-            },
-            {
-                name: "Sunflower Bouquet",
-                description: "Bright and cheerful sunflowers",
-                price: 300000,
-                stock: 25,
-                category: categories[2]._id,
-                image: "",
-                availability: "AVAILABLE"
-                status: "Unavailable",
-                category: eventFlowerCategories[4]._id,
-                image: "/uploads/Peoly.jpg"
-            },
-            {
-                name: "White Lily Bouquet",
-                description: "Elegant white lily flowers",
-                price: 500000,
-                stock: 10,
-                category: categories[3]._id,
-                image: "",
-                availability: "AVAILABLE"
-                status: "Available",
-                category: eventFlowerCategories[5]._id,
-                image: "/uploads/Peoly.jpg"
-            },
             {
                 name: "White Peony Vase Arrangement",
                 description: "Fresh white peonies arranged for a vase",

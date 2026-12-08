@@ -6,10 +6,10 @@ require("dotenv").config();
 const { validateEnv, getAuthConfig } = require("./config/env");
 const connectDB = require("./config/db");
 const adminRoutes = require("./routes/api/v1/adminRoutes");
-const categoryRoutes = require("./routes/api/v1/categoryRoutes");
-const productRoutes = require("./routes/api/v1/productRoutes");
-const orderRoutes = require("./routes/api/v1/orderRoutes");
-const authRoutes = require("./routes/api/v1/authRoutes");
+const adminCategoryRoutes = require("./routes/api/v1/categoryRoutes");
+const adminProductRoutes = require("./routes/api/v1/productRoutes");
+const adminOrderRoutes = require("./routes/api/v1/orderRoutes");
+const adminAuthRoutes = require("./routes/api/v1/authRoutes");
 const { sendError } = require("./utils/apiResponse");
 const { verifyOrigin } = require("./middlewares/authMiddleware");
 const authRoutes = require("./routes/authRoutes");
@@ -52,10 +52,10 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/v1/admin", adminRoutes);
-app.use("/api/v1/categories", categoryRoutes);
-app.use("/api/v1/products", productRoutes);
-app.use("/api/v1/orders", orderRoutes);
-app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/categories", adminCategoryRoutes);
+app.use("/api/v1/products", adminProductRoutes);
+app.use("/api/v1/orders", adminOrderRoutes);
+app.use("/api/v1/auth", adminAuthRoutes);
 
 app.use("/api/v1", (_req, res) => {
     return sendError(res, 404, "Không tìm thấy API.", "NOT_FOUND");
