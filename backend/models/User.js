@@ -1,6 +1,9 @@
-
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+
+// Hash giả cố định (cost 10) để giữ thời gian phản hồi tương đương khi user không có mật khẩu
+const DUMMY_BCRYPT_HASH =
+    "$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
 
 const userSchema = new mongoose.Schema(
     {
@@ -18,8 +21,18 @@ const userSchema = new mongoose.Schema(
         },
         password: {
             type: String,
-            required: true,
+            required: function () {
+                return !this.googleId;
+            },
             minlength: 6
+        },
+        googleId: {
+            type: String,
+            select: false
+        },
+        emailVerified: {
+            type: Boolean,
+            default: false
         },
         phone: {
             type: String,
@@ -46,9 +59,17 @@ const userSchema = new mongoose.Schema(
     }
 );
 
+userSchema.index(
+    { googleId: 1 },
+    {
+        unique: true,
+        partialFilterExpression: { googleId: { $type: "string" } }
+    }
+);
+
 // Mã hóa mật khẩu trước khi lưu
 userSchema.pre("save", async function () {
-    if (!this.isModified("password")) {
+    if (!this.isModified("password") || !this.password) {
         return;
     }
 
@@ -56,9 +77,17 @@ userSchema.pre("save", async function () {
     this.password = await bcrypt.hash(this.password, salt);
 });
 
-// Kiểm tra mật khẩu khi đăng nhập
-userSchema.methods.comparePassword = async function (password) {
-    return bcrypt.compare(password, this.password);
+// Kiểm tra mật khẩu khi đăng nhập (luôn chạy bcrypt.compare để tránh timing side-channel)
+userSchema.methods.comparePassword = async function (candidatePassword) {
+    if (typeof candidatePassword !== "string" || !this.password) {
+        await bcrypt.compare(
+            typeof candidatePassword === "string" ? candidatePassword : "",
+            DUMMY_BCRYPT_HASH
+        );
+        return false;
+    }
+
+    return bcrypt.compare(candidatePassword, this.password);
 };
 
 module.exports = mongoose.model("User", userSchema);

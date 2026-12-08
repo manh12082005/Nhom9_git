@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import GoogleAuthSection from "../components/GoogleAuthSection";
 import { useAuth } from "../context/AuthContext";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import "./LoginPage.css";
@@ -138,6 +139,20 @@ export default function LoginPage() {
     }
   };
 
+  const handleGoogleAuthenticated = () => {
+    logoutAdmin();
+    const requestedPath = location.state?.from;
+    const targetPath =
+      typeof requestedPath === "string" &&
+      requestedPath !== "/login" &&
+      requestedPath !== "/register" &&
+      !requestedPath.startsWith("/admin")
+        ? requestedPath
+        : "/";
+
+    navigate(targetPath, { replace: true });
+  };
+
   return (
     <main className="login-page">
       <div className="login-container">
@@ -237,6 +252,8 @@ export default function LoginPage() {
             {isSubmitting ? "Đang đăng nhập..." : "Đăng nhập"}
           </button>
         </form>
+
+        <GoogleAuthSection onAuthenticated={handleGoogleAuthenticated} />
 
         <footer className="login-footer">
           <span>Chưa có tài khoản?</span>{" "}

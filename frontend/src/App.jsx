@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 import {
   Link,
   Navigate,
@@ -255,13 +256,25 @@ function AppRoutes() {
   );
 }
 
+const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || "").trim();
+
 export function App() {
-  return (
+  const appContent = (
     <AuthProvider>
       <CartProvider>
-        <AdminAuthProvider><AppRoutes /></AdminAuthProvider>
+        <AdminAuthProvider>
+          <AppRoutes />
+        </AdminAuthProvider>
       </CartProvider>
     </AuthProvider>
+  );
+
+  return GOOGLE_CLIENT_ID ? (
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+      {appContent}
+    </GoogleOAuthProvider>
+  ) : (
+    appContent
   );
 }
 

@@ -24,6 +24,7 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 
 - Nền tảng ứng dụng, kết nối MongoDB, các model và dữ liệu mẫu phục vụ phát triển.
 - Đăng ký, đăng nhập, JWT và phân quyền Customer/Admin.
+- Đăng ký và đăng nhập Customer bằng Google OAuth (kèm liên kết tài khoản có xác nhận mật khẩu).
 - Catalog công khai: xem sản phẩm, tìm theo tên, lọc theo danh mục, sắp xếp giá và xem chi tiết.
 - Admin tạo/xem/sửa/ngừng sử dụng danh mục và sản phẩm.
 - Customer quản lý giỏ, checkout bằng thông tin giao hàng và xem đơn/trạng thái của mình.
@@ -33,7 +34,7 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 ### Ngoài phạm vi hoặc chưa được xác nhận
 
 - Thanh toán trực tuyến, COD, hoàn tiền, thuế, phí giao hàng và mã giảm giá.
-- Thông báo email/SMS/push, xác thực email, quên mật khẩu và Google OAuth.
+- Thông báo email/SMS/push, xác minh email qua thư/OTP, quên mật khẩu và OAuth nhà cung cấp khác (Facebook, Apple).
 - Đánh giá sản phẩm, danh sách yêu thích, nhà cung cấp, nhập hàng tự động và nhiều chi nhánh kho.
 - Cam kết thời gian giao, nguồn gốc hoa, cam kết độ tươi hoặc khu vực phục vụ cụ thể.
 
@@ -44,6 +45,8 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 - **FR-01:** Khách truy cập đăng ký Customer bằng họ tên, email và mật khẩu; email không được trùng.
 - **FR-02:** Người dùng đăng nhập bằng thông tin hợp lệ, nhận phiên xác thực JWT và có thể đăng xuất.
 - **FR-03:** Hệ thống phân quyền Customer/Admin; Customer không được truy cập chức năng Admin và đăng ký công khai không được cấp role Admin.
+- **FR-19:** Khách truy cập đăng ký tài khoản Customer bằng Google (Google xác minh quyền sở hữu email `email_verified = true`); hệ thống tạo Customer với `emailVerified = true` mà không cần mật khẩu.
+- **FR-20:** Customer đăng nhập bằng Google nhận phiên JWT `HttpOnly`; nếu email trùng tài khoản email/mật khẩu chưa liên kết thì yêu cầu xác nhận mật khẩu cũ trước khi liên kết `googleId` và đặt `emailVerified = true`; tài khoản `ADMIN` không được đăng nhập bằng Google.
 
 ### Catalog sản phẩm
 
@@ -119,6 +122,7 @@ Each feature is a vertical scope covering the required Backend/API/model, Fronte
 | `feat-auth-register` | Customer registration | — |
 | `feat-auth-session` | Login, JWT session, logout | Registration contract |
 | `feat-auth-access-control` | Customer/Admin authorization | Session |
+| `feat-auth-google` | Customer Google Sign-Up / Sign-In & password-confirmed linking | Registration, session, access control |
 | `feat-catalog-browsing` | Public catalog and product detail | Product availability contract |
 | `feat-catalog-search-filter-sort` | Search, category filter, price sorting | Catalog browsing |
 | `feat-customer-cart` | Customer cart | Auth, catalog |

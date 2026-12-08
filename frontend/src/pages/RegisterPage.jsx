@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import GoogleAuthSection from "../components/GoogleAuthSection";
 import { registerCustomer } from "../services/authService";
 import "./RegisterPage.css";
 
@@ -131,6 +132,10 @@ export default function RegisterPage() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleGoogleAuthenticated = () => {
+    navigate("/", { replace: true });
   };
 
   return (
@@ -304,6 +309,8 @@ export default function RegisterPage() {
             {isSubmitting ? "Đang tạo tài khoản..." : "Đăng ký"}
           </button>
         </form>
+
+        <GoogleAuthSection onAuthenticated={handleGoogleAuthenticated} />
 
         <footer className="register-footer">
           <span>Đã có tài khoản?</span>{" "}

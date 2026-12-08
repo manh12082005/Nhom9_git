@@ -8,6 +8,10 @@ const {
     ERROR_MESSAGES,
     sendErrorResponse
 } = require("../middlewares/authMiddleware");
+const {
+    GoogleAuthError,
+    authenticateWithGoogle
+} = require("../services/googleAuthService");
 
 const loginV1 = async (req, res) => {
     const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
@@ -83,6 +87,37 @@ const formatUserResponse = (user) => ({
     email: user.email,
     role: user.role
 });
+
+const issueSessionCookie = (res, user) => {
+    const {
+        jwtSecret,
+        customerTokenExpiresIn,
+        adminTokenExpiresIn,
+        isProduction
+    } = getAuthConfig();
+
+    const isAdmin = user.role === "ADMIN";
+    const expiresIn = isAdmin ? adminTokenExpiresIn : customerTokenExpiresIn;
+    const fallbackMs = isAdmin ? 8 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
+    const maxAge = parseDurationToMs(expiresIn, fallbackMs);
+
+    const token = jwt.sign(
+        {
+            sub: String(user._id),
+            role: user.role
+        },
+        jwtSecret,
+        {
+            algorithm: "HS256",
+            expiresIn
+        }
+    );
+
+    res.cookie(AUTH_COOKIE_NAME, token, {
+        ...getCookieOptions(isProduction),
+        maxAge
+    });
+};
 
 const validateRegisterInput = ({ fullName, email, password }) => {
     const errors = {};
@@ -270,34 +305,7 @@ const login = async (req, res) => {
             );
         }
 
-        const {
-            jwtSecret,
-            customerTokenExpiresIn,
-            adminTokenExpiresIn,
-            isProduction
-        } = getAuthConfig();
-
-        const isAdmin = user.role === "ADMIN";
-        const expiresIn = isAdmin ? adminTokenExpiresIn : customerTokenExpiresIn;
-        const fallbackMs = isAdmin ? 8 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
-        const maxAge = parseDurationToMs(expiresIn, fallbackMs);
-
-        const token = jwt.sign(
-            {
-                sub: String(user._id),
-                role: user.role
-            },
-            jwtSecret,
-            {
-                algorithm: "HS256",
-                expiresIn
-            }
-        );
-
-        res.cookie(AUTH_COOKIE_NAME, token, {
-            ...getCookieOptions(isProduction),
-            maxAge
-        });
+        issueSessionCookie(res, user);
 
         return res.status(200).json({
             message: "Đăng nhập thành công",
@@ -305,6 +313,43 @@ const login = async (req, res) => {
         });
     } catch (error) {
         console.error("Login error:", error ? error.message : "Unknown error");
+        return sendErrorResponse(
+            res,
+            500,
+            "INTERNAL_ERROR",
+            ERROR_MESSAGES.INTERNAL_ERROR
+        );
+    }
+};
+
+const loginWithGoogle = async (req, res) => {
+    try {
+        const { credential, password } = req.body || {};
+        const { user, isNewUser } = await authenticateWithGoogle({
+            credential,
+            password
+        });
+
+        issueSessionCookie(res, user);
+
+        return res.status(isNewUser ? 201 : 200).json({
+            message: "Đăng nhập thành công",
+            user: formatUserResponse(user)
+        });
+    } catch (error) {
+        if (error instanceof GoogleAuthError) {
+            return sendErrorResponse(
+                res,
+                error.statusCode,
+                error.code,
+                error.message
+            );
+        }
+
+        console.error(
+            "Google login error:",
+            error ? error.message : "Unknown error"
+        );
         return sendErrorResponse(
             res,
             500,
@@ -332,6 +377,7 @@ module.exports = {
     register,
     login,
     loginV1,
+    loginWithGoogle,
     getCurrentSession,
     logout
 };

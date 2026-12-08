@@ -20,7 +20,8 @@ Khách mua hoa cần tạo tài khoản Customer để sở hữu giỏ hàng v�
 
 - Đăng nhập, token và đăng xuất: `feat-auth-session`.
 - Phân quyền endpoint và ownership: `feat-auth-access-control`.
-- Khôi phục/đặt lại mật khẩu, xác minh email, OAuth và tài khoản Admin: ngoài phạm vi đã xác nhận trong `.sdd/requirements.md`.
+- Đăng ký và đăng nhập bằng Google: `feat-auth-google`.
+- Khôi phục/đặt lại mật khẩu, xác minh email qua thư/OTP, OAuth nhà cung cấp khác và tài khoản Admin: ngoài phạm vi đã xác nhận trong `.sdd/requirements.md`.
 
 ## 4. Tác nhân và tóm tắt phân quyền
 

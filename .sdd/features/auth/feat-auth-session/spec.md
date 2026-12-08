@@ -22,7 +22,8 @@ Customer đăng nhập để truy cập giỏ và đơn của mình; Admin đăn
 
 - Đăng ký Customer: `feat-auth-register`.
 - Định nghĩa quyền và chặn endpoint theo role/ownership: `feat-auth-access-control`.
-- Refresh token, quên mật khẩu, khôi phục tài khoản, OAuth và xác thực email chưa được xác nhận.
+- Đăng nhập và liên kết tài khoản bằng Google: `feat-auth-google`.
+- Refresh token, quên mật khẩu, khôi phục tài khoản, OAuth nhà cung cấp khác và xác minh email qua thư/OTP chưa được xác nhận.
 
 ## 4. Tác nhân và tóm tắt phân quyền
 

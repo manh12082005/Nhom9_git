@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AuthContext } from "./AuthContext";
 import {
+  authenticateWithGoogle,
   fetchCurrentUser,
   loginUser,
   logoutUser,
@@ -54,6 +55,12 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  const loginWithGoogle = useCallback(async ({ credential, password }) => {
+    const data = await authenticateWithGoogle({ credential, password });
+    setUser(data?.user || null);
+    return data;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await logoutUser();
@@ -68,6 +75,7 @@ export function AuthProvider({ children }) {
         user,
         isLoadingSession,
         login,
+        loginWithGoogle,
         logout,
         refreshSession,
       }}

@@ -19,6 +19,7 @@ const getAuthConfig = () => ({
     customerTokenExpiresIn: process.env.JWT_EXPIRES_IN_CUSTOMER || "7d",
     adminTokenExpiresIn: process.env.JWT_EXPIRES_IN_ADMIN || "8h",
     clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
+    googleClientId: (process.env.GOOGLE_CLIENT_ID || "").trim(),
     isProduction: process.env.NODE_ENV === "production"
 });
 

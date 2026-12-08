@@ -5,9 +5,9 @@ Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React v�
 ## Thông tin hiện có trong repository
 
 - Frontend: React 19, Vite, React Router DOM, Axios và Bootstrap.
-- Backend: Node.js, Express 5, CommonJS, Mongoose, dotenv, cors, bcryptjs và jsonwebtoken.
+- Backend: Node.js, Express 5, CommonJS, Mongoose, dotenv, cors, bcryptjs, jsonwebtoken và `google-auth-library@11.4.0` (Frontend dùng thêm `@react-oauth/google@0.13.5`).
 - Database: MongoDB. Các Mongoose model hiện có: `User`, `Category`, `Product`, `Cart`, `Order`.
-- Role trong `User`: `CUSTOMER`, `ADMIN`. Password được băm bằng bcryptjs trong model.
+- Role trong `User`: `CUSTOMER`, `ADMIN`. Password được băm bằng bcryptjs trong model (bắt buộc có điều kiện khi không có `googleId`; hỗ trợ `googleId` partial unique index `{$type: "string"}` + `emailVerified` cho `feat-auth-google`).
 - Trường của Product: name, description, price, image, stock, category.
 - Cart gắn với một user và chứa các item gồm product/quantity.
 - Order lưu user, snapshot từng item (name, price, quantity), total amount, shipping address và status (`PENDING`, `CONFIRMED`, `SHIPPING`, `COMPLETED`, `CANCELLED`).
@@ -19,7 +19,7 @@ Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React v�
 - Customer status policy đã chốt: `INACTIVE` bị từ chối ở login và ở mỗi request xác thực bằng cách đọc status hiện hành từ DB. Frontend Admin dùng JWT Bearer trong `sessionStorage`; access token hết hạn sau 8 giờ, không có refresh hoặc server-side revoke endpoint.
 - Category catalog policy đã chốt: Product `AVAILABLE` thuộc category `INACTIVE` vẫn hiện ở catalog tổng/tìm kiếm; category `INACTIVE` không xuất hiện trong bộ lọc.
 - `frontend/src/App.jsx` hiện vẫn là màn hình khởi tạo của Vite. Không mô tả toàn bộ giao diện bán hàng như chức năng đã hoàn thành.
-- Backend hiện có `config` (`db.js`, `env.js`), `models`, `middlewares` (`authMiddleware.js`), `middleware` (`authenticateMiddleware.js`, `authorizeAdminMiddleware.js`, `authorizeCustomerMiddleware.js`), `controllers`, `services`, `routes` (`/api/*` và `/api/v1/*`), `seed.js`, `server.js`; `Category` chuẩn hóa lưu `Active`/`Inactive` (Admin API map `ACTIVE`/`INACTIVE`) và `Product` đồng bộ cả `availability` (`AVAILABLE`/`UNAVAILABLE`) lẫn `status` (`Available`/`Unavailable`).
+- Backend hiện có `config` (`db.js`, `env.js`), `models`, `middlewares` (`authMiddleware.js`), `middleware` (`authenticateMiddleware.js`, `authorizeAdminMiddleware.js`, `authorizeCustomerMiddleware.js`), `controllers`, `services` (`googleAuthService.js`, `productService.js`, `cartService.js`, `orderService.js`), `routes` (`/api/*` và `/api/v1/*`), `seed.js`, `server.js`; gồm đầy đủ các endpoint `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/google`, `POST /api/auth/logout`, `GET /api/auth/me` (JWT `HS256` lưu trong cookie `HttpOnly`).
 - `frontend/src/App.jsx` đã bọc `AuthProvider` và cấu hình `BrowserRouter` với `/`, `/account` (bảo vệ role `CUSTOMER`), `/admin` (bảo vệ role `ADMIN`), `/login` (`LoginPage`), `/register` (`RegisterPage`), `ProtectedRoute` và `ForbiddenPage` (`403`); các luồng bán hàng và quản trị nghiệp vụ chưa hoàn thiện.
 
 ## Cấu trúc feature nghiệp vụ

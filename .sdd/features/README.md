@@ -9,6 +9,7 @@ Each `feat-*` folder contains one independently reviewable vertical feature spec
 | [feat-auth-register](./auth/feat-auth-register/spec.md) | Customer registration | None |
 | [feat-auth-session](./auth/feat-auth-session/spec.md) | Login, JWT session, logout | Registration contract |
 | [feat-auth-access-control](./auth/feat-auth-access-control/spec.md) | Customer/Admin authorization | Session |
+| [feat-auth-google](./auth/feat-auth-google/spec.md) | Customer Google Sign-Up / Sign-In & password-confirmed linking | Registration, session, access control |
 
 ## Catalog
 
