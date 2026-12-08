@@ -15,7 +15,9 @@ const authenticateMiddleware = async (req, res, next) => {
     }
 
     try {
-        const payload = jwt.verify(token, process.env.JWT_SECRET);
+        const payload = jwt.verify(token, process.env.JWT_SECRET, {
+            algorithms: ["HS256"]
+        });
         const userId = payload.sub || payload.userId || payload.id;
 
         if (!userId) {

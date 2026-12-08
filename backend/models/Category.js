@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const categorySchema = new mongoose.Schema(
@@ -19,11 +18,9 @@ const categorySchema = new mongoose.Schema(
         },
         status: {
             type: String,
-            enum: ["ACTIVE", "INACTIVE"],
-            default: "ACTIVE",
+            enum: ["ACTIVE", "INACTIVE", "Active", "Inactive"],
+            default: "Active",
             index: true
-            enum: ["Active", "Inactive"],
-            default: "Active"
         },
         parentCategory: {
             type: mongoose.Schema.Types.ObjectId,

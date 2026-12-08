@@ -142,7 +142,7 @@ const authenticate = async (req, res, next) => {
             );
         }
 
-        const user = await User.findById(payload.sub).select("_id fullName email role");
+        const user = await User.findById(payload.sub).select("_id fullName email role status");
         if (!user) {
             logAuthRejection({
                 req,
@@ -157,11 +157,11 @@ const authenticate = async (req, res, next) => {
             );
         }
 
-        if (!ALLOWED_ROLES.has(user.role)) {
+        if (user.status === "INACTIVE" || !ALLOWED_ROLES.has(user.role)) {
             logAuthRejection({
                 req,
                 userId: user._id,
-                reason: "unsupported_role"
+                reason: user.status === "INACTIVE" ? "account_inactive" : "unsupported_role"
             });
             return sendErrorResponse(
                 res,

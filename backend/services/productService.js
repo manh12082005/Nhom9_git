@@ -36,15 +36,18 @@ const toPublicProduct = (product, includeDescription = false) => {
     return publicProduct;
 };
 
+const isCategoryActive = (status) => status === "Active" || status === "ACTIVE";
+
 const isPubliclyVisible = (product) => Boolean(
     product
     && product.status === "Available"
+    && product.availability !== "UNAVAILABLE"
     && product.category
     && typeof product.category === "object"
-    && product.category.status === "Active"
+    && isCategoryActive(product.category.status)
     && (!product.category.parentCategory
         || (typeof product.category.parentCategory === "object"
-            && product.category.parentCategory.status === "Active"))
+            && isCategoryActive(product.category.parentCategory.status)))
 );
 
 const toCategoryTree = (categories) => {

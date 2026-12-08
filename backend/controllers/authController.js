@@ -1,8 +1,15 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const { sendSuccess, sendError } = require("../utils/apiResponse");
+const { getAuthConfig } = require("../config/env");
+const {
+    AUTH_COOKIE_NAME,
+    ALLOWED_ROLES,
+    ERROR_MESSAGES,
+    sendErrorResponse
+} = require("../middlewares/authMiddleware");
 
-const login = async (req, res) => {
+const loginV1 = async (req, res) => {
     const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const password = typeof req.body.password === "string" ? req.body.password : "";
     if (!email || !password) {
@@ -21,6 +28,7 @@ const login = async (req, res) => {
     }
 
     const token = jwt.sign({ sub: user._id.toString() }, process.env.JWT_SECRET, {
+        algorithm: "HS256",
         expiresIn: process.env.JWT_EXPIRES_IN || "8h"
     });
     return sendSuccess(res, 200, {
@@ -28,15 +36,6 @@ const login = async (req, res) => {
         user: { id: user._id.toString(), fullName: user.fullName, email: user.email, role: user.role }
     });
 };
-
-module.exports = { login };
-const { getAuthConfig } = require("../config/env");
-const {
-    AUTH_COOKIE_NAME,
-    ALLOWED_ROLES,
-    ERROR_MESSAGES,
-    sendErrorResponse
-} = require("../middlewares/authMiddleware");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_CHARS = 8;
@@ -257,9 +256,11 @@ const login = async (req, res) => {
             );
         }
 
-        if (!ALLOWED_ROLES.has(user.role)) {
+        if (user.status === "INACTIVE" || !ALLOWED_ROLES.has(user.role)) {
             console.warn(
-                `Blocked login for user ${String(user._id)} due to unsupported role.`
+                `Blocked login for user ${String(user._id)} due to ${
+                    user.status === "INACTIVE" ? "inactive status" : "unsupported role"
+                }.`
             );
             return sendErrorResponse(
                 res,
@@ -330,6 +331,7 @@ const logout = (req, res) => {
 module.exports = {
     register,
     login,
+    loginV1,
     getCurrentSession,
     logout
 };

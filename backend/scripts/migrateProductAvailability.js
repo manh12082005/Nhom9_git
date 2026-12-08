@@ -9,12 +9,30 @@ const migrateProductAvailability = async () => {
     }
 
     await mongoose.connect(process.env.MONGODB_URI);
-    const result = await Product.updateMany(
-        { availability: { $exists: false } },
-        { $set: { availability: "AVAILABLE" } }
-    );
 
-    console.log(`Product availability backfill complete. Updated ${result.modifiedCount} document(s).`);
+    const [backfilled, syncedAvailable, syncedUnavailable] = await Promise.all([
+        Product.updateMany(
+            { availability: { $exists: false } },
+            { $set: { availability: "AVAILABLE", status: "Available" } }
+        ),
+        Product.updateMany(
+            { availability: "AVAILABLE", status: { $ne: "Available" } },
+            { $set: { status: "Available" } }
+        ),
+        Product.updateMany(
+            { availability: "UNAVAILABLE", status: { $ne: "Unavailable" } },
+            { $set: { status: "Unavailable" } }
+        )
+    ]);
+
+    const totalUpdated =
+        backfilled.modifiedCount +
+        syncedAvailable.modifiedCount +
+        syncedUnavailable.modifiedCount;
+
+    console.log(
+        `Product availability migration complete. Updated ${totalUpdated} document(s).`
+    );
 };
 
 migrateProductAvailability()

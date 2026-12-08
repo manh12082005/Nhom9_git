@@ -10,7 +10,13 @@ export default function AdminDashboardPage() {
     setError('')
     getAdminDashboard().then((r) => setData(r.data)).catch((e) => setError(getErrorMessage(e)))
   }, [])
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    let active = true
+    getAdminDashboard()
+      .then((r) => { if (active) { setError(''); setData(r.data) } })
+      .catch((e) => { if (active) setError(getErrorMessage(e)) })
+    return () => { active = false }
+  }, [])
   return <>
     <PageHeader title="Bàn điều hành" description="Tình hình vận hành cửa hàng, cập nhật trực tiếp từ hệ thống." />
     {error && <Notice>{error} <button className="button button--small button--secondary" type="button" onClick={load}>Thử lại</button></Notice>}

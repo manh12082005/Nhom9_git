@@ -124,7 +124,6 @@ const cancelCustomerOrder = async (req, res) => {
     return sendSuccess(res, 200, order);
 };
 
-module.exports = { getAdminOrders, getAdminOrder, updateOrderStatus, cancelCustomerOrder };
 const {
     ERROR_MESSAGES,
     sendErrorResponse
@@ -200,6 +199,10 @@ const getOrderDetail = async (req, res) => {
 };
 
 module.exports = {
+    getAdminOrders,
+    getAdminOrder,
+    updateOrderStatus,
+    cancelCustomerOrder,
     checkout,
     getOrderDetail,
     getOrderHistory

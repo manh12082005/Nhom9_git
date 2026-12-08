@@ -7,7 +7,7 @@ const blank = { name: '', description: '', image: '' }
 export default function CategoryManagementPage() {
   const [rows,setRows]=useState([]);const [meta,setMeta]=useState({});const [page,setPage]=useState(1);const [search,setSearch]=useState('');const [status,setStatus]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [form,setForm]=useState(null);const [saving,setSaving]=useState(false)
   const load=useCallback(async()=>{setBusy(true);setError('');try{const r=await getAdminCategories({page,limit:10,search,status});setRows(getRows(r));setMeta(getMeta(r))}catch(e){setError(getErrorMessage(e))}finally{setBusy(false)}},[page,search,status])
-  useEffect(()=>{load()},[load])
+  useEffect(()=>{let active=true;getAdminCategories({page,limit:10,search,status}).then(r=>{if(active){setError('');setRows(getRows(r));setMeta(getMeta(r))}}).catch(e=>{if(active)setError(getErrorMessage(e))});return()=>{active=false}},[page,search,status])
   const save=async(e)=>{e.preventDefault();setSaving(true);setError('');try{if(form._id) await updateCategory(form._id,form);else await createCategory(form);setForm(null);load()}catch(err){setError(getErrorMessage(err))}finally{setSaving(false)}}
   const toggle=async(row)=>{if(!window.confirm(`${row.status==='ACTIVE'?'Ngừng hoạt động':'Kích hoạt lại'} danh mục “${row.name}”?`))return;try{await updateCategoryStatus(row._id,row.status==='ACTIVE'?'INACTIVE':'ACTIVE');load()}catch(e){setError(getErrorMessage(e))}}
   return <><PageHeader title="Danh mục" description="Tổ chức các nhóm sản phẩm trong cửa hàng." actions={<button className="button button--primary" onClick={()=>setForm({...blank})}>Thêm danh mục</button>} />

@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const mongoose = require("mongoose");
@@ -23,7 +22,7 @@ const seedDatabase = async () => {
         await Order.deleteMany({});
 
         // Tạo tài khoản mẫu
-        const users = await User.create([
+        await User.create([
             {
                 fullName: "Bloomify Admin",
                 email: "admin@bloomify.com",
@@ -41,47 +40,26 @@ const seedDatabase = async () => {
         ]);
 
         // Tạo danh mục
-        const categories = await Category.create([
-            {
-                name: "Birthday Flowers",
-                description: "Flowers for birthday celebrations",
-                status: "ACTIVE"
-            },
-            {
-                name: "Love Flowers",
-                description: "Romantic flowers for loved ones",
-                status: "ACTIVE"
-            },
-            {
-                name: "Opening Flowers",
-                description: "Flowers for grand openings",
-                status: "ACTIVE"
-            },
-            {
-                name: "Congratulations Flowers",
-                description: "Flowers for special achievements",
-                status: "ACTIVE"
-            }
         const [vaseFlowers, finishedFlowers, eventFlowers] = await Category.create([
-            { name: "Hoa thả bình", description: "Hoa tươi để cắm bình" },
-            { name: "Hoa thành phẩm", description: "Các kiểu hoa được thiết kế sẵn" },
-            { name: "Hoa sự kiện", description: "Hoa dành cho dịp lễ và sự kiện" }
+            { name: "Hoa thả bình", description: "Hoa tươi để cắm bình", status: "Active" },
+            { name: "Hoa thành phẩm", description: "Các kiểu hoa được thiết kế sẵn", status: "Active" },
+            { name: "Hoa sự kiện", description: "Hoa dành cho dịp lễ và sự kiện", status: "Active" }
         ]);
 
         const finishedFlowerCategories = await Category.create([
-            { name: "Lẵng hoa", parentCategory: finishedFlowers._id },
-            { name: "Kệ hoa", parentCategory: finishedFlowers._id },
-            { name: "Bó hoa", parentCategory: finishedFlowers._id },
-            { name: "Giỏ hoa", parentCategory: finishedFlowers._id }
+            { name: "Lẵng hoa", parentCategory: finishedFlowers._id, status: "Active" },
+            { name: "Kệ hoa", parentCategory: finishedFlowers._id, status: "Active" },
+            { name: "Bó hoa", parentCategory: finishedFlowers._id, status: "Active" },
+            { name: "Giỏ hoa", parentCategory: finishedFlowers._id, status: "Active" }
         ]);
 
         const eventFlowerCategories = await Category.create([
-            { name: "Lễ Tết", parentCategory: eventFlowers._id },
-            { name: "Valentine", parentCategory: eventFlowers._id },
-            { name: "20/11", parentCategory: eventFlowers._id },
-            { name: "Sinh nhật", parentCategory: eventFlowers._id },
-            { name: "Khai trương", parentCategory: eventFlowers._id },
-            { name: "Chúc mừng", parentCategory: eventFlowers._id }
+            { name: "Lễ Tết", parentCategory: eventFlowers._id, status: "Active" },
+            { name: "Valentine", parentCategory: eventFlowers._id, status: "Active" },
+            { name: "20/11", parentCategory: eventFlowers._id, status: "Active" },
+            { name: "Sinh nhật", parentCategory: eventFlowers._id, status: "Active" },
+            { name: "Khai trương", parentCategory: eventFlowers._id, status: "Active" },
+            { name: "Chúc mừng", parentCategory: eventFlowers._id, status: "Active" }
         ]);
 
         // Tạo sản phẩm
@@ -91,21 +69,17 @@ const seedDatabase = async () => {
                 description: "Beautiful red roses bouquet",
                 price: 350000,
                 stock: 20,
-                category: categories[1]._id,
-                image: "",
-                availability: "AVAILABLE"
+                availability: "AVAILABLE",
                 status: "Available",
                 category: finishedFlowerCategories[2]._id,
-                image:  "/uploads/Peoly.jpg"
+                image: "/uploads/Peoly.jpg"
             },
             {
                 name: "Pink Tulip Bouquet",
                 description: "Elegant pink tulips",
                 price: 450000,
                 stock: 15,
-                category: categories[0]._id,
-                image: "",
-                availability: "AVAILABLE"
+                availability: "AVAILABLE",
                 status: "Available",
                 category: eventFlowerCategories[3]._id,
                 image: "/uploads/Peoly.jpg"
@@ -115,9 +89,7 @@ const seedDatabase = async () => {
                 description: "Bright and cheerful sunflowers",
                 price: 300000,
                 stock: 25,
-                category: categories[2]._id,
-                image: "",
-                availability: "AVAILABLE"
+                availability: "UNAVAILABLE",
                 status: "Unavailable",
                 category: eventFlowerCategories[4]._id,
                 image: "/uploads/Peoly.jpg"
@@ -127,9 +99,7 @@ const seedDatabase = async () => {
                 description: "Elegant white lily flowers",
                 price: 500000,
                 stock: 10,
-                category: categories[3]._id,
-                image: "",
-                availability: "AVAILABLE"
+                availability: "AVAILABLE",
                 status: "Available",
                 category: eventFlowerCategories[5]._id,
                 image: "/uploads/Peoly.jpg"
@@ -139,6 +109,7 @@ const seedDatabase = async () => {
                 description: "Fresh white peonies arranged for a vase",
                 price: 320000,
                 stock: 12,
+                availability: "AVAILABLE",
                 status: "Available",
                 category: vaseFlowers._id,
                 image: "/uploads/Peony.jpg"
@@ -148,6 +119,7 @@ const seedDatabase = async () => {
                 description: "A soft pastel rose arrangement in a decorative basket",
                 price: 620000,
                 stock: 8,
+                availability: "AVAILABLE",
                 status: "Available",
                 category: finishedFlowerCategories[0]._id,
                 image: "/uploads/Peoly.jpg"
@@ -157,6 +129,7 @@ const seedDatabase = async () => {
                 description: "A tall white floral arrangement for special occasions",
                 price: 1250000,
                 stock: 5,
+                availability: "AVAILABLE",
                 status: "Available",
                 category: finishedFlowerCategories[1]._id,
                 image: "/uploads/Peoly.jpg"
@@ -166,6 +139,7 @@ const seedDatabase = async () => {
                 description: "Pink tulips presented in a charming flower basket",
                 price: 580000,
                 stock: 9,
+                availability: "AVAILABLE",
                 status: "Available",
                 category: finishedFlowerCategories[3]._id,
                 image: "/uploads/GioHoaHong.jpg"
@@ -175,6 +149,7 @@ const seedDatabase = async () => {
                 description: "A festive flower arrangement for Lunar New Year",
                 price: 750000,
                 stock: 10,
+                availability: "AVAILABLE",
                 status: "Available",
                 category: eventFlowerCategories[0]._id,
                 image: "/uploads/Peoly.jpg"
@@ -184,6 +159,7 @@ const seedDatabase = async () => {
                 description: "A romantic red rose bouquet for Valentine's Day",
                 price: 680000,
                 stock: 14,
+                availability: "AVAILABLE",
                 status: "Available",
                 category: eventFlowerCategories[1]._id,
                 image: "/uploads/Valatine.jpg"
@@ -193,6 +169,7 @@ const seedDatabase = async () => {
                 description: "A thoughtful bouquet for Teachers' Day",
                 price: 520000,
                 stock: 10,
+                availability: "AVAILABLE",
                 status: "Available",
                 category: eventFlowerCategories[2]._id,
                 image: "/uploads/Peoly.jpg"
@@ -202,6 +179,7 @@ const seedDatabase = async () => {
                 description: "A bright standing arrangement to celebrate a grand opening",
                 price: 1350000,
                 stock: 6,
+                availability: "AVAILABLE",
                 status: "Available",
                 category: eventFlowerCategories[4]._id,
                 image: "/uploads/Peoly.jpg"
@@ -209,10 +187,8 @@ const seedDatabase = async () => {
         ]);
 
         console.log("Seed data created successfully!");
-
         console.log("Admin: admin@bloomify.com / 123456");
         console.log("Customer: customer@bloomify.com / 123456");
-
     } catch (error) {
         console.error("Seed failed:", error);
     } finally {

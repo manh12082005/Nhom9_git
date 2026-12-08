@@ -30,7 +30,7 @@ const getProducts = async (req, res) => {
         Product.find(filter).select(productFields).populate("category", "name").sort(sort).skip(skip).limit(limit).lean(),
         Product.countDocuments(filter)
     ]);
-    return sendSuccess(res, 200, products, { page, limit, total, totalPages: Math.ceil(total / limit) });
+    return sendSuccess(res, 200, products.map(serializeAdminProduct), { page, limit, total, totalPages: Math.ceil(total / limit) });
 };
 
 const getProduct = async (req, res) => {
@@ -61,7 +61,7 @@ const getAdminProducts = async (req, res) => {
             .sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),
         Product.countDocuments(filter)
     ]);
-    return sendSuccess(res, 200, products, { page, limit, total, totalPages: Math.ceil(total / limit) });
+    return sendSuccess(res, 200, products.map(serializeAdminProduct), { page, limit, total, totalPages: Math.ceil(total / limit) });
 };
 
 const getAdminProduct = async (req, res) => {
@@ -73,7 +73,7 @@ const getAdminProduct = async (req, res) => {
         .populate("category", "name status")
         .lean();
     if (!product) return sendError(res, 404, "Không tìm thấy sản phẩm.", "NOT_FOUND");
-    return sendSuccess(res, 200, product);
+    return sendSuccess(res, 200, serializeAdminProduct(product));
 };
 
 const validateProductInput = (body) => {
@@ -99,18 +99,39 @@ const validateProductInput = (body) => {
     };
 };
 
+const isCategoryActive = (status) => status === "ACTIVE" || status === "Active";
+
+const serializeAdminProduct = (product) => {
+    if (!product || !product.category || typeof product.category !== "object") {
+        return product;
+    }
+
+    const rawStatus = product.category.status;
+    return {
+        ...product,
+        category: {
+            ...product.category,
+            status: rawStatus === "Inactive" || rawStatus === "INACTIVE" ? "INACTIVE" : "ACTIVE"
+        }
+    };
+};
+
 const createProduct = async (req, res) => {
     const parsed = validateProductInput(req.body);
     if (parsed.error) return sendError(res, 400, parsed.error, "VALIDATION_ERROR");
     const category = await Category.findById(parsed.value.category).select("_id status").lean();
     if (!category) return sendError(res, 404, "Không tìm thấy danh mục.", "CATEGORY_NOT_FOUND");
-    if (category.status !== "ACTIVE") {
+    if (!isCategoryActive(category.status)) {
         return sendError(res, 400, "Không thể tạo sản phẩm trong danh mục Inactive.", "CATEGORY_INACTIVE");
     }
 
-    const product = await Product.create({ ...parsed.value, availability: "AVAILABLE" });
+    const product = await Product.create({
+        ...parsed.value,
+        availability: "AVAILABLE",
+        status: "Available"
+    });
     const result = await Product.findById(product._id).select(productFields).populate("category", "name status").lean();
-    return sendSuccess(res, 201, result);
+    return sendSuccess(res, 201, serializeAdminProduct(result));
 };
 
 const updateProduct = async (req, res) => {
@@ -125,7 +146,7 @@ const updateProduct = async (req, res) => {
     const isKeepingCurrentCategory = current.category.toString() === parsed.value.category.toString();
     const category = await Category.findById(parsed.value.category).select("_id status").lean();
     if (!category) return sendError(res, 404, "Không tìm thấy danh mục.", "CATEGORY_NOT_FOUND");
-    if (!isKeepingCurrentCategory && category.status !== "ACTIVE") {
+    if (!isKeepingCurrentCategory && !isCategoryActive(category.status)) {
         return sendError(res, 400, "Không thể chuyển sản phẩm sang danh mục Inactive.", "CATEGORY_INACTIVE");
     }
 
@@ -133,7 +154,7 @@ const updateProduct = async (req, res) => {
         new: true,
         runValidators: true
     }).select(productFields).populate("category", "name status").lean();
-    return sendSuccess(res, 200, product);
+    return sendSuccess(res, 200, serializeAdminProduct(product));
 };
 
 const updateProductAvailability = async (req, res) => {
@@ -143,23 +164,19 @@ const updateProductAvailability = async (req, res) => {
     if (!["AVAILABLE", "UNAVAILABLE"].includes(req.body.availability)) {
         return sendError(res, 400, "Trạng thái phải là AVAILABLE hoặc UNAVAILABLE.", "VALIDATION_ERROR");
     }
+    const nextAvailability = req.body.availability;
     const product = await Product.findByIdAndUpdate(
         req.params.productId,
-        { availability: req.body.availability },
+        {
+            availability: nextAvailability,
+            status: nextAvailability === "AVAILABLE" ? "Available" : "Unavailable"
+        },
         { new: true, runValidators: true }
     ).select(productFields).populate("category", "name status").lean();
     if (!product) return sendError(res, 404, "Không tìm thấy sản phẩm.", "NOT_FOUND");
-    return sendSuccess(res, 200, product);
+    return sendSuccess(res, 200, serializeAdminProduct(product));
 };
 
-module.exports = {
-    getProducts,
-    getProduct,
-    getAdminProducts,
-    getAdminProduct,
-    createProduct,
-    updateProduct,
-    updateProductAvailability
 const productService = require("../services/productService");
 
 const getCatalog = async (req, res) => {
@@ -231,6 +248,13 @@ const getProductDetail = async (req, res) => {
 };
 
 module.exports = {
+    getProducts,
+    getProduct,
+    getAdminProducts,
+    getAdminProduct,
+    createProduct,
+    updateProduct,
+    updateProductAvailability,
     getCategories,
     getCatalog,
     getProductDetail

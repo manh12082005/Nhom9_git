@@ -5,6 +5,16 @@ const { sendSuccess, sendError } = require("../utils/apiResponse");
 
 const categoryFields = "_id name description image status createdAt updatedAt";
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const toAdminCategoryStatus = (status) =>
+    status === "Inactive" || status === "INACTIVE" ? "INACTIVE" : "ACTIVE";
+
+const toDbCategoryStatus = (status) =>
+    status === "INACTIVE" || status === "Inactive" ? "Inactive" : "Active";
+
+const serializeAdminCategory = (category) => ({
+    ...category,
+    status: toAdminCategoryStatus(category.status)
+});
 
 const parsePagination = (query) => {
     const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
@@ -16,8 +26,10 @@ const getAdminCategories = async (req, res) => {
     const { page, limit, skip } = parsePagination(req.query);
     const filter = {};
 
-    if (["ACTIVE", "INACTIVE"].includes(req.query.status)) {
-        filter.status = req.query.status;
+    if (req.query.status === "ACTIVE") {
+        filter.status = { $in: ["ACTIVE", "Active"] };
+    } else if (req.query.status === "INACTIVE") {
+        filter.status = { $in: ["INACTIVE", "Inactive"] };
     }
     if (req.query.search?.trim()) {
         filter.name = { $regex: escapeRegExp(req.query.search.trim()), $options: "i" };
@@ -35,17 +47,17 @@ const getAdminCategories = async (req, res) => {
     const countsByCategory = new Map(productCounts.map((entry) => [entry._id.toString(), entry.count]));
 
     return sendSuccess(res, 200, categories.map((category) => ({
-        ...category,
+        ...serializeAdminCategory(category),
         productCount: countsByCategory.get(category._id.toString()) || 0
     })), { page, limit, total, totalPages: Math.ceil(total / limit) });
 };
 
 const getActiveCategories = async (_req, res) => {
-    const categories = await Category.find({ status: "ACTIVE" })
+    const categories = await Category.find({ status: { $in: ["ACTIVE", "Active"] } })
         .select(categoryFields)
         .sort({ name: 1 })
         .lean();
-    return sendSuccess(res, 200, categories);
+    return sendSuccess(res, 200, categories.map(serializeAdminCategory));
 };
 
 const getAdminCategory = async (req, res) => {
@@ -54,7 +66,7 @@ const getAdminCategory = async (req, res) => {
     }
     const category = await Category.findById(req.params.categoryId).select(categoryFields).lean();
     if (!category) return sendError(res, 404, "Không tìm thấy danh mục.", "NOT_FOUND");
-    return sendSuccess(res, 200, category);
+    return sendSuccess(res, 200, serializeAdminCategory(category));
 };
 
 const createCategory = async (req, res) => {
@@ -66,9 +78,10 @@ const createCategory = async (req, res) => {
             name,
             description: typeof req.body.description === "string" ? req.body.description.trim() : "",
             image: typeof req.body.image === "string" ? req.body.image.trim() : "",
-            status: "ACTIVE"
+            status: "Active"
         });
-        return sendSuccess(res, 201, await Category.findById(category._id).select(categoryFields).lean());
+        const created = await Category.findById(category._id).select(categoryFields).lean();
+        return sendSuccess(res, 201, serializeAdminCategory(created));
     } catch (error) {
         if (error.code === 11000) return sendError(res, 409, "Tên danh mục đã tồn tại.", "DUPLICATE_NAME");
         if (error.name === "ValidationError") return sendError(res, 400, "Thông tin danh mục không hợp lệ.", "VALIDATION_ERROR");
@@ -97,7 +110,7 @@ const updateCategory = async (req, res) => {
             select: categoryFields
         }).lean();
         if (!category) return sendError(res, 404, "Không tìm thấy danh mục.", "NOT_FOUND");
-        return sendSuccess(res, 200, category);
+        return sendSuccess(res, 200, serializeAdminCategory(category));
     } catch (error) {
         if (error.code === 11000) return sendError(res, 409, "Tên danh mục đã tồn tại.", "DUPLICATE_NAME");
         if (error.name === "ValidationError") return sendError(res, 400, "Thông tin danh mục không hợp lệ.", "VALIDATION_ERROR");
@@ -114,11 +127,11 @@ const updateCategoryStatus = async (req, res) => {
     }
     const category = await Category.findByIdAndUpdate(
         req.params.categoryId,
-        { status: req.body.status },
+        { status: toDbCategoryStatus(req.body.status) },
         { new: true, runValidators: true, select: categoryFields }
     ).lean();
     if (!category) return sendError(res, 404, "Không tìm thấy danh mục.", "NOT_FOUND");
-    return sendSuccess(res, 200, category);
+    return sendSuccess(res, 200, serializeAdminCategory(category));
 };
 
 module.exports = {

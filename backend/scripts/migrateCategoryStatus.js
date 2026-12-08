@@ -9,12 +9,30 @@ const migrateCategoryStatus = async () => {
     }
 
     await mongoose.connect(process.env.MONGODB_URI);
-    const result = await Category.updateMany(
-        { status: { $exists: false } },
-        { $set: { status: "ACTIVE" } }
-    );
 
-    console.log(`Category status backfill complete. Updated ${result.modifiedCount} document(s).`);
+    const [backfilled, normalizedActive, normalizedInactive] = await Promise.all([
+        Category.updateMany(
+            { status: { $exists: false } },
+            { $set: { status: "Active" } }
+        ),
+        Category.updateMany(
+            { status: "ACTIVE" },
+            { $set: { status: "Active" } }
+        ),
+        Category.updateMany(
+            { status: "INACTIVE" },
+            { $set: { status: "Inactive" } }
+        )
+    ]);
+
+    const totalUpdated =
+        backfilled.modifiedCount +
+        normalizedActive.modifiedCount +
+        normalizedInactive.modifiedCount;
+
+    console.log(
+        `Category status migration complete. Updated ${totalUpdated} document(s).`
+    );
 };
 
 migrateCategoryStatus()
