@@ -138,7 +138,7 @@ const updateProduct = async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.productId)) {
         return sendError(res, 400, "Mã sản phẩm không hợp lệ.", "INVALID_ID");
     }
-    const current = await Product.findById(req.params.productId).select("category");
+    const current = await Product.findById(req.params.productId).select("category availability");
     if (!current) return sendError(res, 404, "Không tìm thấy sản phẩm.", "NOT_FOUND");
 
     const parsed = validateProductInput({ ...current.toObject(), ...req.body });
@@ -150,7 +150,10 @@ const updateProduct = async (req, res) => {
         return sendError(res, 400, "Không thể chuyển sản phẩm sang danh mục Inactive.", "CATEGORY_INACTIVE");
     }
 
-    const product = await Product.findByIdAndUpdate(req.params.productId, parsed.value, {
+    const product = await Product.findByIdAndUpdate(req.params.productId, {
+        ...parsed.value,
+        status: current.availability === "UNAVAILABLE" ? "Unavailable" : "Available"
+    }, {
         new: true,
         runValidators: true
     }).select(productFields).populate("category", "name status").lean();
