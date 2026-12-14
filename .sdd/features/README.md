@@ -22,6 +22,7 @@ Each `feat-*` folder contains one independently reviewable vertical feature spec
 
 | Feature | Scope | Dependencies |
 |---|---|---|
+| [feat-homepage](./customer/feat-customer-homepage/spec.md) | Customer homepage, search entry and product discovery | Catalog, Auth, Cart |
 | [feat-customer-cart](./customer/feat-customer-cart/spec.md) | Cart and quantity rules | Auth session/access, catalog |
 | [feat-customer-order](./customer/feat-customer-order/spec.md) | Checkout and own order history | Customer cart, auth |
 | [feat-customer-profile](./customer/feat-customer-profile/spec.md) | Customer profile, password change & checkout prefill | Auth session/access/google |

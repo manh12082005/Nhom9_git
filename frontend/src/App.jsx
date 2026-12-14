@@ -1,10 +1,13 @@
+import { useEffect, useRef, useState } from "react";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import {
   Link,
   Navigate,
+  NavLink,
   Outlet,
   Route,
   Routes,
+  useLocation,
 } from "react-router-dom";
 import "./App.css";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -23,6 +26,7 @@ import OrderManagementPage from "./pages/admin/OrderManagementPage";
 import { useCart } from "./context/CartContext";
 import AccountProfilePage from "./pages/AccountProfilePage";
 import CatalogPage from "./pages/CatalogPage";
+import HomePage from "./pages/HomePage";
 import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import ForbiddenPage from "./pages/ForbiddenPage";
@@ -37,6 +41,9 @@ function CatalogLayout() {
   const { user: adminUser } = useAdminAuth();
   const user = adminUser || customerUser;
   const { cart } = useCart();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const menuRef = useRef(null);
   const accountPath =
     user?.role === "ADMIN" ? "/admin" : user ? "/account" : "/login";
   const accountLabel =
@@ -45,55 +52,160 @@ function CatalogLayout() {
       : user
         ? "Tài khoản"
         : "Đăng nhập";
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+    menuButtonRef.current?.focus();
+  };
+  const handleNavigation = () => {
+    if (isMobileMenuOpen) closeMobileMenu();
+  };
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    menuRef.current?.querySelector("button, a")?.focus();
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileMenuOpen]);
 
   return (
     <>
       <header className="site-header">
-        <Link className="wordmark" to="/" aria-label="Bloomify trang chủ">
-          Bloomify
-        </Link>
-        <nav className="site-header-actions" aria-label="Tài khoản và giỏ hàng">
-          <Link
-            className="site-header-action"
-            to={accountPath}
-            aria-label={accountLabel}
-            title={accountLabel}
+        <div className="site-header-main">
+          <button
+            ref={menuButtonRef}
+            className="site-menu-toggle"
+            type="button"
+            aria-label={isMobileMenuOpen ? "Đóng menu" : "Mở menu"}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="site-navigation"
+            onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="8" r="3.5" />
-              <path d="M5 21c.5-4 3-6 7-6s6.5 2 7 6" />
-            </svg>
+            <span aria-hidden="true">{isMobileMenuOpen ? "×" : "☰"}</span>
+          </button>
+          <Link className="wordmark" to="/" aria-label="Bloomify trang chủ">
+            Bloomify
           </Link>
-          <Link
-            className="site-header-action cart-header-action"
-            to="/cart"
-            aria-label={
-              cart.totalQuantity > 0
-                ? `Giỏ hàng, ${cart.totalQuantity} sản phẩm`
-                : "Giỏ hàng"
-            }
-            title="Giỏ hàng"
+          <nav
+            className="site-header-actions"
+            aria-label="Tìm kiếm, tài khoản và giỏ hàng"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 8h14l1 13H4L5 8Z" />
-              <path d="M9 9V6a3 3 0 0 1 6 0v3" />
-            </svg>
-            {cart.totalQuantity > 0 ? (
-              <span className="cart-count" aria-hidden="true">
-                {cart.totalQuantity}
+            <Link
+              className="site-header-action"
+              to="/products"
+              aria-label="Tìm kiếm hoa"
+              title="Tìm kiếm hoa"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.8" />
+                <path d="m16 16 4.5 4.5" />
+              </svg>
+            </Link>
+            <Link
+              className="site-header-action"
+              to={accountPath}
+              aria-label={accountLabel}
+              title={accountLabel}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.5" />
+                <path d="M5 21c.5-4 3-6 7-6s6.5 2 7 6" />
+              </svg>
+            </Link>
+            <Link
+              className="site-header-action cart-header-action"
+              to="/cart"
+              aria-label={
+                cart.totalQuantity > 0
+                  ? `Giỏ hàng, ${cart.totalQuantity} sản phẩm`
+                  : "Giỏ hàng"
+              }
+              title="Giỏ hàng"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 8h14l1 13H4L5 8Z" />
+                <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+              </svg>
+              {cart.totalQuantity > 0 ? (
+                <span className="cart-count" aria-hidden="true">
+                  {cart.totalQuantity}
+                </span>
+              ) : null}
+              <span className="sr-only" aria-live="polite" aria-atomic="true">
+                {cart.totalQuantity > 0
+                  ? `Giỏ hàng có ${cart.totalQuantity} sản phẩm`
+                  : ""}
               </span>
-            ) : null}
-            <span className="sr-only" aria-live="polite" aria-atomic="true">
-              {cart.totalQuantity > 0
-                ? `Giỏ hàng có ${cart.totalQuantity} sản phẩm`
-                : ""}
-            </span>
-          </Link>
+            </Link>
+          </nav>
+        </div>
+        {isMobileMenuOpen && (
+          <button
+            className="site-nav-backdrop"
+            type="button"
+            aria-label="Đóng menu điều hướng"
+            onClick={closeMobileMenu}
+          />
+        )}
+        <nav
+          ref={menuRef}
+          className={`site-nav${isMobileMenuOpen ? " is-open" : ""}`}
+          id="site-navigation"
+          aria-label="Điều hướng chính"
+        >
+          {isMobileMenuOpen && (
+            <button
+              className="site-nav-close"
+              type="button"
+              onClick={closeMobileMenu}
+            >
+              Đóng menu
+            </button>
+          )}
+          <NavLink to="/" end onClick={handleNavigation}>
+            Trang chủ
+          </NavLink>
+          <NavLink to="/products" onClick={handleNavigation}>
+            Hoa tươi
+          </NavLink>
+          <NavLink to="/orders" onClick={handleNavigation}>
+            Theo dõi đơn hàng
+          </NavLink>
         </nav>
       </header>
       <Outlet />
     </>
   );
+}
+
+function HomeRoute() {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const hasLegacyCatalogQuery = ["q", "categoryId", "sort", "page"]
+    .some((key) => params.has(key));
+
+  if (hasLegacyCatalogQuery) {
+    return (
+      <Navigate
+        to={{ pathname: "/products", search: location.search, hash: location.hash }}
+        replace
+      />
+    );
+  }
+
+  return <HomePage />;
+}
+
+function CatalogRoutePage() {
+  const location = useLocation();
+  return <CatalogPage key={location.search} />;
 }
 
 function AppRoutes() {
@@ -108,7 +220,8 @@ function AppRoutes() {
         <Route path="orders" element={<OrderManagementPage />} />
       </Route>
       <Route element={<CatalogLayout />}>
-        <Route path="/" element={<CatalogPage />} />
+        <Route path="/" element={<HomeRoute />} />
+        <Route path="/products" element={<CatalogRoutePage />} />
         <Route path="/products/:id" element={<ProductDetailPage />} />
         <Route
           path="/cart"

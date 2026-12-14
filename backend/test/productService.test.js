@@ -47,9 +47,9 @@ test("catalog visibility safely excludes products with a missing category", () =
 
 test("category tree nests children under their parent", () => {
     const categories = toCategoryTree([
-        { _id: "basket", name: "Giỏ hoa", parentCategory: "finished" },
+        { _id: "basket", name: "Giỏ hoa", image: "/uploads/basket.jpg", description: "Bó hoa trong giỏ", parentCategory: "finished" },
         { _id: "events", name: "Hoa sự kiện", parentCategory: null },
-        { _id: "finished", name: "Hoa thành phẩm", parentCategory: null },
+        { _id: "finished", name: "Hoa thành phẩm", image: "/uploads/finished.jpg", description: "Hoa thành phẩm", parentCategory: null },
         { _id: "bouquet", name: "Bó hoa", parentCategory: "finished" },
         { _id: "stand", name: "Kệ hoa", parentCategory: "finished" },
         { _id: "vase", name: "Hoa thả bình", parentCategory: null },
@@ -68,6 +68,10 @@ test("category tree nests children under their parent", () => {
         "Bó hoa",
         "Giỏ hoa",
     ]);
+    assert.equal(categories[1].image, "/uploads/finished.jpg");
+    assert.equal(categories[1].description, "Hoa thành phẩm");
+    assert.equal(categories[1].children[3].image, "/uploads/basket.jpg");
+    assert.equal(categories[1].children[3].description, "Bó hoa trong giỏ");
 });
 
 test("public product mapping excludes stock and status", () => {
@@ -77,6 +81,7 @@ test("public product mapping excludes stock and status", () => {
         description: "A bouquet of red roses",
         price: 350000,
         image: "",
+        createdAt: new Date("2026-03-10T00:00:00.000Z"),
         stock: 20,
         status: "Available",
         category: {
@@ -94,6 +99,7 @@ test("public product mapping excludes stock and status", () => {
         name: "Red Rose Bouquet",
         price: 350000,
         image: "",
+        createdAt: new Date("2026-03-10T00:00:00.000Z"),
         category: {
             _id: "category-1",
             name: "Love Flowers",
@@ -163,6 +169,7 @@ const visibleProductFixture = {
     name: "Rose Bouquet",
     price: 250000,
     image: "/uploads/rose.jpg",
+    createdAt: new Date("2026-03-10T00:00:00.000Z"),
     status: "Available",
     category: {
         _id: "bouquets",
@@ -207,6 +214,7 @@ test("public catalog combines case-insensitive name, parent category, sorting, a
             name: "Rose Bouquet",
             price: 250000,
             image: "/uploads/rose.jpg",
+            createdAt: new Date("2026-03-10T00:00:00.000Z"),
             category: {
                 _id: "bouquets",
                 name: "Bó hoa",
@@ -229,6 +237,30 @@ test("public catalog sorts descending by price and uses id as tie-breaker", asyn
     assert.deepEqual(calls.sort, { price: -1, _id: 1 });
     assert.equal(calls.skip, 0);
     assert.equal(calls.limit, 12);
+});
+
+test("public catalog sorts newest first and applies a custom page size", async (t) => {
+    const calls = stubCatalogQueries(t, {
+        categories: categoryFixtures,
+        products: [visibleProductFixture],
+        totalItems: 10
+    });
+
+    const result = await getPublicCatalog({
+        sort: "createdAt_desc",
+        limit: 8,
+        page: 1
+    });
+
+    assert.deepEqual(calls.sort, { createdAt: -1, _id: 1 });
+    assert.equal(calls.skip, 0);
+    assert.equal(calls.limit, 8);
+    assert.deepEqual(result.pagination, {
+        page: 1,
+        pageSize: 8,
+        totalItems: 10,
+        totalPages: 2
+    });
 });
 
 test("public catalog treats whitespace search as absent and returns pagination for empty results", async (t) => {
@@ -312,6 +344,15 @@ test("catalog controller rejects invalid pagination and sort values", async () =
             invalidSearchResponse
         );
         assert.equal(invalidSearchResponse.statusCode, 400);
+
+        for (const limit of ["0", "13", "1.5", ["8"]]) {
+            const invalidLimitResponse = createResponse();
+            await productController.getCatalog(
+                { query: { limit } },
+                invalidLimitResponse
+            );
+            assert.equal(invalidLimitResponse.statusCode, 400);
+        }
         assert.equal(serviceCalled, false);
     } finally {
         productService.getPublicCatalog = originalGetPublicCatalog;
@@ -322,7 +363,7 @@ test("catalog controller forwards validated criteria and returns the pagination 
     const originalGetPublicCatalog = productService.getPublicCatalog;
     const responseData = {
         items: [],
-        pagination: { page: 2, pageSize: 12, totalItems: 13, totalPages: 2 }
+        pagination: { page: 1, pageSize: 8, totalItems: 13, totalPages: 2 }
     };
     let serviceCriteria;
     productService.getPublicCatalog = async (criteria) => {
@@ -349,8 +390,9 @@ test("catalog controller forwards validated criteria and returns the pagination 
                 query: {
                     q: "rose",
                     categoryId: "0123456789abcdef01234567",
-                    sort: "price_asc",
-                    page: "2"
+                    sort: "createdAt_desc",
+                    page: "1",
+                    limit: "8"
                 }
             },
             response
@@ -359,8 +401,9 @@ test("catalog controller forwards validated criteria and returns the pagination 
         assert.deepEqual(serviceCriteria, {
             q: "rose",
             categoryId: "0123456789abcdef01234567",
-            sort: "price_asc",
-            page: 2
+            sort: "createdAt_desc",
+            page: 1,
+            limit: 8
         });
         assert.equal(response.statusCode, 200);
         assert.deepEqual(response.body, responseData);

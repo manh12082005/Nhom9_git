@@ -2,13 +2,24 @@ const mongoose = require("mongoose");
 const productService = require("../services/productService");
 
 const getCatalog = async (req, res) => {
-    const { q = "", categoryId, sort, page: pageValue } = req.query;
+    const { q = "", categoryId, sort, page: pageValue, limit: limitValue } = req.query;
     if (typeof q !== "string") return res.status(400).json({ message: "Invalid search query." });
     if (categoryId !== undefined && (typeof categoryId !== "string" || !mongoose.isValidObjectId(categoryId))) {
         return res.status(400).json({ message: "Invalid category ID." });
     }
-    if (sort !== undefined && !["price_asc", "price_desc"].includes(sort)) {
+    if (sort !== undefined && !["price_asc", "price_desc", "createdAt_desc"].includes(sort)) {
         return res.status(400).json({ message: "Invalid sort order." });
+    }
+
+    let limit = 12;
+    if (limitValue !== undefined) {
+        if (typeof limitValue !== "string" || !/^[1-9]\d*$/.test(limitValue)) {
+            return res.status(400).json({ message: "Invalid page size." });
+        }
+        limit = Number(limitValue);
+        if (!Number.isSafeInteger(limit) || limit > 12) {
+            return res.status(400).json({ message: "Invalid page size." });
+        }
     }
 
     let page = 1;
@@ -21,7 +32,7 @@ const getCatalog = async (req, res) => {
     }
 
     try {
-        return res.status(200).json(await productService.getPublicCatalog({ q, categoryId, sort, page }));
+        return res.status(200).json(await productService.getPublicCatalog({ q, categoryId, sort, page, limit }));
     } catch (error) {
         console.error("Failed to get public catalog:", error.message);
         return res.status(500).json({ message: "Unable to load the catalog." });

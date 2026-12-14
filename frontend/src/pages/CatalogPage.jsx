@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import CategoryNavigation from '../components/CategoryNavigation'
 import ProductCard from '../components/ProductCard'
 import { getCatalog, getCategories } from '../services/productService'
@@ -9,14 +10,24 @@ const loadCatalogData = (criteria) => Promise.all([
 ])
 
 function CatalogPage() {
+  const location = useLocation()
+  const initialParams = new URLSearchParams(location.search)
+  const initialPage = Number(initialParams.get('page'))
+  const initialSort = initialParams.get('sort')
+  const initialQuery = initialParams.get('q') || ''
+  const initialCategoryId = initialParams.get('categoryId')
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
-  const [selectedCategoryId, setSelectedCategoryId] = useState(null)
+  const [selectedCategoryId, setSelectedCategoryId] = useState(initialCategoryId)
   const [expandedCategoryId, setExpandedCategoryId] = useState(null)
-  const [searchInput, setSearchInput] = useState('')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [sort, setSort] = useState('')
-  const [page, setPage] = useState(1)
+  const [searchInput, setSearchInput] = useState(initialQuery)
+  const [searchQuery, setSearchQuery] = useState(initialQuery)
+  const [sort, setSort] = useState(
+    ['price_asc', 'price_desc'].includes(initialSort) ? initialSort : '',
+  )
+  const [page, setPage] = useState(
+    Number.isSafeInteger(initialPage) && initialPage > 0 ? initialPage : 1,
+  )
   const [pagination, setPagination] = useState(null)
   const [status, setStatus] = useState('loading')
 

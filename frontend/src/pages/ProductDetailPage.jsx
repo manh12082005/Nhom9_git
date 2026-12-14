@@ -92,7 +92,7 @@ function ProductDetailPage() {
         <div className="state-panel">
           <h1>Không tìm thấy hoa</h1>
           <p>Hoa này không còn khả dụng hoặc không tồn tại.</p>
-          <Link className="primary-button" to="/">Quay lại catalog</Link>
+          <Link className="primary-button" to="/products">Quay lại catalog</Link>
         </div>
       </main>
     )
@@ -114,7 +114,7 @@ function ProductDetailPage() {
 
   return (
     <main className="page product-detail-page">
-      <Link className="back-link" to="/">← Quay lại catalog</Link>
+      <Link className="back-link" to="/products">← Quay lại catalog</Link>
       <section className="product-detail-layout">
         <ProductImage
           className="product-detail-image"

@@ -82,7 +82,7 @@ const seedDatabase = async () => {
                 availability: "AVAILABLE",
                 status: "Available",
                 category: eventFlowerCategories[3]._id,
-                image: "/uploads/Peoly.jpg"
+                image: "/uploads/BiNganHong.jpg"
             },
             {
                 name: "Sunflower Bouquet",
@@ -92,7 +92,7 @@ const seedDatabase = async () => {
                 availability: "UNAVAILABLE",
                 status: "Unavailable",
                 category: eventFlowerCategories[4]._id,
-                image: "/uploads/Peoly.jpg"
+                image: "/uploads/BoCamTuHong.jpg"
             },
             {
                 name: "White Lily Bouquet",
@@ -102,7 +102,7 @@ const seedDatabase = async () => {
                 availability: "AVAILABLE",
                 status: "Available",
                 category: eventFlowerCategories[5]._id,
-                image: "/uploads/Peoly.jpg"
+                image: "/uploads/CamTuXanh.jpg"
             },
             {
                 name: "White Peony Vase Arrangement",
@@ -122,7 +122,7 @@ const seedDatabase = async () => {
                 availability: "AVAILABLE",
                 status: "Available",
                 category: finishedFlowerCategories[0]._id,
-                image: "/uploads/Peoly.jpg"
+                image: "/uploads/1.jpg"
             },
             {
                 name: "Elegant White Flower Stand",
@@ -183,6 +183,156 @@ const seedDatabase = async () => {
                 status: "Available",
                 category: eventFlowerCategories[4]._id,
                 image: "/uploads/Peoly.jpg"
+            },
+            {
+                name: "Lavender and White Mixed Bouquet",
+                description: "A sculptural bouquet combining white blooms with soft lavender and green accents",
+                price: 1150000,
+                stock: 6,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: finishedFlowerCategories[2]._id,
+                image: "/uploads/1797172864810_65825131998136103_5756597999500231213_2ff5b7a0f38de553ea55b118fca5dd28.jpg"
+            },
+            {
+                name: "Pink Rose and Orchid Bouquet",
+                description: "A statement bouquet of blush roses and white orchids wrapped in pale paper",
+                price: 1650000,
+                stock: 5,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: finishedFlowerCategories[2]._id,
+                image: "/uploads/1797172864830_65825131998136103_5756597999500231213_f329f121c037ec3a808676a2be5df5cb.jpg"
+            },
+            {
+                name: "Pink Rose and Tulip Basket",
+                description: "A pastel arrangement of roses and tulips presented in a handled basket",
+                price: 980000,
+                stock: 8,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: finishedFlowerCategories[3]._id,
+                image: "/uploads/1797172864853_65825131998136103_5756597999500231213_652c3e0ae4c4358b6c934d6c038b18e7.jpg"
+            },
+            {
+                name: "Blush Garden Bouquet",
+                description: "A soft-toned hand-tied bouquet featuring pale pink and white flowers",
+                price: 1250000,
+                stock: 7,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: finishedFlowerCategories[2]._id,
+                image: "/uploads/1797172864873_65825131998136103_5756597999500231213_656fef7a22e9fe02827c7981521fab1b.jpg"
+            },
+            {
+                name: "Pink Hydrangea Basket",
+                description: "A full pink hydrangea arrangement presented in a decorative basket",
+                price: 1100000,
+                stock: 6,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: finishedFlowerCategories[3]._id,
+                image: "/uploads/1797172864888_65825131998136103_5756597999500231213_eb8ad78a440a57e67375a208602f9f04.jpg"
+            },
+            {
+                name: "Blush Hydrangea Vase Arrangement",
+                description: "Pink hydrangeas and complementary blooms arranged in a white vase",
+                price: 1200000,
+                stock: 5,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: vaseFlowers._id,
+                image: "/uploads/1797172864902_65825131998136103_5756597999500231213_ed086af77fc4c411f7403854f3093f6d.jpg"
+            },
+            {
+                name: "White and Blue Flower Basket",
+                description: "White flowers with delicate blue accents arranged in a woven basket",
+                price: 950000,
+                stock: 8,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: finishedFlowerCategories[3]._id,
+                image: "/uploads/1797172864917_65825131998136103_5756597999500231213_2ab0a73a0a30e40c37f2ecbd44080548.jpg"
+            },
+            {
+                name: "Dusty Pink Rose Bouquet",
+                description: "A rounded bouquet of dusty pink roses finished with a soft ribbon",
+                price: 1100000,
+                stock: 7,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: finishedFlowerCategories[2]._id,
+                image: "/uploads/1797172864932_65825131998136103_5756597999500231213_b01a173a611dababbc77afb0d10672a7.jpg"
+            },
+            {
+                name: "Blush and White Flower Basket",
+                description: "A lush basket arrangement in gentle blush and ivory tones",
+                price: 1350000,
+                stock: 5,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: finishedFlowerCategories[3]._id,
+                image: "/uploads/1797172864946_65825131998136103_5756597999500231213_ae7bd7507ef371e8051ff1bcf6a87370.jpg"
+            },
+            {
+                name: "Birthday Balloon Flower Basket",
+                description: "A cheerful pastel flower basket accented with balloons for a birthday",
+                price: 1500000,
+                stock: 4,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: eventFlowerCategories[3]._id,
+                image: "/uploads/1797172864961_65825131998136103_5756597999500231213_8c3e395fb9a6b2c7a66fd983389dd6d7.jpg"
+            },
+            {
+                name: "Red Rose Heart Arrangement",
+                description: "A heart-shaped arrangement of red roses surrounded by pink flowers",
+                price: 1800000,
+                stock: 4,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: eventFlowerCategories[1]._id,
+                image: "/uploads/1797172864977_65825131998136103_5756597999500231213_7070f36ce426e3c7c3ed00ba63ac965d.jpg"
+            },
+            {
+                name: "Pastel Tulip and Rose Bouquet",
+                description: "A light pastel bouquet of tulips and roses wrapped in white paper",
+                price: 1250000,
+                stock: 7,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: finishedFlowerCategories[2]._id,
+                image: "/uploads/1797172864994_65825131998136103_5756597999500231213_c02d9c2a9cb0858b305ccda92214e895.jpg"
+            },
+            {
+                name: "Pink Protea Bouquet",
+                description: "A distinctive bouquet featuring pink protea blooms and fresh greenery",
+                price: 1400000,
+                stock: 5,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: finishedFlowerCategories[2]._id,
+                image: "/uploads/1797172865009_65825131998136103_5756597999500231213_e4b7d0be23cb1ab7af2ed60f92ca9ab1.jpg"
+            },
+            {
+                name: "Blush Ranunculus Bouquet",
+                description: "A delicate wrapped bouquet of blush ranunculus and white flowers",
+                price: 980000,
+                stock: 8,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: finishedFlowerCategories[2]._id,
+                image: "/uploads/1797172865024_65825131998136103_5756597999500231213_d4ba22f043232202284cf5a371898f43.jpg"
+            },
+            {
+                name: "White and Lavender Vase Arrangement",
+                description: "An elegant vase arrangement of white flowers with lavender accents",
+                price: 1750000,
+                stock: 4,
+                availability: "AVAILABLE",
+                status: "Available",
+                category: vaseFlowers._id,
+                image: "/uploads/1797172865039_65825131998136103_5756597999500231213_bc9772bfee5cf6de948fa928162be7e7.jpg"
             }
         ]);
 

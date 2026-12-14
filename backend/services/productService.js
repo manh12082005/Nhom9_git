@@ -29,6 +29,10 @@ const toPublicProduct = (product, includeDescription = false) => {
         category
     };
 
+    if (product.createdAt) {
+        publicProduct.createdAt = product.createdAt;
+    }
+
     if (includeDescription) {
         publicProduct.description = product.description;
     }
@@ -52,7 +56,10 @@ const isPubliclyVisible = (product) => Boolean(
 
 const toCategoryTree = (categories) => {
     const categoriesById = new Map(
-        categories.map((category) => [category._id.toString(), { ...category, children: [] }])
+        categories.map((category) => [
+            category._id.toString(),
+            { ...category, image: category.image || "", description: category.description || "", children: [] }
+        ])
     );
     const roots = [];
 
@@ -85,21 +92,29 @@ const toCategoryTree = (categories) => {
     return roots.map((root) => ({
         _id: root._id,
         name: root.name,
+        image: root.image,
+        description: root.description,
         children: root.children
             .sort(compareNames(childOrder[root.name] || []))
-            .map((child) => ({ _id: child._id, name: child.name, children: [] }))
+            .map((child) => ({
+                _id: child._id,
+                name: child.name,
+                image: child.image,
+                description: child.description,
+                children: []
+            }))
     }));
 };
 
 const getPublicCategories = async () => {
     const categories = await Category.find({ status: "Active" })
-        .select("_id name parentCategory")
+        .select("_id name description image parentCategory")
         .lean();
 
     return toCategoryTree(categories);
 };
 
-const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1 } = {}) => {
+const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1, limit = catalogPageSize } = {}) => {
     const activeCategories = await Category.find({ status: "Active" })
         .select("_id parentCategory")
         .lean();
@@ -145,10 +160,10 @@ const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1 } = {}) => 
     }
 
     const totalItems = await Product.countDocuments(query);
-    const totalPages = Math.ceil(totalItems / catalogPageSize);
+    const totalPages = Math.ceil(totalItems / limit);
     const pagination = {
         page,
-        pageSize: catalogPageSize,
+        pageSize: limit,
         totalItems,
         totalPages
     };
@@ -162,11 +177,13 @@ const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1 } = {}) => 
         productQuery.sort({ price: 1, _id: 1 });
     } else if (sort === "price_desc") {
         productQuery.sort({ price: -1, _id: 1 });
+    } else if (sort === "createdAt_desc") {
+        productQuery.sort({ createdAt: -1, _id: 1 });
     }
 
     const products = await productQuery
-        .skip((page - 1) * catalogPageSize)
-        .limit(catalogPageSize)
+        .skip((page - 1) * limit)
+        .limit(limit)
         .populate({
             path: "category",
             select: publicCategoryFields,
