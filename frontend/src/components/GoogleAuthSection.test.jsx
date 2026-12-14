@@ -5,9 +5,17 @@ import { AuthContext } from "../context/AuthContext";
 
 afterEach(cleanup);
 
-function renderWithAuth(loginWithGoogleMock, onAuthenticated = vi.fn()) {
+function renderWithAuth(
+  loginWithGoogleMock,
+  {
+    onAuthenticated = vi.fn(),
+    onAccountNotFound = vi.fn(),
+    mode = "login",
+  } = {}
+) {
   return {
     onAuthenticated,
+    onAccountNotFound,
     ...render(
       <AuthContext.Provider
         value={{
@@ -21,7 +29,9 @@ function renderWithAuth(loginWithGoogleMock, onAuthenticated = vi.fn()) {
       >
         <GoogleAuthSection
           googleClientId="test-client-id"
+          mode={mode}
           onAuthenticated={onAuthenticated}
+          onAccountNotFound={onAccountNotFound}
           renderGoogleButton={({ onSuccess, isSubmitting }) => (
             <button
               type="button"
@@ -69,66 +79,38 @@ describe("GoogleAuthSection", () => {
     await waitFor(() => {
       expect(loginWithGoogle).toHaveBeenCalledWith({
         credential: "google-id-token-123",
+        mode: "login",
       });
       expect(onAuthenticated).toHaveBeenCalledTimes(1);
     });
   });
 
-  it("handles 409 ACCOUNT_LINK_REQUIRED by asking for password, linking, and clearing credential", async () => {
-    const linkRequiredError = {
-      response: {
-        status: 409,
-        data: {
-          message: "Email này đã có tài khoản.",
-          error: { code: "ACCOUNT_LINK_REQUIRED" },
-        },
-      },
-    };
-    const loginWithGoogle = vi
-      .fn()
-      .mockRejectedValueOnce(linkRequiredError)
-      .mockResolvedValueOnce({
-        message: "Đăng nhập thành công",
-        user: { id: "u1", fullName: "Hoa", email: "hoa@example.com", role: "CUSTOMER" },
-      });
-
-    const { onAuthenticated } = renderWithAuth(loginWithGoogle);
-
-    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục với Google" }));
-
-    const passwordInput = await screen.findByLabelText("Mật khẩu hiện tại");
-    fireEvent.change(passwordInput, { target: { value: "oldpassword123" } });
-    fireEvent.click(screen.getByRole("button", { name: "Xác nhận liên kết" }));
-
-    await waitFor(() => {
-      expect(loginWithGoogle).toHaveBeenNthCalledWith(2, {
-        credential: "google-id-token-123",
-        password: "oldpassword123",
-      });
-      expect(onAuthenticated).toHaveBeenCalledTimes(1);
-      expect(screen.queryByLabelText("Mật khẩu hiện tại")).toBeNull();
-    });
-  });
-
-  it("cancels linking flow and clears temporary credential", async () => {
+  it("invokes onAccountNotFound with email and fullName when 404 ACCOUNT_NOT_FOUND is returned", async () => {
     const loginWithGoogle = vi.fn().mockRejectedValueOnce({
       response: {
-        status: 409,
+        status: 404,
         data: {
-          message: "Email này đã có tài khoản.",
-          error: { code: "ACCOUNT_LINK_REQUIRED" },
+          message: "Email này chưa có tài khoản. Vui lòng đăng ký.",
+          error: { code: "ACCOUNT_NOT_FOUND" },
+          email: "newuser@gmail.com",
+          fullName: "New User",
         },
       },
     });
 
-    renderWithAuth(loginWithGoogle);
+    const { onAccountNotFound } = renderWithAuth(loginWithGoogle, {
+      mode: "login",
+    });
 
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục với Google" }));
-    await screen.findByLabelText("Mật khẩu hiện tại");
 
-    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
-    expect(screen.queryByLabelText("Mật khẩu hiện tại")).toBeNull();
-    expect(screen.getByRole("button", { name: "Tiếp tục với Google" })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(onAccountNotFound).toHaveBeenCalledWith({
+        email: "newuser@gmail.com",
+        fullName: "New User",
+        message: "Email này chưa có tài khoản. Vui lòng đăng ký.",
+      });
+    });
   });
 
   it("shows 403 FORBIDDEN message when Admin attempts Google login", async () => {

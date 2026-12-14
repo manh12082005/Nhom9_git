@@ -10,18 +10,19 @@
 
 Bloomify hiện cho phép Visitor đăng ký Customer bằng họ tên, email, mật khẩu (`feat-auth-register`) và đăng nhập bằng email/mật khẩu với JWT trong cookie `HttpOnly` (`feat-auth-session`). Tính năng này bổ sung luồng Google Sign-In / Sign-Up cho Customer:
 
-1. **Đăng ký mới bằng Google (`FR-19`):** Google xác minh quyền sở hữu email (`email_verified = true`), Backend tạo tài khoản `CUSTOMER` mới với `emailVerified = true` và `password` để trống (không cần nhập mật khẩu).
+1. **Đăng ký mới bằng Google (`FR-19`):** Trên trang đăng ký (`mode = "register"`), Google xác minh quyền sở hữu email (`email_verified = true`), Backend tạo tài khoản `CUSTOMER` mới với `emailVerified = true` và `password` để trống (không cần nhập mật khẩu).
 2. **Đăng nhập bằng Google (`FR-20`):**
    - Tài khoản đã liên kết (`googleId = sub`) đăng nhập trực tiếp, nhận phiên cookie `HttpOnly` `bloomify_token` (JWT `HS256`).
-   - Tài khoản tạo bằng email/mật khẩu trước đó (chưa có `googleId`) có email trùng với Google sẽ **không tự động liên kết**; hệ thống yêu cầu người dùng xác nhận lại mật khẩu cũ trước khi gắn `googleId`, đặt `emailVerified = true` và cấp phiên.
+   - Tài khoản tạo bằng email/mật khẩu trước đó (chưa có `googleId`) có email trùng với Google (`email_verified = true`) sẽ được **đồng bộ/liên kết tự động** với `googleId = sub`, đặt `emailVerified = true` và cấp phiên đăng nhập `200 OK` (trừ `ADMIN` bị chặn `403 FORBIDDEN` và `INACTIVE` bị chặn `403 ACCOUNT_UNAVAILABLE`).
+   - Nếu người dùng đăng nhập bằng Google (`mode = "login"`) nhưng **chưa có tài khoản** trong hệ thống: Backend không tự tạo tài khoản mà trả `404 ACCOUNT_NOT_FOUND` kèm `email` (và `fullName` gợi ý) để Frontend chuyển sang `/register` và điền sẵn Gmail.
 
 Google chỉ đóng vai trò xác thực danh tính; phiên làm việc vẫn dùng JWT `HS256` trong cookie `bloomify_token` của Bloomify. Role công khai luôn là `CUSTOMER`.
 
 ## 2. Phạm vi
 
-- Backend/API: endpoint `POST /api/auth/google` nhận `{ credential, password? }`, xác minh Google ID token (`google-auth-library`), xử lý tạo mới / đăng nhập lặp lại / liên kết có xác nhận mật khẩu, và cấp cookie phiên `bloomify_token`.
+- Backend/API: endpoint `POST /api/auth/google` nhận `{ credential, mode? }` (`"login"` mặc định hoặc `"register"`), xác minh Google ID token (`google-auth-library`), xử lý đăng nhập theo `googleId`, đồng bộ tự động tài khoản email/mật khẩu cũ, trả `404 ACCOUNT_NOT_FOUND` (kèm `email`, `fullName`) khi `mode = "login"` và chưa có tài khoản, hoặc tạo mới `CUSTOMER` khi `mode = "register"`, và cấp cookie phiên `bloomify_token`.
 - Dữ liệu: mở rộng `User` model thêm `googleId` (`select: false`, partial unique index cho kiểu string), `emailVerified` (`Boolean`, mặc định `false`), và cho phép `password` bắt buộc có điều kiện (chỉ bắt buộc khi không có `googleId`).
-- Frontend: nút đăng nhập/đăng ký bằng Google (`@react-oauth/google`) trên `LoginPage` và `RegisterPage`, kèm bước nhập mật khẩu xác nhận liên kết khi Backend trả `409 ACCOUNT_LINK_REQUIRED`, trạng thái đang xử lý, thông báo lỗi tiếng Việt và điều hướng sau đăng nhập.
+- Frontend: nút đăng nhập/đăng ký bằng Google (`@react-oauth/google`) trên `LoginPage` (`mode="login"`) và `RegisterPage` (`mode="register"`). Khi `LoginPage` nhận `404 ACCOUNT_NOT_FOUND`, điều hướng sang `/register` và điền sẵn `email` (cùng `fullName` gợi ý nếu có); hiển thị trạng thái đang xử lý, thông báo lỗi tiếng Việt và điều hướng sau đăng nhập.
 - Nghiệm thu: unit/integration test Backend với `verifyIdToken` được mock (không gọi mạng Google thật), `npm run lint`, `npm run build` và `npm test`.
 
 ## 3. Ngoài phạm vi
@@ -36,8 +37,8 @@ Google chỉ đóng vai trò xác thực danh tính; phiên làm việc vẫn d�
 
 | Tác nhân | Hành vi được phép |
 |---|---|
-| Visitor | Dùng nút "Tiếp tục với Google" trên `LoginPage` hoặc `RegisterPage` để đăng ký Customer mới hoặc đăng nhập (có xác nhận mật khẩu nếu trùng tài khoản thường). |
-| Customer | Đăng nhập lại bằng Google thông qua `googleId` (`sub`) hoặc hoàn tất liên kết tài khoản cũ bằng mật khẩu. |
+| Visitor | Dùng nút "Tiếp tục với Google" trên `LoginPage` (nếu chưa có tài khoản sẽ chuyển sang `/register` điền sẵn Gmail) hoặc trên `RegisterPage` để đăng ký Customer mới hoặc đồng bộ tài khoản cũ. |
+| Customer | Đăng nhập lại bằng Google thông qua `googleId` (`sub`) hoặc tự động đồng bộ tài khoản email/mật khẩu cũ khi `email_verified = true`. |
 | Admin | **Không được dùng Google.** Mọi nỗ lực đăng nhập Google vào tài khoản `ADMIN` bị từ chối `403 FORBIDDEN` trước bước liên kết; Admin tiếp tục dùng `POST /api/v1/auth/login`. |
 
 **Tiền tố API thống nhất theo repository hiện có:**
@@ -56,22 +57,22 @@ Với tư cách Visitor, tôi muốn đăng ký bằng tài khoản Google để
 
 **Kịch bản chấp nhận:**
 
-1. **Cho trước** ID token hợp lệ với `email_verified = true`, có `email` chưa tồn tại, **Khi** Visitor gửi `{ credential }`, **Thì** Backend tạo đúng một `CUSTOMER` (`fullName` lấy từ Google `name`, nếu trống thì lấy phần trước `@` của email, cắt tối đa 100 ký tự, nếu dưới 2 ký tự thì dùng `"Khách hàng"`), đặt `emailVerified = true`, trả `201` kèm cookie `bloomify_token` và Frontend điều hướng tới `/`.
-2. **Cho trước** ID token hợp lệ nhưng `email_verified` khác `true`, **Khi** Visitor gửi request, **Thì** Backend từ chối `403 GOOGLE_EMAIL_NOT_VERIFIED` và không tạo User.
-3. **Cho trước** hai request đăng ký Google đồng thời cùng email, **Khi** Backend gặp lỗi trùng unique `E11000`, **Thì** Backend tra lại theo `googleId` rồi theo `email` và áp cùng quy tắc xử lý (nếu khớp `googleId` thì đăng nhập `200`; nếu user vừa được tạo bằng đăng ký thường không có `googleId` thì đi vào luồng liên kết `409 ACCOUNT_LINK_REQUIRED`; nếu đã gắn `googleId` khác thì trả `409 ACCOUNT_CONFLICT`).
+1. **Cho trước** ID token hợp lệ với `email_verified = true`, có `email` chưa tồn tại, **Khi** Visitor gửi `{ credential, mode: "register" }` trên `RegisterPage`, **Thì** Backend tạo đúng một `CUSTOMER` (`fullName` lấy từ Google `name`, nếu trống thì lấy phần trước `@` của email, cắt tối đa 100 ký tự, nếu dưới 2 ký tự thì dùng `"Khách hàng"`), đặt `emailVerified = true`, trả `201` kèm cookie `bloomify_token` và Frontend điều hướng tới `/`.
+2. **Cho trước** ID token hợp lệ với `email_verified = true`, có `email` chưa tồn tại, **Khi** Visitor đăng nhập Google trên `LoginPage` (`{ credential, mode: "login" }`), **Thì** Backend **không** tạo User, trả `404 ACCOUNT_NOT_FOUND` kèm `email` (và `fullName` gợi ý); Frontend điều hướng sang `/register` và điền sẵn Gmail vào ô email.
+3. **Cho trước** ID token hợp lệ nhưng `email_verified` khác `true`, **Khi** Visitor gửi request, **Thì** Backend từ chối `403 GOOGLE_EMAIL_NOT_VERIFIED` và không tạo User.
+4. **Cho trước** hai request đăng ký Google đồng thời cùng email, **Khi** Backend gặp lỗi trùng unique `E11000`, **Thì** Backend tra lại theo `googleId` rồi theo `email` và áp cùng quy tắc xử lý (nếu khớp `googleId` hoặc chưa có `googleId` thì đồng bộ/đăng nhập `200`; nếu đã gắn `googleId` khác thì trả `409 ACCOUNT_CONFLICT`).
 
-### Câu chuyện 2 — Đăng nhập bằng Google và liên kết tài khoản cũ có xác nhận mật khẩu (Ưu tiên: P1)
+### Câu chuyện 2 — Đăng nhập bằng Google và tự động đồng bộ tài khoản cũ (Ưu tiên: P1)
 
-Với tư cách Customer đã có tài khoản, tôi muốn đăng nhập nhanh bằng Google; nếu tài khoản cũ tạo bằng email/mật khẩu chưa liên kết Google thì tôi xác nhận bằng mật khẩu cũ để liên kết an toàn.
+Với tư cách Customer đã có tài khoản, tôi muốn đăng nhập nhanh bằng Google; nếu tài khoản cũ tạo bằng email/mật khẩu chưa liên kết Google thì hệ thống tự động đồng bộ `googleId` luôn mà không cần nhập lại mật khẩu.
 
-**Kiểm thử độc lập:** Mock `verifyIdToken` và kiểm thử đủ các nhánh: đăng nhập lặp lại bằng `googleId`, tài khoản cũ thiếu `password` (`409 ACCOUNT_LINK_REQUIRED`), nhập sai `password` (`401 INVALID_CREDENTIALS`), nhập đúng `password` (`200` + gắn `googleId` + `emailVerified = true`), tài khoản `ADMIN` (`403 FORBIDDEN`), tài khoản `INACTIVE` (`403 ACCOUNT_UNAVAILABLE`), và email gắn `googleId` khác (`409 ACCOUNT_CONFLICT`).
+**Kiểm thử độc lập:** Mock `verifyIdToken` và kiểm thử đủ các nhánh: đăng nhập lặp lại bằng `googleId`, tài khoản cũ chưa có `googleId` tự động đồng bộ (`200` + gắn `googleId` + `emailVerified = true`), chưa có tài khoản ở `mode = "login"` (`404 ACCOUNT_NOT_FOUND` kèm `email`), tài khoản `ADMIN` (`403 FORBIDDEN`), tài khoản `INACTIVE` (`403 ACCOUNT_UNAVAILABLE`), và email gắn `googleId` khác (`409 ACCOUNT_CONFLICT`).
 
 **Kịch bản chấp nhận:**
 
 1. **Cho trước** User đã liên kết Google (`googleId` khớp `sub`, không phụ thuộc email hiện tại), **Khi** đăng nhập Google, **Thì** Backend kiểm tra `ADMIN` → `403 FORBIDDEN`, `INACTIVE`/role lạ → `403 ACCOUNT_UNAVAILABLE`; nếu hợp lệ thì cấp phiên `200` (Customer 7 ngày) và **không** ghi đè `fullName`.
-2. **Cho trước** User cũ tạo bằng email/mật khẩu (chưa có `googleId`) cùng email với Google và chưa gửi `password`, **Khi** gửi `{ credential }`, **Thì** Backend kiểm tra `ADMIN` trước (`403 FORBIDDEN`), `INACTIVE`/role lạ (`403 ACCOUNT_UNAVAILABLE`), sau đó trả `409 ACCOUNT_LINK_REQUIRED` và không cấp phiên; Frontend giữ `credential` tạm trong React state và hiện form nhập mật khẩu xác nhận.
-3. **Cho trước** người dùng gửi lại `{ credential, password }` ở bước liên kết, **Khi** `password` đúng, **Thì** Backend gắn `googleId = sub`, đặt `emailVerified = true` (không ghi đè `fullName`), cấp cookie phiên và trả `200`; **Khi** `password` sai, **Thì** trả `401 INVALID_CREDENTIALS` và không liên kết.
-4. **Cho trước** ID token sai chữ ký, sai `aud`/`iss`, hoặc hết hạn, **Khi** gửi tới API, **Thì** trả `401 UNAUTHENTICATED` với cùng body chuẩn như các lỗi xác thực khác.
+2. **Cho trước** User cũ tạo bằng email/mật khẩu (chưa có `googleId`) cùng email với Google (`email_verified = true`), **Khi** gửi `{ credential }`, **Thì** Backend kiểm tra `ADMIN` trước (`403 FORBIDDEN`), `INACTIVE`/role lạ (`403 ACCOUNT_UNAVAILABLE`), sau đó tự động gắn `googleId = sub`, đặt `emailVerified = true` (không ghi đè `fullName`), cấp cookie phiên và trả `200`.
+3. **Cho trước** ID token sai chữ ký, sai `aud`/`iss`, hoặc hết hạn, **Khi** gửi tới API, **Thì** trả `401 UNAUTHENTICATED` với cùng body chuẩn như các lỗi xác thực khác.
 
 ## 6. Trường hợp biên
 
@@ -99,25 +100,26 @@ Với tư cách Customer đã có tài khoản, tôi muốn đăng nhập nhanh 
 
 ## 8. Yêu cầu chức năng
 
-- **FR-GGL-001 [TARGET | FR-19, FR-20]**: API `POST /api/auth/google` nhận `{ credential, password? }`, xử lý theo đúng thứ tự: `verifyOrigin` → validate input → verify Google ID token → kiểm tra `email_verified` → tìm theo `googleId` → tìm theo `email`. Thành công trả `201` khi tạo mới, `200` khi đăng nhập/liên kết với `{ message, user: { id, fullName, email, role } }` kèm cookie `bloomify_token`.
-- **FR-GGL-002 [TARGET | FR-19]**: Khi chưa có User theo `googleId` và `email`, Backend tạo Customer với `role = CUSTOMER`, `googleId = sub`, `emailVerified = true`, không đặt `password`, và áp quy tắc fallback `fullName` (2–100 ký tự, mặc định `"Khách hàng"`).
-- **FR-GGL-003 [TARGET | FR-20]**: Khi tìm thấy User theo `email` chưa có `googleId` (không phải `ADMIN`, không `INACTIVE`): nếu thiếu `password` trả `409 ACCOUNT_LINK_REQUIRED`; nếu có `password` và `comparePassword` đúng thì gắn `googleId = sub`, đặt `emailVerified = true`, cấp cookie phiên và trả `200`; nếu sai trả `401 INVALID_CREDENTIALS`.
+- **FR-GGL-001 [TARGET | FR-19, FR-20]**: API `POST /api/auth/google` nhận `{ credential, mode? }` (`mode`: `"login"` mặc định hoặc `"register"`), xử lý theo đúng thứ tự: `verifyOrigin` → validate input → verify Google ID token → kiểm tra `email_verified` → tìm theo `googleId` → tìm theo `email`. Thành công trả `201` khi tạo mới (`mode = "register"`), `200` khi đăng nhập/đồng bộ tài khoản cũ với `{ message, user: { id, fullName, email, role } }` kèm cookie `bloomify_token`.
+- **FR-GGL-002 [TARGET | FR-19]**: Khi chưa có User theo `googleId` và `email`:
+  - Nếu `mode === "login"`: trả `404 ACCOUNT_NOT_FOUND` kèm `{ email, fullName }` để Frontend điều hướng sang `/register` và điền sẵn Gmail.
+  - Nếu `mode === "register"`: Backend tạo Customer với `role = CUSTOMER`, `googleId = sub`, `emailVerified = true`, không đặt `password`, và áp quy tắc fallback `fullName` (2–100 ký tự, mặc định `"Khách hàng"`).
+- **FR-GGL-003 [TARGET | FR-20]**: Khi tìm thấy User theo `email` chưa có `googleId` (không phải `ADMIN`, không `INACTIVE`): tự động gắn `googleId = sub`, đặt `emailVerified = true` (không ghi đè `fullName`), cấp cookie phiên và trả `200`.
 - **FR-GGL-004 [TARGET | NFR-07]**: Mọi lỗi tuân theo format `{ message, error: { code } }` theo bảng sau:
 
 | Tình huống | HTTP | `error.code` | `message` gợi ý |
 |---|---|---|---|
 | `credential` thiếu/không phải string; Google không trả `email` | 400 | `VALIDATION_ERROR` | `"Dữ liệu đăng nhập Google không hợp lệ."` |
 | ID token sai chữ ký/`aud`/`iss` hoặc hết hạn | 401 | `UNAUTHENTICATED` | `"Vui lòng đăng nhập để tiếp tục."` |
-| `password` sai khi liên kết tài khoản | 401 | `INVALID_CREDENTIALS` | `"Mật khẩu không đúng. Vui lòng thử lại."` |
 | `email_verified` khác `true` | 403 | `GOOGLE_EMAIL_NOT_VERIFIED` | `"Email Google chưa được xác minh."` |
 | Tài khoản `ADMIN` | 403 | `FORBIDDEN` | `"Tài khoản này không đăng nhập bằng Google được. Vui lòng dùng email và mật khẩu."` |
 | `INACTIVE` hoặc role lạ | 403 | `ACCOUNT_UNAVAILABLE` | `"Tài khoản hiện không thể đăng nhập. Vui lòng liên hệ cửa hàng để được hỗ trợ."` |
 | Method ghi có Origin lạ (CSRF) | 403 | `INVALID_ORIGIN` | `"Yêu cầu không hợp lệ."` |
-| Email có tài khoản mật khẩu chưa liên kết, thiếu `password` | 409 | `ACCOUNT_LINK_REQUIRED` | `"Email này đã có tài khoản. Vui lòng nhập mật khẩu hiện tại để liên kết với Google."` |
+| Chưa có tài khoản khi đăng nhập Google (`mode = "login"`) | 404 | `ACCOUNT_NOT_FOUND` | `"Email này chưa có tài khoản. Vui lòng đăng ký."` |
 | Email đã gắn `googleId` khác | 409 | `ACCOUNT_CONFLICT` | `"Email này đã được liên kết với một tài khoản Google khác."` |
 | Lỗi DB, lỗi lấy khóa công khai Google, thiếu `GOOGLE_CLIENT_ID` | 500 | `INTERNAL_ERROR` | `"Đã xảy ra lỗi. Vui lòng thử lại sau."` |
 
-- **FR-GGL-005 [TARGET | FR-19, FR-20]**: `LoginPage` và `RegisterPage` hiển thị nút Google (`@react-oauth/google`); khi nhận `409 ACCOUNT_LINK_REQUIRED`, hiển thị form nhập mật khẩu xác nhận liên kết (kèm nút hủy); khi thành công cập nhật `AuthProvider` và điều hướng (`CUSTOMER` → `/` hoặc `state.from` hợp lệ).
+- **FR-GGL-005 [TARGET | FR-19, FR-20]**: `LoginPage` (`mode="login"`) và `RegisterPage` (`mode="register"`) hiển thị nút Google (`@react-oauth/google`); khi `LoginPage` nhận `404 ACCOUNT_NOT_FOUND`, điều hướng sang `/register` kèm `email` (và `fullName`) để điền sẵn form đăng ký; khi thành công cập nhật `AuthProvider` và điều hướng (`CUSTOMER` → `/` hoặc `state.from` hợp lệ).
 - **FR-GGL-006 [TARGET | NFR-01]**: Tài khoản chỉ đăng nhập Google (không có `password`) bị từ chối tại `POST /api/auth/login` (và `POST /api/v1/auth/login`) với cùng thông báo chung; vẫn chạy `bcrypt.compare` với hash giả cố định để thời gian phản hồi tương đương, tránh timing side-channel.
 
 ## 9. Yêu cầu phi chức năng
@@ -150,7 +152,7 @@ Với tư cách Customer đã có tài khoản, tôi muốn đăng nhập nhanh 
 
 - **SC-GGL-001 [TARGET]**: Token Google hợp lệ + email mới tạo đúng 1 Customer (`emailVerified = true`, `googleId = sub`, không `password`), trả `201` và cấp cookie `bloomify_token`.
 - **SC-GGL-002 [TARGET]**: Đăng nhập Google lặp lại tìm theo `googleId`, trả `200`, không tạo User trùng và không ghi đè `fullName`.
-- **SC-GGL-003 [TARGET]**: Tài khoản email/mật khẩu cũ trùng email → thiếu `password` trả `409 ACCOUNT_LINK_REQUIRED`; sai `password` trả `401 INVALID_CREDENTIALS`; đúng `password` gắn `googleId`, đặt `emailVerified = true` và trả `200`.
+- **SC-GGL-003 [TARGET]**: Tài khoản email/mật khẩu cũ trùng email → tự động gắn `googleId`, đặt `emailVerified = true` và trả `200`; chưa có tài khoản ở `mode = "login"` → trả `404 ACCOUNT_NOT_FOUND` kèm `email` và Frontend chuyển sang `/register` điền sẵn Gmail.
 - **SC-GGL-004 [TARGET]**: Token sai/hết hạn → `401 UNAUTHENTICATED`; `email_verified = false` → `403 GOOGLE_EMAIL_NOT_VERIFIED`; lỗi lấy khóa Google → `500 INTERNAL_ERROR`; `ADMIN` → `403 FORBIDDEN`; `INACTIVE` → `403 ACCOUNT_UNAVAILABLE`; trùng email khác `googleId` → `409 ACCOUNT_CONFLICT`.
 - **SC-GGL-005 [TARGET]**: Không response hay log nào chứa token Google, `googleId`, `password` hoặc hash.
 - **SC-GGL-006 [TARGET]**: Có bộ test Backend với `verifyIdToken` được mock (không gọi Google thật) phủ đầy đủ các ca: token sai, lỗi lấy khóa Google, email chưa xác minh, tạo mới (kèm fallback tên), đăng nhập lặp lại, liên kết thiếu/sai/đúng mật khẩu, `ACCOUNT_CONFLICT`, `ADMIN`, `INACTIVE`, và hai request đồng thời (`E11000`); đồng thời `npm run lint`, `npm run build` và `npm test` (backend & frontend) đều đạt.
@@ -171,7 +173,7 @@ Với tư cách Customer đã có tài khoản, tôi muốn đăng nhập nhanh 
 
 ## 14. Quyết định đã giải quyết
 
-1. **Liên kết tài khoản:** Không tự động liên kết; yêu cầu xác nhận bằng mật khẩu cũ (`{ credential, password? }`). Thiếu `password` trả `409 ACCOUNT_LINK_REQUIRED`, sai trả `401 INVALID_CREDENTIALS`, đúng thì gắn `googleId`, đặt `emailVerified = true` và cấp phiên. Các lần sau tra cứu theo `googleId = sub`.
+1. **Liên kết tài khoản:** Tự động đồng bộ khi `email_verified === true`: tài khoản email/mật khẩu cũ trùng email được tự động gắn `googleId = sub`, đặt `emailVerified = true` (không ghi đè `fullName`) và cấp phiên `200 OK`. Chưa có tài khoản khi đăng nhập Google (`mode = "login"`) sẽ chuyển sang `/register` và điền sẵn Gmail. Các lần sau tra cứu theo `googleId = sub`.
 2. **Mật khẩu tài khoản Google:** Để trống (cho phép `password` không bắt buộc khi có `googleId`); không sinh mật khẩu ngẫu nhiên và không bắt đặt mật khẩu sau lần đầu.
 3. **Xác minh email:** Chỉ lưu cờ `emailVerified = true` khi tạo/liên kết qua Google; không chặn đặt hàng và không hiển thị "Chưa xác minh" trên UI.
 4. **Admin:** Không cho đăng nhập hoặc liên kết bằng Google; kiểm tra trước bước liên kết và trả `403 FORBIDDEN`.

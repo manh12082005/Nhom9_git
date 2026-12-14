@@ -18,11 +18,12 @@ const NETWORK_ERROR_PATTERN =
     /network|timeout|fetch|socket|certificate|ENOTFOUND|ECONNREFUSED|Failed to retrieve|public key|certs/i;
 
 class GoogleAuthError extends Error {
-    constructor(statusCode, code, message) {
+    constructor(statusCode, code, message, extraData = null) {
         super(message);
         this.name = "GoogleAuthError";
         this.statusCode = statusCode;
         this.code = code;
+        this.extraData = extraData;
     }
 }
 
@@ -140,7 +141,7 @@ const assertCustomerEligible = (user) => {
 
 const resolveExistingUser = async (
     { byGoogleId, byEmail },
-    { googleId, password }
+    { googleId }
 ) => {
     if (byGoogleId) {
         assertCustomerEligible(byGoogleId);
@@ -161,23 +162,6 @@ const resolveExistingUser = async (
         return { user: byEmail, isNewUser: false };
     }
 
-    if (typeof password !== "string" || password.length === 0) {
-        throw new GoogleAuthError(
-            409,
-            "ACCOUNT_LINK_REQUIRED",
-            "Email này đã có tài khoản. Vui lòng nhập mật khẩu hiện tại để liên kết với Google."
-        );
-    }
-
-    const isPasswordValid = await byEmail.comparePassword(password);
-    if (!isPasswordValid) {
-        throw new GoogleAuthError(
-            401,
-            "INVALID_CREDENTIALS",
-            "Mật khẩu không đúng. Vui lòng thử lại."
-        );
-    }
-
     byEmail.googleId = googleId;
     byEmail.emailVerified = true;
     await byEmail.save();
@@ -186,7 +170,7 @@ const resolveExistingUser = async (
 };
 
 const authenticateWithGoogle = async (
-    { credential, password } = {},
+    { credential, mode = "login" } = {},
     deps = {}
 ) => {
     if (typeof credential !== "string" || credential.trim().length === 0) {
@@ -225,22 +209,37 @@ const authenticateWithGoogle = async (
 
     const normalizedEmail = rawEmail.toLowerCase();
     const googleId = payload.sub.trim();
+    const normalizedMode = mode === "register" ? "register" : "login";
 
     const byGoogleId = await UserModel.findOne({ googleId }).select("+googleId");
     if (byGoogleId) {
-        return resolveExistingUser({ byGoogleId }, { googleId, password });
+        return resolveExistingUser({ byGoogleId }, { googleId });
     }
 
     const byEmail = await UserModel.findOne({ email: normalizedEmail }).select(
         "+googleId"
     );
     if (byEmail) {
-        return resolveExistingUser({ byEmail }, { googleId, password });
+        return resolveExistingUser({ byEmail }, { googleId });
+    }
+
+    const suggestedFullName = normalizeGoogleName(payload.name, normalizedEmail);
+
+    if (normalizedMode !== "register") {
+        throw new GoogleAuthError(
+            404,
+            "ACCOUNT_NOT_FOUND",
+            "Email này chưa có tài khoản. Vui lòng đăng ký.",
+            {
+                email: normalizedEmail,
+                fullName: suggestedFullName
+            }
+        );
     }
 
     try {
         const newUser = await UserModel.create({
-            fullName: normalizeGoogleName(payload.name, normalizedEmail),
+            fullName: suggestedFullName,
             email: normalizedEmail,
             googleId,
             emailVerified: true,
@@ -256,7 +255,7 @@ const authenticateWithGoogle = async (
             if (raceByGoogleId) {
                 return resolveExistingUser(
                     { byGoogleId: raceByGoogleId },
-                    { googleId, password }
+                    { googleId }
                 );
             }
 
@@ -266,7 +265,7 @@ const authenticateWithGoogle = async (
             if (raceByEmail) {
                 return resolveExistingUser(
                     { byEmail: raceByEmail },
-                    { googleId, password }
+                    { googleId }
                 );
             }
         }

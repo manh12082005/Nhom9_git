@@ -153,7 +153,7 @@ test("authenticateWithGoogle rejects missing credential, missing email, and unve
     );
 });
 
-test("authenticateWithGoogle creates a new verified Customer without password", async () => {
+test("authenticateWithGoogle creates a new verified Customer without password in register mode", async () => {
     let createdPayload = null;
     const fakeModel = createFakeUserModel({
         createImpl: async (data) => {
@@ -163,7 +163,7 @@ test("authenticateWithGoogle creates a new verified Customer without password", 
     });
 
     const result = await authenticateWithGoogle(
-        { credential: "valid-token" },
+        { credential: "valid-token", mode: "register" },
         {
             UserModel: fakeModel,
             getConfig: defaultConfig,
@@ -183,6 +183,32 @@ test("authenticateWithGoogle creates a new verified Customer without password", 
     assert.equal(createdPayload.emailVerified, true);
     assert.equal(createdPayload.role, "CUSTOMER");
     assert.equal(Object.hasOwn(createdPayload, "password"), false);
+});
+
+test("authenticateWithGoogle returns 404 ACCOUNT_NOT_FOUND with email when mode is login and user does not exist", async () => {
+    const fakeModel = createFakeUserModel();
+
+    await assert.rejects(
+        () =>
+            authenticateWithGoogle(
+                { credential: "valid-token", mode: "login" },
+                {
+                    UserModel: fakeModel,
+                    getConfig: defaultConfig,
+                    verifyIdTokenFn: async () => ({
+                        sub: "google-sub-new",
+                        email: "  NewGmail@Gmail.com ",
+                        email_verified: true,
+                        name: "Hoa Tuoi"
+                    })
+                }
+            ),
+        (err) =>
+            err.statusCode === 404 &&
+            err.code === "ACCOUNT_NOT_FOUND" &&
+            err.extraData?.email === "newgmail@gmail.com" &&
+            err.extraData?.fullName === "Hoa Tuoi"
+    );
 });
 
 test("authenticateWithGoogle logs in existing user by googleId without overwriting fullName", async () => {
@@ -213,7 +239,7 @@ test("authenticateWithGoogle logs in existing user by googleId without overwriti
     assert.equal(result.user.fullName, "Existing Customer Name");
 });
 
-test("authenticateWithGoogle requires password to link existing account and handles wrong/right password", async () => {
+test("authenticateWithGoogle automatically syncs existing email/password account without overwriting fullName", async () => {
     const existing = createMockUserDoc({
         _id: "cust-2",
         fullName: "Password User",
@@ -223,45 +249,8 @@ test("authenticateWithGoogle requires password to link existing account and hand
     });
     const fakeModel = createFakeUserModel({ byEmail: existing });
 
-    await assert.rejects(
-        () =>
-            authenticateWithGoogle(
-                { credential: "valid-token" },
-                {
-                    UserModel: fakeModel,
-                    getConfig: defaultConfig,
-                    verifyIdTokenFn: async () => ({
-                        sub: "google-sub-999",
-                        email: "user@example.com",
-                        email_verified: true,
-                        name: "Google Name"
-                    })
-                }
-            ),
-        (err) => err.statusCode === 409 && err.code === "ACCOUNT_LINK_REQUIRED"
-    );
-    assert.equal(existing.googleId, undefined);
-
-    await assert.rejects(
-        () =>
-            authenticateWithGoogle(
-                { credential: "valid-token", password: "wrong-password" },
-                {
-                    UserModel: fakeModel,
-                    getConfig: defaultConfig,
-                    verifyIdTokenFn: async () => ({
-                        sub: "google-sub-999",
-                        email: "user@example.com",
-                        email_verified: true
-                    })
-                }
-            ),
-        (err) => err.statusCode === 401 && err.code === "INVALID_CREDENTIALS"
-    );
-    assert.equal(existing.googleId, undefined);
-
     const linked = await authenticateWithGoogle(
-        { credential: "valid-token", password: "correct-password" },
+        { credential: "valid-token", mode: "login" },
         {
             UserModel: fakeModel,
             getConfig: defaultConfig,
@@ -353,7 +342,7 @@ test("authenticateWithGoogle handles concurrent E11000 races cleanly", async () 
     });
 
     const res = await authenticateWithGoogle(
-        { credential: "valid-token" },
+        { credential: "valid-token", mode: "register" },
         {
             UserModel: raceGoogleModel,
             getConfig: defaultConfig,
@@ -381,22 +370,21 @@ test("authenticateWithGoogle handles concurrent E11000 races cleanly", async () 
         onRaceRequery: { byEmail: racedPasswordUser }
     });
 
-    await assert.rejects(
-        () =>
-            authenticateWithGoogle(
-                { credential: "valid-token" },
-                {
-                    UserModel: racePasswordModel,
-                    getConfig: defaultConfig,
-                    verifyIdTokenFn: async () => ({
-                        sub: "sub-race-2",
-                        email: "race2@example.com",
-                        email_verified: true
-                    })
-                }
-            ),
-        (err) => err.statusCode === 409 && err.code === "ACCOUNT_LINK_REQUIRED"
+    const syncedRaceRes = await authenticateWithGoogle(
+        { credential: "valid-token", mode: "register" },
+        {
+            UserModel: racePasswordModel,
+            getConfig: defaultConfig,
+            verifyIdTokenFn: async () => ({
+                sub: "sub-race-2",
+                email: "race2@example.com",
+                email_verified: true
+            })
+        }
     );
+    assert.equal(syncedRaceRes.isNewUser, false);
+    assert.equal(racedPasswordUser.googleId, "sub-race-2");
+    assert.equal(racedPasswordUser.emailVerified, true);
 });
 
 test("User.comparePassword returns false via timing-safe dummy hash when user has no password", async () => {

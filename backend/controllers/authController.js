@@ -42,6 +42,8 @@ const loginV1 = async (req, res) => {
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PHONE_CHARS = 8;
+const MAX_PHONE_CHARS = 30;
 const MIN_PASSWORD_CHARS = 8;
 const MAX_PASSWORD_CHARS = 64;
 const MAX_PASSWORD_BYTES = 72;
@@ -119,7 +121,7 @@ const issueSessionCookie = (res, user) => {
     });
 };
 
-const validateRegisterInput = ({ fullName, email, password }) => {
+const validateRegisterInput = ({ fullName, email, phone, password }) => {
     const errors = {};
 
     const trimmedFullName = typeof fullName === "string" ? fullName.trim() : "";
@@ -132,6 +134,22 @@ const validateRegisterInput = ({ fullName, email, password }) => {
         errors.email = "Vui lòng nhập email";
     } else if (!EMAIL_REGEX.test(normalizedEmail)) {
         errors.email = "Email không đúng định dạng";
+    }
+
+    let normalizedPhone = "";
+    if (phone !== undefined && phone !== null) {
+        if (typeof phone !== "string") {
+            errors.phone = "Số điện thoại phải có từ 8 đến 30 ký tự.";
+        } else {
+            normalizedPhone = phone.trim();
+            const phoneCharLength = Array.from(normalizedPhone).length;
+            if (
+                phoneCharLength > 0 &&
+                (phoneCharLength < MIN_PHONE_CHARS || phoneCharLength > MAX_PHONE_CHARS)
+            ) {
+                errors.phone = "Số điện thoại phải có từ 8 đến 30 ký tự.";
+            }
+        }
     }
 
     if (typeof password !== "string" || password.length === 0) {
@@ -155,6 +173,7 @@ const validateRegisterInput = ({ fullName, email, password }) => {
         normalizedData: {
             fullName: trimmedFullName,
             email: normalizedEmail,
+            phone: normalizedPhone,
             password
         }
     };
@@ -215,6 +234,7 @@ const register = async (req, res) => {
         const newUser = await User.create({
             fullName: normalizedData.fullName,
             email: normalizedData.email,
+            phone: normalizedData.phone,
             password: normalizedData.password,
             role: "CUSTOMER"
         });
@@ -324,10 +344,10 @@ const login = async (req, res) => {
 
 const loginWithGoogle = async (req, res) => {
     try {
-        const { credential, password } = req.body || {};
+        const { credential, mode } = req.body || {};
         const { user, isNewUser } = await authenticateWithGoogle({
             credential,
-            password
+            mode
         });
 
         issueSessionCookie(res, user);
@@ -342,7 +362,8 @@ const loginWithGoogle = async (req, res) => {
                 res,
                 error.statusCode,
                 error.code,
-                error.message
+                error.message,
+                error.extraData || undefined
             );
         }
 

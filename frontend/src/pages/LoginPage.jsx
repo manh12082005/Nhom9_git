@@ -153,6 +153,17 @@ export default function LoginPage() {
     navigate(targetPath, { replace: true });
   };
 
+  const handleGoogleAccountNotFound = ({ email, fullName, message }) => {
+    navigate("/register", {
+      state: {
+        email,
+        fullName,
+        message:
+          message || "Email này chưa có tài khoản. Vui lòng hoàn tất đăng ký.",
+      },
+    });
+  };
+
   return (
     <main className="login-page">
       <div className="login-container">
@@ -253,7 +264,11 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <GoogleAuthSection onAuthenticated={handleGoogleAuthenticated} />
+        <GoogleAuthSection
+          mode="login"
+          onAuthenticated={handleGoogleAuthenticated}
+          onAccountNotFound={handleGoogleAccountNotFound}
+        />
 
         <footer className="login-footer">
           <span>Chưa có tài khoản?</span>{" "}

@@ -7,8 +7,8 @@
 ## Tóm tắt
 
 Triển khai luồng đăng ký và đăng nhập bằng Google cho Customer thông qua `POST /api/auth/google`, dùng chung phiên cookie `HttpOnly` (`bloomify_token`, JWT `HS256`) và chuẩn lỗi `{ message, error: { code } }`:
-- **Backend:** Mở rộng `User` model (`googleId` `select: false` + partial unique index `{$type: "string"}`, `emailVerified`, `password` bắt buộc có điều kiện, `comparePassword` chống timing attack bằng dummy hash); tạo `backend/services/googleAuthService.js` xác minh Google ID token (`google-auth-library@11.4.0`), phân biệt lỗi token (`401`) và lỗi mạng/JWKS Google (`500`), xử lý tạo mới (`201`), đăng nhập lặp lại theo `googleId` (`200`), liên kết tài khoản cũ có xác nhận mật khẩu (`409 ACCOUNT_LINK_REQUIRED` → `200` / `401 INVALID_CREDENTIALS`), chặn `ADMIN` (`403 FORBIDDEN`) trước bước liên kết, chặn `INACTIVE` (`403 ACCOUNT_UNAVAILABLE`), xử lý race `E11000`.
-- **Frontend:** Tích hợp `@react-oauth/google@0.13.5` (nút Google chính thức `theme="outline"`, `size="large"`, `text="continue_with"`, `locale="vi"`), tạo component tái sử dụng `GoogleAuthSection` gắn vào `LoginPage` và `RegisterPage`, giữ `credential` tạm trong React state chỉ cho bước nhập mật khẩu liên kết và xóa ngay khi xong/hủy/unmount.
+- **Backend:** Mở rộng `User` model (`googleId` `select: false` + partial unique index `{$type: "string"}`, `emailVerified`, `password` bắt buộc có điều kiện, `comparePassword` chống timing attack bằng dummy hash); tạo `backend/services/googleAuthService.js` xác minh Google ID token (`google-auth-library@11.4.0`), phân biệt lỗi token (`401`) và lỗi mạng/JWKS Google (`500`), xử lý đăng nhập lặp lại theo `googleId` (`200`), tự động đồng bộ tài khoản email/mật khẩu cũ (`200`), trả `404 ACCOUNT_NOT_FOUND` kèm `email`/`fullName` khi `mode = "login"` và chưa có tài khoản, tạo mới khi `mode = "register"` (`201`), chặn `ADMIN` (`403 FORBIDDEN`), chặn `INACTIVE` (`403 ACCOUNT_UNAVAILABLE`), xử lý race `E11000`.
+- **Frontend:** Tích hợp `@react-oauth/google@0.13.5` (nút Google chính thức `theme="outline"`, `size="large"`, `text="continue_with"`, `locale="vi"`), tạo component tái sử dụng `GoogleAuthSection` gắn vào `LoginPage` (`mode="login"`) và `RegisterPage` (`mode="register"`). Khi `LoginPage` nhận `404 ACCOUNT_NOT_FOUND`, điều hướng sang `/register` và điền sẵn Gmail (`email`) vào form đăng ký.
 
 ## Bối cảnh kỹ thuật
 
@@ -35,7 +35,7 @@ Triển khai luồng đăng ký và đăng nhập bằng Google cho Customer th�
 
 ### Request
 - **Headers:** `Content-Type: application/json` (qua `verifyOrigin` ở `/api`)
-- **Body:** `{ "credential": "<google_id_token>", "password": "<tùy chọn khi liên kết>" }`
+- **Body:** `{ "credential": "<google_id_token>", "mode": "login | register (mặc định login)" }`
 
 ### Thứ tự xử lý
 1. `verifyOrigin` (`403 INVALID_ORIGIN` nếu `Origin` lạ).
@@ -50,11 +50,10 @@ Triển khai luồng đăng ký và đăng nhập bằng Google cho Customer th�
 8. Nếu không thấy theo `googleId`, tra cứu `User.findOne({ email }).select("+googleId")`:
    - Kiểm tra `ADMIN` **trước** (`403 FORBIDDEN`), `INACTIVE`/role lạ (`403 ACCOUNT_UNAVAILABLE`).
    - Nếu `user.googleId` đã có và khác `googleId` → `409 ACCOUNT_CONFLICT`.
-   - Nếu chưa có `user.googleId`:
-     - Thiếu `password` → `409 ACCOUNT_LINK_REQUIRED`.
-     - Sai `password` → `401 INVALID_CREDENTIALS`.
-     - Đúng `password` → gán `user.googleId = googleId`, `user.emailVerified = true`, `save()` (không ghi đè `fullName`), cấp cookie và trả `200`.
-9. Nếu chưa có User nào → tạo `User` với `fullName` (fallback `name` → phần trước `@` → tối đa 100 ký tự → `< 2` ký tự dùng `"Khách hàng"`), `email`, `googleId`, `emailVerified: true`, `role: "CUSTOMER"` (không đặt `password`), cấp cookie và trả `201`.
+   - Nếu chưa có `user.googleId`: tự động gán `user.googleId = googleId`, `user.emailVerified = true`, `save()` (không ghi đè `fullName`), cấp cookie và trả `200`.
+9. Nếu chưa có User nào:
+   - Nếu `mode === "login"` (mặc định) → trả `404 ACCOUNT_NOT_FOUND` kèm `{ email, fullName }` (không tạo User).
+   - Nếu `mode === "register"` → tạo `User` với `fullName` (fallback `name` → phần trước `@` → tối đa 100 ký tự → `< 2` ký tự dùng `"Khách hàng"`), `email`, `googleId`, `emailVerified: true`, `role: "CUSTOMER"` (không đặt `password`), cấp cookie và trả `201`.
 10. Nếu bước tạo mới gặp MongoDB `E11000` (race condition) → tra lại theo `googleId` rồi theo `email` và áp lại đúng quy tắc bước 7–8.
 
 ### Response thành công (`201 Created` khi tạo mới / `200 OK` khi đăng nhập hoặc liên kết)

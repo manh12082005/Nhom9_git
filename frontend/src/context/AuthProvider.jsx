@@ -55,8 +55,8 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
-  const loginWithGoogle = useCallback(async ({ credential, password }) => {
-    const data = await authenticateWithGoogle({ credential, password });
+  const loginWithGoogle = useCallback(async ({ credential, mode = "login" }) => {
+    const data = await authenticateWithGoogle({ credential, mode });
     setUser(data?.user || null);
     return data;
   }, []);

@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import GoogleAuthSection from "../components/GoogleAuthSection";
 import { registerCustomer } from "../services/authService";
 import "./RegisterPage.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PHONE_CHARS = 8;
+const MAX_PHONE_CHARS = 30;
 const MIN_PASSWORD_CHARS = 8;
 const MAX_PASSWORD_CHARS = 64;
 const MAX_PASSWORD_BYTES = 72;
@@ -25,6 +27,15 @@ function validateForm(values) {
     errors.email = "Vui lòng nhập email";
   } else if (!EMAIL_REGEX.test(trimmedEmail)) {
     errors.email = "Email không đúng định dạng";
+  }
+
+  const trimmedPhone = values.phone.trim();
+  const phoneCharLength = Array.from(trimmedPhone).length;
+  if (
+    phoneCharLength > 0 &&
+    (phoneCharLength < MIN_PHONE_CHARS || phoneCharLength > MAX_PHONE_CHARS)
+  ) {
+    errors.phone = "Số điện thoại phải có từ 8 đến 30 ký tự.";
   }
 
   if (!values.password) {
@@ -53,10 +64,15 @@ function validateForm(values) {
 }
 
 export default function RegisterPage() {
+  const location = useLocation();
   const navigate = useNavigate();
+  const initialEmail = location.state?.email || "";
+  const initialFullName = location.state?.fullName || "";
+  const initialNotice = location.state?.message || "";
   const [formValues, setFormValues] = useState({
-    fullName: "",
-    email: "",
+    fullName: initialFullName,
+    email: initialEmail,
+    phone: "",
     password: "",
     confirmPassword: "",
   });
@@ -107,6 +123,7 @@ export default function RegisterPage() {
       const responseData = await registerCustomer({
         fullName: formValues.fullName.trim(),
         email: formValues.email.trim(),
+        phone: formValues.phone.trim(),
         password: formValues.password,
       });
 
@@ -157,6 +174,12 @@ export default function RegisterPage() {
           noValidate
           aria-busy={isSubmitting}
         >
+          {initialNotice && !submitError && (
+            <div className="register-alert" role="status">
+              {initialNotice}
+            </div>
+          )}
+
           {submitError && (
             <div className="register-alert" role="alert">
               {submitError}
@@ -223,6 +246,38 @@ export default function RegisterPage() {
                 role="status"
               >
                 {fieldErrors.email}
+              </p>
+            )}
+          </div>
+
+          <div className="register-field">
+            <label htmlFor="register-phone" className="register-label">
+              Số điện thoại (tùy chọn)
+            </label>
+            <input
+              id="register-phone"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              placeholder="Ví dụ: 0912345678"
+              className={`register-input ${
+                fieldErrors.phone ? "register-input--error" : ""
+              }`}
+              value={formValues.phone}
+              onChange={handleChange}
+              aria-invalid={Boolean(fieldErrors.phone)}
+              aria-describedby={
+                fieldErrors.phone ? "register-phone-error" : undefined
+              }
+              disabled={isSubmitting}
+            />
+            {fieldErrors.phone && (
+              <p
+                id="register-phone-error"
+                className="register-error"
+                role="status"
+              >
+                {fieldErrors.phone}
               </p>
             )}
           </div>
@@ -310,7 +365,10 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <GoogleAuthSection onAuthenticated={handleGoogleAuthenticated} />
+        <GoogleAuthSection
+          mode="register"
+          onAuthenticated={handleGoogleAuthenticated}
+        />
 
         <footer className="register-footer">
           <span>Đã có tài khoản?</span>{" "}

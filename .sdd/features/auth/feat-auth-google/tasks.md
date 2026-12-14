@@ -57,6 +57,7 @@ description: "Danh sách công việc triển khai Đăng nhập và xác minh �
 - [x] **T011** Chạy `node -c` toàn bộ `backend/`, `cd backend; npm test` (đảm bảo tất cả test cũ + `googleAuthService.test.js` pass).
 - [x] **T012** Chạy `cd frontend; npm run lint`, `npm run build`, `npm test` (đảm bảo 0 warnings, 0 errors, build đạt và toàn bộ test pass).
 - [x] **T013** Cập nhật checkbox hoàn thành trong `tasks.md`, ghi `.sdd/agents_changelog.md` và `.sdd/shared_context.md`.
+- [x] **T014** Cập nhật luồng `feat-auth-google`: tự động đồng bộ tài khoản email/mật khẩu cũ khi đăng nhập Google (`googleAuthService.js`, bỏ form nhập mật khẩu liên kết ở `GoogleAuthSection.jsx`), và khi chưa có tài khoản ở `mode="login"` thì trả `404 ACCOUNT_NOT_FOUND` kèm `email`/`fullName` để chuyển sang `/register` điền sẵn Gmail (`LoginPage.jsx`, `RegisterPage.jsx`).
 
 ---
 
