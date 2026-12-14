@@ -61,6 +61,10 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  const updateUser = useCallback((nextUser) => {
+    setUser((prev) => (nextUser ? { ...(prev || {}), ...nextUser } : null));
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await logoutUser();
@@ -76,6 +80,7 @@ export function AuthProvider({ children }) {
         isLoadingSession,
         login,
         loginWithGoogle,
+        updateUser,
         logout,
         refreshSession,
       }}

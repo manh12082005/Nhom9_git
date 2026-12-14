@@ -1,0 +1,363 @@
+.account-page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px 5.25vw 88px;
+  color: #171614;
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.account-page-header {
+  margin-bottom: 36px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e5e2dd;
+}
+
+.account-eyebrow {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: #817c76;
+}
+
+.account-page-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #171614;
+}
+
+.account-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.account-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.account-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.account-monogram {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background-color: #f1eee8;
+  color: #171614;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 24px;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.account-identity-text {
+  min-width: 0;
+}
+
+.account-identity-name {
+  margin: 0 0 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #171614;
+  overflow-wrap: anywhere;
+}
+
+.account-identity-email,
+.account-identity-meta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #817c76;
+  overflow-wrap: anywhere;
+}
+
+.account-nav {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #e5e2dd;
+}
+
+.account-nav-item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid #e5e2dd;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: #45423f;
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.account-nav-item:hover {
+  color: #171614;
+  background-color: #f6f5f2;
+}
+
+.account-nav-item.is-active {
+  color: #6b302f;
+  font-weight: 500;
+  border-left-color: #6b302f;
+}
+
+.account-nav-item:focus-visible {
+  outline: 2px solid #171614;
+  outline-offset: -2px;
+}
+
+.account-logout-btn {
+  width: 100%;
+}
+
+.account-content {
+  min-width: 0;
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.account-section-head h2 {
+  margin: 0 0 6px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  color: #171614;
+}
+
+.account-section-head p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #45423f;
+}
+
+.account-notice {
+  padding: 12px 16px;
+  border-radius: 3px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.account-notice--success {
+  border: 1px solid #53634d;
+  background-color: #f6f5f2;
+  color: #53634d;
+}
+
+.account-notice--error {
+  border: 1px solid #a52d2d;
+  background-color: #fff8f8;
+  color: #a52d2d;
+}
+
+.account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.account-label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #171614;
+}
+
+.account-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #e5e2dd;
+  border-radius: 3px;
+  background-color: #ffffff;
+  color: #171614;
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.account-textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.account-input:focus-visible {
+  outline: 2px solid #171614;
+  outline-offset: 2px;
+  border-color: #171614;
+}
+
+.account-input--readonly {
+  background-color: #f6f5f2;
+  color: #45423f;
+}
+
+.account-input--error {
+  border-color: #a52d2d;
+}
+
+.account-input:disabled {
+  background-color: #f6f5f2;
+  color: #817c76;
+  cursor: not-allowed;
+}
+
+.account-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #817c76;
+}
+
+.account-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #a52d2d;
+}
+
+.account-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid #e5e2dd;
+  border-bottom: 1px solid #e5e2dd;
+}
+
+.account-meta-value {
+  font-size: 14px;
+  color: #45423f;
+}
+
+.account-actions {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 4px;
+}
+
+.account-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 24px;
+  border-radius: 3px;
+  font-family: "Inter", Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.account-btn--primary {
+  border: 1px solid #171614;
+  background-color: #171614;
+  color: #ffffff;
+}
+
+.account-btn--primary:hover:not(:disabled) {
+  background-color: #45423f;
+  border-color: #45423f;
+}
+
+.account-btn--secondary {
+  border: 1px solid #171614;
+  background-color: #ffffff;
+  color: #171614;
+}
+
+.account-btn--secondary:hover:not(:disabled) {
+  background-color: #f1eee8;
+}
+
+.account-btn:focus-visible {
+  outline: 2px solid #171614;
+  outline-offset: 2px;
+}
+
+.account-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.account-google-note {
+  padding: 16px;
+  border: 1px solid #e5e2dd;
+  border-radius: 3px;
+  background-color: #f6f5f2;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #45423f;
+}
+
+.account-state {
+  max-width: 480px;
+  margin: 48px auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.account-state h1 {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.account-state p {
+  margin: 0;
+  font-size: 15px;
+  color: #45423f;
+}
+
+@media (max-width: 767px) {
+  .account-page {
+    padding: 32px 20px 64px;
+  }
+
+  .account-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .account-meta-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .account-btn--primary {
+    width: 100%;
+  }
+}

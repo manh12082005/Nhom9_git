@@ -14,6 +14,7 @@ const v1ProductRoutes = require("./routes/api/v1/productRoutes");
 const v1OrderRoutes = require("./routes/api/v1/orderRoutes");
 const v1AuthRoutes = require("./routes/api/v1/authRoutes");
 
+const accountRoutes = require("./routes/accountRoutes");
 const authRoutes = require("./routes/authRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
@@ -43,6 +44,7 @@ app.use("/uploads", express.static(path.join(__dirname, "upload")));
 
 app.use("/api/products", productRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/account", accountRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);

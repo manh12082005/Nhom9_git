@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import {
   Link,
@@ -6,7 +5,6 @@ import {
   Outlet,
   Route,
   Routes,
-  useNavigate,
 } from "react-router-dom";
 import "./App.css";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -23,6 +21,7 @@ import ProductManagementPage from "./pages/admin/ProductManagementPage";
 import CustomerManagementPage from "./pages/admin/CustomerManagementPage";
 import OrderManagementPage from "./pages/admin/OrderManagementPage";
 import { useCart } from "./context/CartContext";
+import AccountProfilePage from "./pages/AccountProfilePage";
 import CatalogPage from "./pages/CatalogPage";
 import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
@@ -97,102 +96,6 @@ function CatalogLayout() {
   );
 }
 
-function SessionOverviewPage({ areaTitle }) {
-  const navigate = useNavigate();
-  const { user, isLoadingSession, logout } = useAuth();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-
-  const handleLogout = async () => {
-    if (isLoggingOut) {
-      return;
-    }
-
-    setIsLoggingOut(true);
-    try {
-      await logout();
-      navigate("/login", { replace: true });
-    } finally {
-      setIsLoggingOut(false);
-    }
-  };
-
-  return (
-    <main className="login-page">
-      <div className="login-container">
-        <header className="login-header">
-          <Link to="/" className="login-brand">
-            Bloomify
-          </Link>
-          <h1 className="login-title">{areaTitle}</h1>
-          <p className="login-subtitle">
-            {isLoadingSession
-              ? "Đang kiểm tra phiên đăng nhập..."
-              : user
-                ? `Xin chào ${user.fullName} (${user.role}).`
-                : "Bạn chưa đăng nhập."}
-          </p>
-        </header>
-
-        {!isLoadingSession && user ? (
-          <div className="login-form">
-            <div className="login-status" role="status">
-              Email: {user.email} — Vai trò: {user.role}
-            </div>
-            <button
-              type="button"
-              className="login-submit"
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-            >
-              {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
-            </button>
-          </div>
-        ) : null}
-
-        {!isLoadingSession ? (
-          <footer className="login-footer">
-            {!user ? (
-              <>
-                <Link to="/login" className="login-link">
-                  Đăng nhập
-                </Link>{" "}
-                ·{" "}
-                <Link to="/register" className="login-link">
-                  Đăng ký
-                </Link>
-              </>
-            ) : user.role === "ADMIN" ? (
-              <>
-                <Link to="/" className="login-link">
-                  Trang chủ
-                </Link>{" "}
-                ·{" "}
-                <Link to="/admin" className="login-link">
-                  Khu vực Quản trị
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link to="/" className="login-link">
-                  Trang chủ
-                </Link>{" "}
-                ·{" "}
-                <Link to="/orders" className="login-link">
-                  Đơn hàng
-                </Link>{" "}
-                ·{" "}
-                <Link to="/account" className="login-link">
-                  Tài khoản
-                </Link>
-              </>
-            )}
-          </footer>
-        ) : null}
-      </div>
-    </main>
-  );
-}
-
 function AppRoutes() {
   return (
     <Routes>
@@ -239,15 +142,15 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute allowedRoles={["CUSTOMER"]}>
+              <AccountProfilePage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
-      <Route
-        path="/account"
-        element={
-          <ProtectedRoute allowedRoles={["CUSTOMER"]}>
-            <SessionOverviewPage areaTitle="Tài khoản khách hàng" />
-          </ProtectedRoute>
-        }
-      />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forbidden" element={<ForbiddenPage />} />

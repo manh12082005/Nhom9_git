@@ -27,7 +27,7 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 - Đăng ký và đăng nhập Customer bằng Google OAuth (kèm liên kết tài khoản có xác nhận mật khẩu).
 - Catalog công khai: xem sản phẩm, tìm theo tên, lọc theo danh mục, sắp xếp giá và xem chi tiết.
 - Admin tạo/xem/sửa/ngừng sử dụng danh mục và sản phẩm.
-- Customer quản lý giỏ, checkout bằng thông tin giao hàng và xem đơn/trạng thái của mình.
+- Customer quản lý giỏ, checkout bằng thông tin giao hàng, xem đơn/trạng thái và quản lý hồ sơ cá nhân (thông tin giao hàng mặc định, đổi mật khẩu).
 - Dashboard Admin cơ bản, quản lý trạng thái khả dụng của hoa, quản lý trạng thái đơn, tra cứu/quản lý tài khoản khách.
 - Giao diện web thích ứng trên máy tính, máy tính bảng và điện thoại.
 
@@ -71,6 +71,10 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 
 - **FR-12:** Customer xác nhận đặt hàng với thông tin người nhận và địa chỉ giao hàng; hệ thống kiểm tra lại giá và trạng thái khả dụng của từng hoa.
 - **FR-13:** Customer xem danh sách, chi tiết và trạng thái các đơn thuộc tài khoản của mình.
+
+### Hồ sơ khách hàng
+
+- **FR-21:** Customer xem và cập nhật thông tin cá nhân của chính mình (`fullName`, `phone`, `address`), đổi mật khẩu (với tài khoản có mật khẩu) và tự động điền sẵn thông tin giao hàng vào trang checkout từ hồ sơ. Email và vai trò không thể tự thay đổi qua hồ sơ.
 
 ### Quản trị
 
@@ -127,6 +131,7 @@ Each feature is a vertical scope covering the required Backend/API/model, Fronte
 | `feat-catalog-search-filter-sort` | Search, category filter, price sorting | Catalog browsing |
 | `feat-customer-cart` | Customer cart | Auth, catalog |
 | `feat-customer-order` | Checkout and customer order history | Cart |
+| `feat-customer-profile` | Customer account profile, password change & checkout prefill | Auth session, access control, Google auth |
 | `feat-admin-category-management` | Category management | Admin access; can progress alongside catalog |
 | `feat-admin-product-management` | Product CRUD and availability | Category management |
 | `feat-admin-customer-management` | Customer account management | Admin access |

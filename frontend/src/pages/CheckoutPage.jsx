@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { fetchAccountProfile } from "../services/accountService";
 import { createOrder } from "../services/orderService";
 
 const INITIAL_VALUES = {
@@ -56,6 +57,29 @@ function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [createdOrder, setCreatedOrder] = useState(null);
   const idempotencyRequest = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+
+    fetchAccountProfile()
+      .then((data) => {
+        if (!active || !data?.user) {
+          return;
+        }
+        setValues((current) => ({
+          recipientName: current.recipientName || data.user.fullName || "",
+          recipientPhone: current.recipientPhone || data.user.phone || "",
+          shippingAddress: current.shippingAddress || data.user.address || "",
+        }));
+      })
+      .catch(() => {
+        // Best-effort prefill; checkout continues normally if profile fails to load
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const hasMissingProduct = cart.items.some((item) => item.isMissing);
   const hasUnavailableProduct = cart.items.some(
