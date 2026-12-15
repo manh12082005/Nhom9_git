@@ -11,6 +11,32 @@ export async function registerCustomer(payload) {
   return (await authClient.post('/register', payload)).data
 }
 
+export async function sendRegisterOtp(email) {
+  return (await authClient.post('/register/send-otp', { email })).data
+}
+
+export async function verifyRegisterOtp({ email, otp }) {
+  return (await authClient.post('/register/verify-otp', { email, otp })).data
+}
+
+export async function sendForgotPasswordOtp(email) {
+  return (await authClient.post('/forgot-password/send-otp', { email })).data
+}
+
+export async function verifyForgotPasswordOtp({ email, otp }) {
+  return (await authClient.post('/forgot-password/verify-otp', { email, otp })).data
+}
+
+export async function resetPasswordWithOtp({ email, resetToken, newPassword }) {
+  return (
+    await authClient.post('/forgot-password/reset', {
+      email,
+      resetToken,
+      newPassword,
+    })
+  ).data
+}
+
 export async function loginUser(credentials) {
   return (await authClient.post('/login', credentials)).data
 }

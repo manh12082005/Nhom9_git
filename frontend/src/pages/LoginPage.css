@@ -184,3 +184,26 @@
   outline: 2px solid #171614;
   outline-offset: 2px;
 }
+
+.login-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+.login-forgot-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: #45423f;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.login-forgot-link:hover {
+  color: #171614;
+}
+
+.login-forgot-link:focus-visible {
+  outline: 2px solid #171614;
+  outline-offset: 2px;
+}

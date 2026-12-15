@@ -24,7 +24,8 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 
 - Nền tảng ứng dụng, kết nối MongoDB, các model và dữ liệu mẫu phục vụ phát triển.
 - Đăng ký, đăng nhập, JWT và phân quyền Customer/Admin.
-- Đăng ký và đăng nhập Customer bằng Google OAuth (kèm liên kết tài khoản có xác nhận mật khẩu).
+- Xác minh email bằng mã OTP khi đăng ký tài khoản Customer và khôi phục mật khẩu (Quên mật khẩu) qua OTP Email.
+- Đăng ký và đăng nhập Customer bằng Google OAuth (tự động đồng bộ tài khoản cũ khi đã xác minh email).
 - Catalog công khai: xem sản phẩm, tìm theo tên, lọc theo danh mục, sắp xếp giá và xem chi tiết.
 - Admin tạo/xem/sửa/ngừng sử dụng danh mục và sản phẩm.
 - Customer quản lý giỏ, checkout bằng thông tin giao hàng, xem đơn/trạng thái và quản lý hồ sơ cá nhân (thông tin giao hàng mặc định, đổi mật khẩu).
@@ -34,7 +35,7 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 ### Ngoài phạm vi hoặc chưa được xác nhận
 
 - Thanh toán trực tuyến, COD, hoàn tiền, thuế, phí giao hàng và mã giảm giá.
-- Thông báo email/SMS/push, xác minh email qua thư/OTP, quên mật khẩu và OAuth nhà cung cấp khác (Facebook, Apple).
+- Thông báo SMS/push, email marketing/đơn hàng, và OAuth nhà cung cấp khác (Facebook, Apple).
 - Đánh giá sản phẩm, danh sách yêu thích, nhà cung cấp, nhập hàng tự động và nhiều chi nhánh kho.
 - Cam kết thời gian giao, nguồn gốc hoa, cam kết độ tươi hoặc khu vực phục vụ cụ thể.
 
@@ -46,7 +47,9 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 - **FR-02:** Người dùng đăng nhập bằng thông tin hợp lệ, nhận phiên xác thực JWT và có thể đăng xuất.
 - **FR-03:** Hệ thống phân quyền Customer/Admin; Customer không được truy cập chức năng Admin và đăng ký công khai không được cấp role Admin.
 - **FR-19:** Khách truy cập đăng ký tài khoản Customer bằng Google (Google xác minh quyền sở hữu email `email_verified = true`); hệ thống tạo Customer với `emailVerified = true` mà không cần mật khẩu.
-- **FR-20:** Customer đăng nhập bằng Google nhận phiên JWT `HttpOnly`; nếu email trùng tài khoản email/mật khẩu chưa liên kết thì yêu cầu xác nhận mật khẩu cũ trước khi liên kết `googleId` và đặt `emailVerified = true`; tài khoản `ADMIN` không được đăng nhập bằng Google.
+- **FR-20:** Customer đăng nhập bằng Google nhận phiên JWT `HttpOnly`; tài khoản email/mật khẩu cũ cùng email được tự động đồng bộ `googleId` và đặt `emailVerified = true`; tài khoản chưa tồn tại ở luồng đăng nhập chuyển sang trang đăng ký với Gmail điền sẵn; tài khoản `ADMIN` không được đăng nhập bằng Google.
+- **FR-22:** Khách truy cập đăng ký tài khoản Customer phải xác minh quyền sở hữu email hợp lệ qua mã OTP 6 chữ số gửi qua email (3 bước: nhập email & gửi OTP → xác minh OTP → nhập họ tên, số điện thoại tùy chọn, mật khẩu và tạo tài khoản); tài khoản tạo thành công có `role = CUSTOMER` và `emailVerified = true`.
+- **FR-23:** Customer quên mật khẩu có thể yêu cầu mã OTP gửi qua email đã đăng ký, xác minh mã OTP và đặt mật khẩu mới (bao gồm tài khoản Customer chỉ đăng nhập Google muốn thiết lập thêm mật khẩu); endpoint gửi OTP luôn trả thông báo trung tính HTTP `200` chống dò email; tài khoản `ADMIN` bị chặn dùng luồng quên mật khẩu OTP công khai.
 
 ### Catalog sản phẩm
 
@@ -127,7 +130,8 @@ Each feature is a vertical scope covering the required Backend/API/model, Fronte
 | `feat-auth-register` | Customer registration | — |
 | `feat-auth-session` | Login, JWT session, logout | Registration contract |
 | `feat-auth-access-control` | Customer/Admin authorization | Session |
-| `feat-auth-google` | Customer Google Sign-Up / Sign-In & password-confirmed linking | Registration, session, access control |
+| `feat-auth-google` | Customer Google Sign-Up / Sign-In & automatic account sync | Registration, session, access control |
+| `feat-auth-otp` | Email OTP verification for registration and forgot-password reset | Registration, session, access control, Google auth |
 | `feat-catalog-browsing` | Public catalog and product detail | Product availability contract |
 | `feat-catalog-search-filter-sort` | Search, category filter, price sorting | Catalog browsing |
 | `feat-customer-cart` | Customer cart | Auth, catalog |

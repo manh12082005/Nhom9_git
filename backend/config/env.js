@@ -23,7 +23,34 @@ const getAuthConfig = () => ({
     isProduction: process.env.NODE_ENV === "production"
 });
 
+const getSmtpConfig = () => {
+    const user = (process.env.SMTP_USER || "").trim();
+    const pass = process.env.SMTP_PASS || "";
+    const host = (process.env.SMTP_HOST || "smtp.gmail.com").trim();
+    const port = Number(process.env.SMTP_PORT || 465);
+    const secureRaw = (process.env.SMTP_SECURE || "").trim().toLowerCase();
+    const secure =
+        secureRaw === "true"
+            ? true
+            : secureRaw === "false"
+              ? false
+              : port === 465;
+    const from =
+        (process.env.SMTP_FROM || "").trim() ||
+        (user ? `Bloomify <${user}>` : "");
+
+    return {
+        host,
+        port: Number.isFinite(port) && port > 0 ? port : 465,
+        secure,
+        user,
+        pass,
+        from
+    };
+};
+
 module.exports = {
     validateEnv,
-    getAuthConfig
+    getAuthConfig,
+    getSmtpConfig
 };

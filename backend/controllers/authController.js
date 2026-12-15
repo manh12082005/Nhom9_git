@@ -12,6 +12,15 @@ const {
     GoogleAuthError,
     authenticateWithGoogle
 } = require("../services/googleAuthService");
+const {
+    OtpServiceError,
+    sendRegisterOtp,
+    verifyRegisterOtp,
+    consumeRegisterVerificationToken,
+    sendForgotPasswordOtp,
+    verifyForgotPasswordOtp,
+    resetPasswordWithOtp
+} = require("../services/otpService");
 
 const loginV1 = async (req, res) => {
     const email = typeof req.body.email === "string" ? req.body.email.trim().toLowerCase() : "";
@@ -231,11 +240,17 @@ const register = async (req, res) => {
             );
         }
 
+        await consumeRegisterVerificationToken({
+            email: normalizedData.email,
+            verificationToken: req.body?.verificationToken
+        });
+
         const newUser = await User.create({
             fullName: normalizedData.fullName,
             email: normalizedData.email,
             phone: normalizedData.phone,
             password: normalizedData.password,
+            emailVerified: true,
             role: "CUSTOMER"
         });
 
@@ -244,6 +259,15 @@ const register = async (req, res) => {
             user: formatUserResponse(newUser)
         });
     } catch (error) {
+        if (error instanceof OtpServiceError) {
+            return sendErrorResponse(
+                res,
+                error.statusCode,
+                error.code,
+                error.message,
+                error.extraData || undefined
+            );
+        }
         if (error && error.code === 11000) {
             return sendErrorResponse(
                 res,
@@ -394,8 +418,76 @@ const logout = (req, res) => {
     });
 };
 
+const handleOtpRequest = async (res, actionFn) => {
+    try {
+        const result = await actionFn();
+        return res.status(200).json(result);
+    } catch (error) {
+        if (error instanceof OtpServiceError) {
+            return sendErrorResponse(
+                res,
+                error.statusCode,
+                error.code,
+                error.message,
+                error.extraData || undefined
+            );
+        }
+
+        console.error(
+            "OTP auth error:",
+            error ? error.message : "Unknown error"
+        );
+        return sendErrorResponse(
+            res,
+            500,
+            "INTERNAL_ERROR",
+            ERROR_MESSAGES.INTERNAL_ERROR
+        );
+    }
+};
+
+const sendRegisterOtpHandler = (req, res) =>
+    handleOtpRequest(res, () =>
+        sendRegisterOtp({ email: req.body?.email })
+    );
+
+const verifyRegisterOtpHandler = (req, res) =>
+    handleOtpRequest(res, () =>
+        verifyRegisterOtp({
+            email: req.body?.email,
+            otp: req.body?.otp
+        })
+    );
+
+const sendForgotPasswordOtpHandler = (req, res) =>
+    handleOtpRequest(res, () =>
+        sendForgotPasswordOtp({ email: req.body?.email })
+    );
+
+const verifyForgotPasswordOtpHandler = (req, res) =>
+    handleOtpRequest(res, () =>
+        verifyForgotPasswordOtp({
+            email: req.body?.email,
+            otp: req.body?.otp
+        })
+    );
+
+const resetPasswordHandler = (req, res) =>
+    handleOtpRequest(res, () =>
+        resetPasswordWithOtp({
+            email: req.body?.email,
+            resetToken: req.body?.resetToken,
+            newPassword: req.body?.newPassword
+        })
+    );
+
 module.exports = {
     register,
+    sendRegisterOtpHandler,
+    verifyRegisterOtpHandler,
+    sendForgotPasswordOtpHandler,
+    verifyForgotPasswordOtpHandler,
+    resetPasswordHandler,
     login,
     loginV1,
     loginWithGoogle,

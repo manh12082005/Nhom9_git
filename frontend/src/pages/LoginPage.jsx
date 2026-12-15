@@ -253,6 +253,19 @@ export default function LoginPage() {
                 {fieldErrors.password}
               </p>
             )}
+            <div className="login-forgot-row">
+              <Link
+                to="/forgot-password"
+                state={
+                  formValues.email.trim()
+                    ? { email: formValues.email.trim() }
+                    : undefined
+                }
+                className="login-forgot-link"
+              >
+                Quên mật khẩu?
+              </Link>
+            </div>
           </div>
 
           <button
