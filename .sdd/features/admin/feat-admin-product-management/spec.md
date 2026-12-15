@@ -45,13 +45,15 @@ Admin quản lý danh mục hoa chào bán và tự quyết định hoa nào đa
 - **FR-PROD-002 (TARGET):** Admin xem và đổi trạng thái Available/Unavailable.
 - **FR-PROD-003 (TARGET):** từ chối tạo mới nếu danh mục không Active.
 - **FR-PROD-004 (TARGET):** sản phẩm Unavailable không được xuất hiện trong catalog công khai.
+- **FR-PROD-005 (TARGET):** Admin có thể bật/tắt cờ `isFeatured` cho bó hoa thành phẩm; sản phẩm mới mặc định không nổi bật. Hoa lẻ không được đánh dấu Featured.
 
 ## 9. Yêu cầu phi chức năng
 - **NFR-PROD-001 (TARGET):** thao tác quản trị yêu cầu quyền Admin; khách không thể sửa trạng thái qua giao diện hay API.
 - **NFR-PROD-002 (TARGET):** lưu tiền theo quy ước tiền tệ thống nhất của dự án; chi tiết định dạng cần xác nhận trong thiết kế.
 
 ## 10. Thực thể chính
-- **Product (AS-BUILT):** model hiện có name, description, price, image, stock, category. Chưa có trường khả dụng; thiết kế đích cần thay đổi model và xử lý dữ liệu hiện hữu.
+- **Product (AS-BUILT):** model hiện có name, description, price, image, stock, category và availability.
+- **Product.isFeatured (TARGET):** Boolean do Admin quản lý, mặc định `false`, chỉ áp dụng với `READY_MADE_BOUQUET`; dữ liệu legacy không có cờ được xem là `false`.
 - **Product availability (TARGET):** trạng thái Available/Unavailable do Admin đặt; không gắn với stock.
 - **Category status (TARGET):** tham chiếu Active/Inactive từ FR-15.
 
@@ -59,6 +61,7 @@ Admin quản lý danh mục hoa chào bán và tự quyết định hoa nào đa
 - **SC-PROD-004 (TARGET):** Admin xem được cả hai trạng thái và cập nhật thủ công.
 - **SC-PROD-005 (TARGET):** khách không nhận được sản phẩm Unavailable ở catalog.
 - **SC-PROD-006 (TARGET):** không tạo được sản phẩm mới ở danh mục Inactive.
+- **SC-PROD-007 (TARGET):** Admin có thể lưu và xem trạng thái Featured của bó hoa thành phẩm; hoa lẻ không thể được đặt Featured.
 
 ## 12. Giả định
 - **A-PROD-001 (TARGET):** thao tác “ngừng kinh doanh” giữ dữ liệu sản phẩm để tham chiếu đơn/giỏ hiện hữu; cách lưu cụ thể cần được chốt trong plan.

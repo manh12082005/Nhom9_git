@@ -20,15 +20,17 @@ Auth và Cart contracts hiện hành.
 - [x] P003 Chốt Homepage `/`, Catalog `/products`, Product Detail
   `/products/:id`; giữ query Catalog cũ bằng chuyển tiếp từ `/` sang `/products`.
 - [x] P004 Chốt Homepage hiển thị tối đa 6 danh mục con của `Hoa sự kiện` theo
-  thứ tự API; Featured là 4 sản phẩm Available mới nhất; New Arrivals tối đa 8.
+  thứ tự API; New Arrivals tối đa 8 sản phẩm Available mới nhất.
   Public API bổ sung `image`,
   `description`, `createdAt`, sort mới nhất và limit 1–12.
+- [x] P006 Chốt Admin chọn Featured bằng `Product.isFeatured`; homepage lấy tối
+  đa 4 Featured và tối đa 8 sản phẩm mới chưa nổi bật để hai nhóm không trùng.
 - [x] P005 Dùng asset độ phân giải cao `backend/upload/Peoly.jpg` cho Hero,
   ảnh Category/Product
   từ public API nếu có; nội dung About/CTA/Footer trung tính, không contact,
   social hoặc claim chưa xác thực.
 
-**Trạng thái:** Hoàn thành. T001–T011 đã được triển khai và nghiệm thu.
+**Trạng thái:** T001–T011 đã triển khai; T012 bổ sung Admin-curated Featured.
 
 ## Giai đoạn 1: Home route và khám phá danh mục
 
@@ -47,7 +49,7 @@ Auth và Cart contracts hiện hành.
 
 - [x] T004 Xây dựng/tái sử dụng Product Card cho ảnh, tên, giá, detail link và
   action; không nhân đôi component hoặc logic Catalog hiện có.
-- [x] T005 Tích hợp Featured Products theo selection rule P004; dùng dữ liệu
+- [x] T005 Tích hợp Featured Products theo selection rule P004/P006; dùng dữ liệu
   Backend, chỉ hiển thị public/available Product và bổ sung API hỗ trợ nếu
   contract hiện có không đáp ứng.
 - [x] T006 Tích hợp New Arrivals theo `createdAt` giảm dần và limit đã chốt;
@@ -68,6 +70,12 @@ Auth và Cart contracts hiện hành.
 - [x] T011 Nếu mở rộng API, bổ sung Backend tests cho availability, ordering,
   giới hạn, empty result và lỗi DB; sau đó chạy regression tests, lint/build và
   nghiệm thu integration theo spec.
+- [x] T012 Thêm lựa chọn Featured trong Admin Product Management, lọc Featured
+  và New Arrivals qua public Catalog API, và hiển thị hai tập dữ liệu riêng.
+
+  **Bằng chứng:** Admin Product form lưu `isFeatured`; Homepage gọi Catalog riêng
+  cho `true` và `false`; build frontend và backend syntax checks đạt. Không chạy
+  test suite trong phiên này.
 
 ## Phụ thuộc
 
@@ -78,7 +86,7 @@ Auth và Cart contracts hiện hành.
 | T001 | P002–P003; App/router hiện có |
 | T002, T008 | P005; `DESIGN.md` |
 | T003 | P004; public Category API |
-| T004–T006 | P004; public Product API |
+| T004–T006, T012 | P004, P006; Admin Product Management và public Product API |
 | T007 | Auth session/access-control và Customer Cart |
 | T009–T011 | Các vertical slices liên quan đã triển khai |
 
@@ -91,7 +99,7 @@ Auth và Cart contracts hiện hành.
 | FR-HP-002 / FR-05 | P003, T001 | Search mở Catalog với từ khóa chính xác |
 | FR-HP-003 | P003, T001–T002 | Hero CTA tới đúng Product List |
 | FR-HP-004 / FR-06 | P004, T003 | Danh mục từ API, điều hướng đúng category |
-| FR-HP-005 / FR-04 | P004, T004–T005 | Featured selection đã chốt, response Backend được render đúng |
+| FR-HP-005 / FR-04 | P004, P006, T004–T005, T012 | Featured lấy sản phẩm Admin chọn, không trùng New Arrivals |
 | FR-HP-006 / FR-04 | P004, T004, T006 | `createdAt` giảm dần, limit đúng |
 | FR-HP-007 / FR-08 | T004, T010 | Product card mở đúng chi tiết |
 | FR-HP-008–009 / FR-09–10 | T007, T010–T011 | Customer thêm thành công; Visitor không có guest Cart |
@@ -115,3 +123,6 @@ Auth và Cart contracts hiện hành.
 - Header cập nhật theo yêu cầu 4.1: chỉ còn ba Navigation links; Frontend
   tests xác nhận active link, Cart Count và Visitor được chuyển đến Login khi
   mở Theo dõi đơn hàng; kiểm tra responsive ở 320px, 390px, 768px và 1440px.
+- T012: Homepage lấy Featured qua `isFeatured=true` và New Arrivals qua
+  `isFeatured=false`; cờ do Admin quản lý trong Product form. Build frontend
+  đạt; test suite chưa chạy trong phiên này.

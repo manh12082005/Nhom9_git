@@ -93,10 +93,10 @@ nhất để mở chi tiết hoa mình quan tâm.
 - **Given** Backend trả các Product công khai, **When** các section sản phẩm
   hiển thị, **Then** thông tin và giá lấy từ response Backend.
 - Chỉ sản phẩm được Catalog API xác nhận là công khai/khả dụng mới xuất hiện.
-- New Arrivals được sắp xếp `createdAt` giảm dần; số lượng hiển thị phải theo
-  giới hạn tối đa 8 sản phẩm.
-- Featured Products là 4 sản phẩm Available mới nhất từ cùng nguồn Catalog;
-  vì chưa có cờ Featured, hai khu vực có thể hiển thị các sản phẩm trùng nhau.
+- New Arrivals hiển thị tối đa 8 sản phẩm Available chưa được Admin đánh dấu
+  nổi bật, theo `createdAt` giảm dần.
+- Featured Products hiển thị tối đa 4 bó hoa thành phẩm Available do Admin
+  đánh dấu nổi bật; hai khu vực không có sản phẩm trùng nhau.
 - **Given** Customer chọn một Product Card, **When** chọn View Details,
   **Then** trang chi tiết của đúng Product được mở.
 
@@ -133,9 +133,9 @@ biết kết quả thao tác.
   nghiệp vụ thay thế database.
 - **BR-HP-003:** Không hiển thị Product ngoài tập dữ liệu công khai/khả dụng mà
   Catalog Backend trả về.
-- **BR-HP-004:** New Arrivals sắp xếp theo `createdAt` giảm dần và áp dụng
-  giới hạn tối đa 8 sản phẩm. Featured Products là 4 sản phẩm đầu tiên từ cùng
-  danh sách Available mới nhất.
+- **BR-HP-004:** Featured chỉ lấy Product `isFeatured=true`; New Arrivals chỉ
+  lấy Product chưa nổi bật. Cả hai chỉ lấy bó hoa thành phẩm Available; New
+  Arrivals sắp xếp `createdAt` giảm dần, tối đa 8 sản phẩm.
 - **BR-HP-005:** Add to Cart chỉ dùng Cart Context/API hiện có; không gửi giá
   client làm nguồn tính tiền và không tạo guest Cart.
 - **BR-HP-006:** Chỉ trình bày thông tin thương hiệu, liên hệ và hình ảnh có
@@ -189,10 +189,11 @@ Contract đã duyệt để triển khai:
   `image` và `description` từ Category model hiện có.
 - `GET /api/products` giữ endpoint và phân trang hiện có; bổ sung
   `sort=createdAt_desc`, `limit` tùy chọn từ 1 đến 12 (mặc định 12), và
-  `createdAt` trong public Product response. Homepage gọi `limit=8` để lấy
-  New Arrivals theo thứ tự mới nhất.
-- Không tạo endpoint, model, field/schema hay Product flag mới. Product vẫn
-  được lọc khả dụng theo Catalog Backend.
+  `createdAt` trong public Product response cùng filter boolean `isFeatured`.
+  Homepage gọi riêng `isFeatured=true` (tối đa 4) và `isFeatured=false`
+  (tối đa 8) để phân biệt Featured/New Arrivals.
+- Product model lưu cờ `isFeatured`, mặc định `false`; Admin chọn cờ trong form
+  tạo/sửa sản phẩm. Chỉ bó hoa thành phẩm được đánh dấu nổi bật.
 - Product và Category dùng model/API hiện có; không tạo model trùng.
 - Cart được quản lý bởi Cart feature. Homepage không định nghĩa API Cart mới.
 
@@ -206,8 +207,8 @@ Catalog `q`, `categoryId`, `sort` hoặc `page` được chuyển tiếp sang
   Product List tại `/products`, search giữ đúng từ khóa; query Catalog cũ tại
   `/` được chuyển tiếp mà không mất giá trị.
 - **SC-HP-002:** Danh mục hiển thị đến từ Category API; click truyền đúng danh mục.
-- **SC-HP-003:** Product sections dùng dữ liệu Backend; New Arrivals đúng thứ
-  tự và giới hạn đã chốt.
+- **SC-HP-003:** Product sections dùng dữ liệu Backend; Featured phản ánh lựa
+  chọn Admin và New Arrivals đúng thứ tự/giới hạn, không trùng sản phẩm.
 - **SC-HP-004:** Product Card mở đúng chi tiết; Customer thêm hoa khả dụng qua
   Cart API và Cart Count đồng bộ.
 - **SC-HP-005:** Không xuất hiện product ngoài public catalog, dữ liệu mẫu giả,
@@ -233,14 +234,14 @@ Catalog `q`, `categoryId`, `sort` hoặc `page` được chuyển tiếp sang
 - **D-HP-002 — Routes:** Homepage công khai tại `/`; Catalog tại `/products`.
   Query Catalog cũ ở `/` được chuyển tiếp và giữ nguyên. Product Detail giữ
   nguyên `/products/:id`.
-- **D-HP-003 — Featured Products:** Lấy 4 sản phẩm Available mới nhất bằng
-  Catalog API; không thêm cờ Featured. Featured và New Arrivals có thể trùng
-  sản phẩm do dùng cùng tiêu chí dữ liệu.
+- **D-HP-003 — Featured Products:** Admin đánh dấu sản phẩm nổi bật bằng
+  `Product.isFeatured`. Homepage lấy tối đa 4 sản phẩm nổi bật; New Arrivals
+  loại trừ chúng bằng filter `isFeatured=false`.
 - **D-HP-004 — Categories:** Flatten cây API theo thứ tự trả về và hiển thị tối
   đa 6 mục; hiển thị image/description nếu có trong public response.
 - **D-HP-005 — New Arrivals/API:** Hiển thị tối đa 8 sản phẩm theo
   `createdAt` giảm dần; mở rộng `GET /api/products` bằng `sort=createdAt_desc`,
-  `limit` từ 1–12 và trường response `createdAt`.
+  `limit` từ 1–12, filter `isFeatured` và trường response `createdAt`.
 - **D-HP-006 — Nội dung/asset:** Dùng ảnh hiện có trong `backend/upload`
   (`Peoly.jpg`) cho Hero và ảnh Category/Product từ public API nếu có. About,
   CTA và Footer chỉ dùng nội dung trung tính; không thêm contact, social,

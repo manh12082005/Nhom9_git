@@ -117,6 +117,15 @@ export default function AdminCustomRequestDetailPage() {
         </section>
 
         <section className="order-detail-section">
+          <h2>Thông tin người nhận</h2>
+          <dl className="order-address">
+            <div><dt>Tên người nhận</dt><dd>{request.recipientName || 'Chưa cung cấp'}</dd></div>
+            <div><dt>Số điện thoại</dt><dd>{request.recipientPhone || 'Chưa cung cấp'}</dd></div>
+            <div><dt>Địa chỉ nhận hoa</dt><dd>{request.shippingAddress || 'Chưa cung cấp'}</dd></div>
+          </dl>
+        </section>
+
+        <section className="order-detail-section">
           <h2>Thành phần bó hoa</h2>
           <ul className="order-summary-items">
             {request.items.map((item) => (

@@ -3,7 +3,7 @@ const Category = require("../models/Category");
 const Product = require("../models/Product");
 const { sendSuccess, sendError } = require("../utils/apiResponse");
 
-const productFields = "_id name description price productType image category availability createdAt updatedAt";
+const productFields = "_id name description price productType isFeatured image category availability createdAt updatedAt";
 const productTypes = ["INDIVIDUAL_FLOWER", "READY_MADE_BOUQUET"];
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -84,11 +84,18 @@ const validateProductInput = (body) => {
     const productType = body.productType === undefined
         ? "READY_MADE_BOUQUET"
         : body.productType;
+    const isFeatured = body.isFeatured === undefined ? false : body.isFeatured;
     if (!name || !Number.isFinite(price) || price < 0 || !mongoose.isValidObjectId(categoryId)) {
         return { error: "Tên, giá hợp lệ và danh mục là bắt buộc." };
     }
     if (!productTypes.includes(productType)) {
         return { error: "Vui lòng chọn loại sản phẩm hợp lệ." };
+    }
+    if (typeof isFeatured !== "boolean") {
+        return { error: "Trạng thái sản phẩm nổi bật không hợp lệ." };
+    }
+    if (isFeatured && productType !== "READY_MADE_BOUQUET") {
+        return { error: "Chỉ bó hoa thành phẩm mới được chọn làm sản phẩm nổi bật." };
     }
     for (const field of ["description", "image"]) {
         if (body[field] !== undefined && typeof body[field] !== "string") {
@@ -100,6 +107,7 @@ const validateProductInput = (body) => {
             name,
             price,
             productType,
+            isFeatured,
             category: categoryId,
             description: typeof body.description === "string" ? body.description.trim() : "",
             image: typeof body.image === "string" ? body.image.trim() : ""
@@ -110,13 +118,16 @@ const validateProductInput = (body) => {
 const isCategoryActive = (status) => status === "ACTIVE" || status === "Active";
 
 const serializeAdminProduct = (product) => {
-    if (!product || !product.category || typeof product.category !== "object") {
+    if (!product) {
         return product;
     }
 
+    const featuredProduct = { ...product, isFeatured: product.isFeatured === true };
+    if (!product.category || typeof product.category !== "object") return featuredProduct;
+
     const rawStatus = product.category.status;
     return {
-        ...product,
+        ...featuredProduct,
         category: {
             ...product.category,
             status: rawStatus === "Inactive" || rawStatus === "INACTIVE" ? "INACTIVE" : "ACTIVE"
@@ -146,7 +157,7 @@ const updateProduct = async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.productId)) {
         return sendError(res, 400, "Mã sản phẩm không hợp lệ.", "INVALID_ID");
     }
-    const current = await Product.findById(req.params.productId).select("category availability");
+    const current = await Product.findById(req.params.productId).select("category availability isFeatured");
     if (!current) return sendError(res, 404, "Không tìm thấy sản phẩm.", "NOT_FOUND");
 
     const parsed = validateProductInput({ ...current.toObject(), ...req.body });

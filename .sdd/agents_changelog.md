@@ -50,6 +50,9 @@
 | 2026-12-15 | Thêm 11 sản phẩm hoa lẻ (`productType: "INDIVIDUAL_FLOWER"`) từ 11 ảnh mới trong `backend/upload/` vào `backend/seed.js` (tổng 43 sản phẩm) và chạy lại `npm run seed` để hiển thị trong Đặt hoa theo yêu cầu. |
 | 2026-12-15 | Thêm 2 sản phẩm hoa lẻ mới (`Hoa Mao Lương Cánh Bướm Hồng Đậm` và `Hoa Cẩm Tú Cầu Hồng Phớt (Cành Lẻ)`) vào `backend/seed.js` (tổng 45 sản phẩm, 13 hoa lẻ) và chèn vào MongoDB. |
 | 2026-12-15 | Thêm 7 sản phẩm từ 7 ảnh mới vào danh mục `Lễ Tết` trong `backend/seed.js` (tổng 52 sản phẩm) và chèn vào MongoDB. |
+| 2026-12-15 | Sửa API danh sách yêu cầu hoa Admin để `status=` rỗng được hiểu là không lọc trạng thái, giúp bộ lọc “Tất cả trạng thái” hoạt động. |
+| 2026-12-15 | Thêm tên người nhận, số điện thoại và địa chỉ bắt buộc vào Custom Flower Request; prefill từ hồ sơ Customer, validate/lưu snapshot ở backend và hiển thị trong chi tiết Customer/Admin. |
+| 2026-12-15 | Cho phép Admin chọn Featured trong form quản lý Product; public Catalog lọc `isFeatured`, Homepage lấy tối đa 4 lựa chọn và loại chúng khỏi New Arrivals. |
 | 2026-12-13 | Thêm lệnh `npm start` tại thư mục gốc để chạy backend và frontend cùng lúc; cập nhật hướng dẫn khởi chạy. |
 | 2026-12-13 | Hoàn tất Bloomify AI Phase 0 source audit, kiến trúc và roadmap; soạn spec/plan/tasks Phase 1 chat, ghi rõ provider/identity/retention đang chặn code. Chưa thay đổi application code hoặc chạy DB/test/build. |
 | 2026-12-13 | Triển khai lát cắt chat Bloomify AI với Gemini Free Tier `gemini-3.5-flash-lite`, backend-only key, adapter, quota caps, guest transcript TTL, PII filtering, widget catalog, cấu hình/docs và unit/UI tests. Sửa quota upsert và tuần tự hóa việc tạo message trong Mongo transaction; backend 54/54, frontend 47/47, lint/build đạt; DB/Gemini thật chưa được gọi. |

@@ -68,6 +68,7 @@ Customer đã đăng nhập có thể:
 - Lựa chọn nhiều loại hoa.
 - Chọn số lượng cho từng loại.
 - Gửi yêu cầu đặt hoa.
+- Nhập tên người nhận, số điện thoại và địa chỉ nhận hoa; hệ thống điền sẵn từ hồ sơ nếu có.
 - Xem danh sách yêu cầu đã gửi.
 - Xem chi tiết yêu cầu.
 - Theo dõi trạng thái xử lý.
@@ -154,8 +155,11 @@ Thông tin gửi đi:
 
 - Danh sách Product ID.
 - Số lượng từng loại hoa.
+- Tên người nhận, số điện thoại và địa chỉ nhận hoa (bắt buộc).
 - Ghi chú bổ sung (không bắt buộc).
 - Thời gian mong muốn nhận hoa (nếu có).
+
+Tên, số điện thoại và địa chỉ được điền sẵn từ hồ sơ Customer nếu hồ sơ đã có dữ liệu; Customer có thể chỉnh sửa trước khi gửi. Backend bắt buộc kiểm tra và lưu snapshot thông tin nhận hoa cùng yêu cầu.
 
 Backend thực hiện:
 
@@ -220,6 +224,7 @@ Thông tin gồm:
 
 - Request Code.
 - Customer Information.
+- Tên người nhận, số điện thoại và địa chỉ nhận hoa đã lưu cùng yêu cầu.
 - Request Date.
 - Danh sách các loại hoa.
 - Hình ảnh từng loại hoa.
@@ -300,6 +305,9 @@ Các trường:
 | _id | ObjectId | Request ID |
 | requestCode | String | Mã yêu cầu duy nhất |
 | customer | ObjectId | Reference đến User |
+| recipientName | String | Tên người nhận snapshot, bắt buộc |
+| recipientPhone | String | Số điện thoại người nhận snapshot, bắt buộc |
+| shippingAddress | String | Địa chỉ nhận hoa snapshot, bắt buộc |
 | items | Array | Danh sách hoa Customer lựa chọn |
 | note | String | Ghi chú bổ sung |
 | preferredDate | Date | Ngày mong muốn nhận hoa |
@@ -375,12 +383,16 @@ Body đề xuất:
       "quantity": 5
     }
   ],
+  "recipientName": "Nguyen An",
+  "recipientPhone": "0901234567",
+  "shippingAddress": "123 Pho Hue, Ha Noi",
   "note": "Please arrange the flowers in a romantic style.",
   "preferredDate": "2026-12-20"
 }
 ```
 
 Backend tự xác định Customer từ `req.user`.
+Ba trường người nhận là bắt buộc; API kiểm tra tên 2–100 ký tự, điện thoại 8–30 ký tự và địa chỉ 5–300 ký tự sau khi trim.
 
 **3. GET `/api/custom-flower-requests/my-requests`**
 
@@ -603,6 +615,7 @@ Trang quản lý yêu cầu gồm:
 9. Customer theo dõi được trạng thái yêu cầu.
 10. Dữ liệu giữa các Customer được phân tách theo quyền sở hữu.
 11. Không ảnh hưởng đến Catalog, Cart và Order hiện có.
+12. Yêu cầu mới bắt buộc lưu tên người nhận, số điện thoại và địa chỉ; hồ sơ Customer được điền sẵn nếu có, và Customer/Admin xem lại được snapshot này.
 
 ## 13. Implementation Tasks
 

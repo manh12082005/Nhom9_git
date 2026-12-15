@@ -26,6 +26,8 @@ Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React v�
 
 Dự án được tổ chức thành 13 feature trong bốn domain tại `.sdd/features/`: `auth` (đăng ký, phiên, phân quyền), `catalog` (duyệt và tìm/lọc/sắp xếp), `customer` (giỏ, đơn hàng, hồ sơ và đặt hoa theo yêu cầu), và `admin` (danh mục, sản phẩm, khách hàng, đơn hàng, dashboard). Mỗi feature có spec riêng; xem `.sdd/features/README.md` để biết thứ tự phụ thuộc.
 
+Homepage lấy tối đa 4 sản phẩm Featured do Admin chọn và tối đa 8 sản phẩm mới chưa nổi bật; Catalog API tách hai nhóm bằng `Product.isFeatured`.
+
 Các feature liên kết với nhau: hoa có trạng thái khả dụng do Admin đặt được hiển thị trong catalog; hoa khách chọn được đưa vào giỏ và lưu thành snapshot khi checkout; Admin xử lý đơn; khách xem trạng thái mới nhất. Nghiệp vụ không dùng số lượng tồn kho.
 
 Catalog search/filter/sort đã triển khai: tìm theo tên không phân biệt hoa
@@ -46,6 +48,8 @@ riêng trong `CustomFlowerRequest` và dùng API Customer `/api/custom-flower-re
 cùng API Admin `/api/admin/custom-flower-requests`. Không tạo Order, không sửa
 Cart/tồn kho và không chạy migration/seed cho feature này. Chỉ xem tiến độ
 nghiệm thu trong `task.md`; lưu trữ/integration thật chưa được xác minh bằng kết nối MongoDB.
+Yêu cầu Custom Flower Order lưu snapshot tên người nhận, điện thoại và địa chỉ bắt buộc; form điền sẵn best-effort từ hồ sơ Customer.
+Danh sách Admin coi query `status` rỗng là không lọc trạng thái để mặc định “Tất cả trạng thái” hoạt động.
 
 ## Nguyên tắc làm việc
 

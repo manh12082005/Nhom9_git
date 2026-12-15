@@ -23,6 +23,11 @@ const productSchema = new mongoose.Schema(
             default: "READY_MADE_BOUQUET",
             index: true
         },
+        isFeatured: {
+            type: Boolean,
+            default: false,
+            index: true
+        },
         image: {
             type: String,
             default: ""

@@ -12,28 +12,29 @@ const CATEGORY_IMAGE_PRODUCT_LIMIT = 12
 const EVENT_CATEGORY_NAME = 'Hoa sự kiện'
 const FEATURED_LIMIT = 4
 const NEW_ARRIVALS_LIMIT = 8
-const HOME_CATALOG_LIMIT = 12
 const HERO_IMAGE = getProductImageUrl('/uploads/Peoly.jpg')
 const STORY_IMAGE = getProductImageUrl('/uploads/BiNganHong.jpg')
 const CONGRATULATIONS_IMAGE = getProductImageUrl('/uploads/905198672_2016655389673408_8738975194415607289_n.jpg')
 
 const getHomeProducts = async () => {
-  const products = []
-  let page = 1
-
-  while (products.length < NEW_ARRIVALS_LIMIT) {
-    const catalog = await getCatalog({
+  const [newArrivals, featured] = await Promise.all([
+    getCatalog({
       sort: 'createdAt_desc',
       productType: 'READY_MADE_BOUQUET',
-      limit: HOME_CATALOG_LIMIT,
-      page,
-    })
-    products.push(...catalog.items)
-    if (page >= catalog.pagination.totalPages || catalog.items.length === 0) break
-    page += 1
-  }
+      isFeatured: false,
+      limit: NEW_ARRIVALS_LIMIT,
+      page: 1,
+    }),
+    getCatalog({
+      sort: 'createdAt_desc',
+      productType: 'READY_MADE_BOUQUET',
+      isFeatured: true,
+      limit: FEATURED_LIMIT,
+      page: 1,
+    }),
+  ])
 
-  return products.slice(0, NEW_ARRIVALS_LIMIT)
+  return { newArrivals: newArrivals.items, featured: featured.items }
 }
 
 const getCategoryImage = (category, products) => {
@@ -144,7 +145,7 @@ function HomePage() {
   const [categoryStatus, setCategoryStatus] = useState('loading')
   const [occasionProducts, setOccasionProducts] = useState([])
   const [occasionProductsError, setOccasionProductsError] = useState(false)
-  const [products, setProducts] = useState([])
+  const [products, setProducts] = useState({ newArrivals: [], featured: [] })
   const [productStatus, setProductStatus] = useState('loading')
   const [searchInput, setSearchInput] = useState('')
   const [cartNotice, setCartNotice] = useState(null)
@@ -163,9 +164,9 @@ function HomePage() {
 
   const loadProducts = useCallback(async () => {
     try {
-      const latestProducts = await getHomeProducts()
-      setProducts(latestProducts)
-      setProductStatus(latestProducts.length > 0 ? 'success' : 'empty')
+      const homeProducts = await getHomeProducts()
+      setProducts(homeProducts)
+      setProductStatus(homeProducts.newArrivals.length + homeProducts.featured.length > 0 ? 'success' : 'empty')
     } catch {
       setProductStatus('error')
     }
@@ -184,10 +185,10 @@ function HomePage() {
       if (!ignore) setCategoryStatus('error')
     })
 
-    getHomeProducts().then((latestProducts) => {
+    getHomeProducts().then((homeProducts) => {
       if (ignore) return
-      setProducts(latestProducts)
-      setProductStatus(latestProducts.length > 0 ? 'success' : 'empty')
+      setProducts(homeProducts)
+      setProductStatus(homeProducts.newArrivals.length + homeProducts.featured.length > 0 ? 'success' : 'empty')
     }).catch(() => {
       if (!ignore) setProductStatus('error')
     })
@@ -214,8 +215,10 @@ function HomePage() {
     () => occasionCategory?.children?.slice(0, CATEGORY_LIMIT) || [],
     [occasionCategory],
   )
-  const featuredProducts = products.slice(0, FEATURED_LIMIT)
-  const newArrivals = products.slice(0, NEW_ARRIVALS_LIMIT)
+  const featuredProducts = products.featured
+  const newArrivals = products.newArrivals
+  const featuredStatus = productStatus === 'success' && !featuredProducts.length ? 'empty' : productStatus
+  const newArrivalsStatus = productStatus === 'success' && !newArrivals.length ? 'empty' : productStatus
   const showAddToCart = !isLoadingSession && user?.role !== 'ADMIN'
   const addActionLabel = user?.role === 'CUSTOMER'
     ? 'Thêm vào giỏ'
@@ -358,10 +361,10 @@ function HomePage() {
         <ProductShelf
           id="featured"
           title="Lựa chọn nổi bật"
-          description="Những sản phẩm mới nhất đang có tại Bloomify."
+          description="Những mẫu hoa được Bloomify chọn giới thiệu trên trang chủ."
           products={featuredProducts}
-          status={productStatus}
-          emptyMessage="Chưa có sản phẩm nổi bật."
+          status={featuredStatus}
+          emptyMessage="Admin chưa chọn sản phẩm nổi bật."
           onRetry={retryProducts}
           onAddToCart={showAddToCart ? handleAddToCart : undefined}
           addActionLabel={addActionLabel}
@@ -390,7 +393,7 @@ function HomePage() {
           title="Hoa mới về"
           description="Khám phá những sản phẩm vừa được cập nhật."
           products={newArrivals}
-          status={productStatus}
+          status={newArrivalsStatus}
           emptyMessage="Chưa có hoa khả dụng."
           onRetry={retryProducts}
           onAddToCart={showAddToCart ? handleAddToCart : undefined}

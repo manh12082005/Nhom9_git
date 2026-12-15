@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { fetchAccountProfile } from '../services/accountService'
 import { createCustomFlowerRequest, getAvailableFlowers } from '../services/customFlowerRequestService'
 import { getProductImageUrl } from '../services/productService'
 import './CustomFlowerOrderPage.css'
@@ -10,6 +11,24 @@ const getErrorMessage = (error) => (
   || error?.response?.data?.message
   || 'Không thể hoàn tất yêu cầu. Vui lòng thử lại.'
 )
+const validateRecipientInfo = (values) => {
+  const errors = {}
+  const recipientName = values.recipientName.trim()
+  const recipientPhone = values.recipientPhone.trim()
+  const shippingAddress = values.shippingAddress.trim()
+
+  if (recipientName.length < 2 || recipientName.length > 100) {
+    errors.recipientName = 'Tên người nhận phải có từ 2 đến 100 ký tự.'
+  }
+  if (recipientPhone.length < 8 || recipientPhone.length > 30) {
+    errors.recipientPhone = 'Số điện thoại phải có từ 8 đến 30 ký tự.'
+  }
+  if (shippingAddress.length < 5 || shippingAddress.length > 300) {
+    errors.shippingAddress = 'Địa chỉ nhận hoa phải có từ 5 đến 300 ký tự.'
+  }
+
+  return errors
+}
 
 export default function CustomFlowerOrderPage() {
   const [flowers, setFlowers] = useState([])
@@ -22,12 +41,37 @@ export default function CustomFlowerOrderPage() {
   const [referenceImages, setReferenceImages] = useState([])
   const [imageError, setImageError] = useState('')
   const [preferredDate, setPreferredDate] = useState('')
+  const [recipientInfo, setRecipientInfo] = useState({
+    recipientName: '',
+    recipientPhone: '',
+    shippingAddress: '',
+  })
+  const [recipientErrors, setRecipientErrors] = useState({})
   const [loadState, setLoadState] = useState('loading')
   const [loadError, setLoadError] = useState('')
   const [retry, setRetry] = useState(0)
   const [submitError, setSubmitError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    let active = true
+    fetchAccountProfile()
+      .then((data) => {
+        if (!active || !data?.user) return
+        setRecipientInfo((current) => ({
+          recipientName: current.recipientName || data.user.fullName || '',
+          recipientPhone: current.recipientPhone || data.user.phone || '',
+          shippingAddress: current.shippingAddress || data.user.address || '',
+        }))
+      })
+      .catch(() => {
+        // Profile prefill is best-effort; customers can enter recipient details manually.
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -121,11 +165,21 @@ export default function CustomFlowerOrderPage() {
       return
     }
 
+    const validationErrors = validateRecipientInfo(recipientInfo)
+    setRecipientErrors(validationErrors)
+    if (Object.keys(validationErrors).length) {
+      setSubmitError('Vui lòng nhập đầy đủ thông tin người nhận hợp lệ.')
+      return
+    }
+
     setIsSubmitting(true)
     setSubmitError('')
     try {
       const payload = {
         items: selectedFlowers.map(({ productId, quantity }) => ({ productId, quantity })),
+        recipientName: recipientInfo.recipientName.trim(),
+        recipientPhone: recipientInfo.recipientPhone.trim(),
+        shippingAddress: recipientInfo.shippingAddress.trim(),
         note: note.trim(),
         referenceImages,
         ...(preferredDate ? { preferredDate } : {}),
@@ -290,6 +344,64 @@ export default function CustomFlowerOrderPage() {
           )}
 
           <form className="custom-flower-request-form" onSubmit={handleSubmit}>
+            <div className="custom-flower-recipient-fields" aria-label="Thông tin người nhận">
+              <p className="custom-flower-recipient-heading">Thông tin người nhận</p>
+              <label htmlFor="custom-recipient-name">
+                <span>Tên người nhận *</span>
+                <input
+                  id="custom-recipient-name"
+                  name="recipientName"
+                  autoComplete="name"
+                  maxLength={100}
+                  required
+                  value={recipientInfo.recipientName}
+                  aria-invalid={Boolean(recipientErrors.recipientName)}
+                  aria-describedby={recipientErrors.recipientName ? 'custom-recipient-name-error' : undefined}
+                  onChange={(event) => {
+                    setRecipientInfo((current) => ({ ...current, recipientName: event.target.value }))
+                    setRecipientErrors((current) => ({ ...current, recipientName: '' }))
+                  }}
+                />
+                {recipientErrors.recipientName && <span id="custom-recipient-name-error" className="custom-flower-form-error" role="alert">{recipientErrors.recipientName}</span>}
+              </label>
+              <label htmlFor="custom-recipient-phone">
+                <span>Số điện thoại *</span>
+                <input
+                  id="custom-recipient-phone"
+                  name="recipientPhone"
+                  type="tel"
+                  autoComplete="tel"
+                  maxLength={30}
+                  required
+                  value={recipientInfo.recipientPhone}
+                  aria-invalid={Boolean(recipientErrors.recipientPhone)}
+                  aria-describedby={recipientErrors.recipientPhone ? 'custom-recipient-phone-error' : undefined}
+                  onChange={(event) => {
+                    setRecipientInfo((current) => ({ ...current, recipientPhone: event.target.value }))
+                    setRecipientErrors((current) => ({ ...current, recipientPhone: '' }))
+                  }}
+                />
+                {recipientErrors.recipientPhone && <span id="custom-recipient-phone-error" className="custom-flower-form-error" role="alert">{recipientErrors.recipientPhone}</span>}
+              </label>
+              <label htmlFor="custom-recipient-address">
+                <span>Địa chỉ nhận hoa *</span>
+                <input
+                  id="custom-recipient-address"
+                  name="shippingAddress"
+                  autoComplete="street-address"
+                  maxLength={300}
+                  required
+                  value={recipientInfo.shippingAddress}
+                  aria-invalid={Boolean(recipientErrors.shippingAddress)}
+                  aria-describedby={recipientErrors.shippingAddress ? 'custom-recipient-address-error' : undefined}
+                  onChange={(event) => {
+                    setRecipientInfo((current) => ({ ...current, shippingAddress: event.target.value }))
+                    setRecipientErrors((current) => ({ ...current, shippingAddress: '' }))
+                  }}
+                />
+                {recipientErrors.shippingAddress && <span id="custom-recipient-address-error" className="custom-flower-form-error" role="alert">{recipientErrors.shippingAddress}</span>}
+              </label>
+            </div>
             <label>
               <span>Ghi chú cho cửa hàng</span>
               <textarea

@@ -147,15 +147,17 @@ Mỗi Product Card gồm:
 Yêu cầu:
 
 - Chỉ hiển thị Product có status `Available`.
-- Lấy 4 sản phẩm mới nhất bằng Catalog API (`sort=createdAt_desc`, `limit=8`)
-  và dùng 4 sản phẩm đầu tiên.
+- Lấy tối đa 4 sản phẩm `isFeatured=true` và tối đa 8 sản phẩm
+  `isFeatured=false` bằng hai Catalog API calls độc lập; New Arrivals sắp xếp
+  theo `createdAt` giảm dần.
 - Giá sản phẩm lấy từ Database.
 - Add to Cart sử dụng Cart Context/API hiện có.
 - Sau khi thêm thành công, Cart Count được cập nhật.
 - Hiển thị thông báo khi thêm sản phẩm thành công hoặc thất bại.
 - Có nút View All để điều hướng đến Product List.
-- Không có cờ Featured; do đó khu vực này có thể trùng sản phẩm với New
-  Arrivals, không tự thêm flag hoặc schema.
+- Dùng cờ `Product.isFeatured` do Admin chọn trong trang quản lý sản phẩm;
+  cờ mặc định `false`, chỉ bó hoa thành phẩm được chọn. New Arrivals lọc
+  `isFeatured=false` để không lặp Featured.
 
 ### 4.5. New Arrivals
 
@@ -221,11 +223,12 @@ Contract public được duyệt mở rộng trên endpoint hiện có:
 - `GET /api/categories`: mỗi node công khai giữ `_id`, `name`, `children` và
   bổ sung `image`, `description` từ Category model hiện có.
 - `GET /api/products`: giữ query cũ; thêm `sort=createdAt_desc`, `limit` số
-  nguyên từ 1–12 (mặc định 12), và `createdAt` trong mỗi public Product.
-  Pagination `pageSize` phản ánh `limit`. Homepage dùng limit 8; Featured lấy
-  4 mục đầu từ response.
+  nguyên từ 1–12 (mặc định 12), filter `isFeatured=true|false`, và `createdAt`
+  trong mỗi public Product. Product legacy thiếu cờ được tính là chưa nổi bật
+  khi lọc `false`. Pagination `pageSize` phản ánh `limit`.
 
-Không tạo Product Model hoặc Category Model mới.
+Mở rộng Product model với `isFeatured` Boolean mặc định `false`; không tạo
+Product Model hoặc Category Model mới.
 - Không thêm Featured flag hoặc endpoint mới.
 
 ### Cart

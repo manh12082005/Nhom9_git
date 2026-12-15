@@ -12,7 +12,7 @@ const STATUS_TRANSITIONS = {
     PREPARING: ["COMPLETED"]
 };
 const MAX_REQUEST_CODE_ATTEMPTS = 3;
-const requestFields = "_id requestCode customer items note referenceImages preferredDate status rejectionReason createdAt updatedAt";
+const requestFields = "_id requestCode customer recipientName recipientPhone shippingAddress items note referenceImages preferredDate status rejectionReason createdAt updatedAt";
 
 class CustomFlowerRequestError extends Error {
     constructor(statusCode, code, message) {
@@ -58,6 +58,25 @@ const validateRequestPayload = (payload) => {
         throw validationError("Vui lòng chọn ít nhất một loại hoa.");
     }
 
+    const recipientFields = [
+        { key: "recipientName", label: "Tên người nhận", min: 2, max: 100 },
+        { key: "recipientPhone", label: "Số điện thoại người nhận", min: 8, max: 30 },
+        { key: "shippingAddress", label: "Địa chỉ nhận hoa", min: 5, max: 300 }
+    ];
+    const recipient = {};
+    for (const field of recipientFields) {
+        const value = payload[field.key];
+        if (typeof value !== "string") {
+            throw validationError(`${field.label} là bắt buộc.`);
+        }
+        const trimmedValue = value.trim();
+        const length = Array.from(trimmedValue).length;
+        if (length < field.min || length > field.max) {
+            throw validationError(`${field.label} phải có từ ${field.min} đến ${field.max} ký tự.`);
+        }
+        recipient[field.key] = trimmedValue;
+    }
+
     const seenProductIds = new Set();
     const items = payload.items.map((item) => {
         if (!item || typeof item !== "object" || Array.isArray(item)) {
@@ -91,6 +110,7 @@ const validateRequestPayload = (payload) => {
     }
 
     return {
+        ...recipient,
         items,
         note: typeof payload.note === "string" ? payload.note.trim() : "",
         referenceImages,
@@ -121,6 +141,9 @@ const toRequestResponse = (request) => {
     return {
         id: String(source._id || source.id),
         requestCode: source.requestCode,
+        recipientName: source.recipientName || "",
+        recipientPhone: source.recipientPhone || "",
+        shippingAddress: source.shippingAddress || "",
         ...(customer ? { customer } : {}),
         items: (source.items || []).map((item) => ({
             productId: String(item.product?._id || item.product),
@@ -205,6 +228,9 @@ const createRequest = async ({ customerId, payload }) => {
         const request = new CustomFlowerRequest({
             requestCode: generateRequestCode(),
             customer: customerId,
+            recipientName: normalized.recipientName,
+            recipientPhone: normalized.recipientPhone,
+            shippingAddress: normalized.shippingAddress,
             items,
             note: normalized.note,
             referenceImages: normalized.referenceImages,

@@ -24,7 +24,7 @@ Cho phép Customer chọn các loại hoa lẻ đủ điều kiện, điều ch�
 
 1. **Phân loại hoa lẻ:** Dùng trường `productType` với enum `INDIVIDUAL_FLOWER` / `READY_MADE_BOUQUET` như gợi ý trong spec. Sản phẩm hiện hữu chưa có giá trị sẽ không được coi là hoa lẻ; Admin phải phân loại rõ khi sửa sản phẩm. Sản phẩm mới mặc định là `READY_MADE_BOUQUET`. Không chạy migration/seed trên database hiện tại.
 2. **Admin API path:** Giữ nguyên contract của spec: `/api/admin/custom-flower-requests`. Route mới dùng middleware Bearer JWT và Admin hiện có; Frontend dùng authenticated Axios client trỏ tới `/api`.
-3. **Validation:** Bắt buộc ít nhất một item; `productId` hợp lệ và không trùng; quantity là số nguyên dương. Không đặt giới hạn tối đa chưa có trong spec. Note là chuỗi được trim; preferredDate là trường tùy chọn và phải là ngày hợp lệ, không thêm chính sách lead time/múi giờ chưa được yêu cầu.
+3. **Validation:** Bắt buộc ít nhất một item; `productId` hợp lệ và không trùng; quantity là số nguyên dương. Tên người nhận bắt buộc 2–100 ký tự, điện thoại 8–30 ký tự, địa chỉ 5–300 ký tự sau khi trim; giới hạn đồng bộ với checkout. Không đặt giới hạn tối đa số lượng hoa chưa có trong spec. Note là chuỗi được trim; preferredDate là trường tùy chọn và phải là ngày hợp lệ.
 4. **Giá và mã yêu cầu:** `Product.price` hiện là bắt buộc, vì vậy luôn lưu `unitPrice` snapshot và hiển thị tổng tiền dạng tạm tính theo giá tại lúc gửi, không tạo cam kết giá/order. Sinh `requestCode` dạng `CFO-YYYYMMDD-<mã ngẫu nhiên>` với unique index và retry khi va chạm.
 5. **Thông báo:** Chỉ xác nhận submit trên giao diện và hiển thị trạng thái trong trang yêu cầu; không gửi email/SMS/push theo yêu cầu chung hiện chưa hỗ trợ các kênh này.
 
@@ -51,10 +51,10 @@ Cho phép Customer chọn các loại hoa lẻ đủ điều kiện, điều ch�
 ### 5.1. Dữ liệu và backend
 
 - Tạo model riêng `CustomFlowerRequest`; không tái sử dụng `Order`.
-- Lưu `requestCode` duy nhất; `customer` lấy từ phiên đăng nhập; `items` chứa tham chiếu Product cùng snapshot tên/ảnh/giá (giá theo quyết định ở mục 3), số lượng; lưu `note`, `preferredDate`, `status`, `rejectionReason` và timestamps theo spec.
+- Lưu `requestCode` duy nhất; `customer` lấy từ phiên đăng nhập; lưu snapshot `recipientName`, `recipientPhone`, `shippingAddress` từ form sau khi backend validate; `items` chứa tham chiếu Product cùng snapshot tên/ảnh/giá (giá theo quyết định ở mục 3), số lượng; lưu `note`, `preferredDate`, `status`, `rejectionReason` và timestamps theo spec.
 - Tạo index unique cho `requestCode`. Quy tắc sinh mã và xử lý va chạm phải được chốt trước khi hoàn thiện service.
 - Tách nghiệp vụ vào service/controller theo cấu trúc backend hiện có. Dùng lỗi có mã/trạng thái rõ ràng theo convention hiện tại; không trả về thành công giả khi Product hoặc request không còn hợp lệ.
-- Với POST, chỉ nhận product ID và số lượng từ client; xác định Customer từ `req.user`; truy vấn lại Product ở server để xác nhận loại, trạng thái/availability và lấy snapshot. Không tin snapshot, giá, customer ID hoặc status do client gửi.
+- Với POST, chỉ nhận product ID, số lượng và thông tin nhận hoa từ client; xác định Customer từ `req.user`; truy vấn lại Product ở server để xác nhận loại, trạng thái/availability và lấy snapshot. Không tin snapshot hoa, giá, customer ID hoặc status do client gửi.
 - Với danh sách/chi tiết Customer, luôn giới hạn theo Customer đang đăng nhập. Với Admin, dùng middleware xác thực và phân quyền hiện có.
 - Giữ state machine theo spec: `PENDING → CONFIRMED → PREPARING → COMPLETED`, hoặc `PENDING → REJECTED`; yêu cầu lý do khi từ chối và từ chối các chuyển trạng thái không hợp lệ.
 - Không tạo side effect lên Order, Cart hoặc stock.
@@ -66,12 +66,13 @@ Triển khai đúng contract trong spec:
 - Customer: `GET /api/custom-flower-requests/available-flowers`, `POST /api/custom-flower-requests`, `GET /api/custom-flower-requests/my-requests` và `GET /api/custom-flower-requests/my-requests/:id`.
 - Admin: `GET /api/admin/custom-flower-requests`, `GET /api/admin/custom-flower-requests/:id` và `PATCH /api/admin/custom-flower-requests/:id/status`.
 
-Giữ request/response fields đã nêu trong `spec.md`; list response dùng `sendSuccess` với `meta` phân trang theo convention hiện tại. Tận dụng response/error helpers hiện có; không thêm field nghiệp vụ vào payload.
+Giữ request/response fields đã nêu trong `spec.md`; POST nhận ba trường người nhận bắt buộc và response của Customer/Admin trả ba trường snapshot. List response dùng `sendSuccess` với `meta` phân trang theo convention hiện tại. Tận dụng response/error helpers hiện có.
 
 ### 5.3. Frontend
 
 - Thêm route Customer được bảo vệ với role `CUSTOMER`; unauthenticated Customer được chuyển qua luồng đăng nhập hiện có.
 - Tạo trang chọn hoa, trang danh sách yêu cầu của Customer và trang chi tiết/trạng thái. Tách service API và component theo convention của frontend.
+- Form tạo yêu cầu gọi `fetchAccountProfile()` theo best-effort để điền tên, số điện thoại và địa chỉ; cho phép sửa, báo lỗi từng trường và không gửi khi thông tin nhận hoa thiếu/sai.
 - Tạo CTA Homepage và mục đầu tiên trong điều hướng chính theo yêu cầu người dùng; giữ route Customer có bảo vệ role.
 - Thêm mục điều hướng Admin và trang danh sách/chi tiết yêu cầu trong `AdminLayout`; chỉ Admin truy cập được.
 - Hiển thị loading, empty, validation và API error states tường minh. Không hiển thị giá tổng hoặc khẳng định giá cuối cùng nếu chưa được xác nhận.
@@ -92,6 +93,7 @@ Giữ request/response fields đã nêu trong `spec.md`; list response dùng `se
 - Customer chỉ xem được request của mình; Admin API và trang quản trị từ chối người không có quyền.
 - Từ chối yêu cầu thiếu lý do; không cho phép chuyển trạng thái ngoài state machine.
 - Customer có thể chọn, chỉnh số lượng, xóa item, gửi yêu cầu và xem trạng thái; Admin có thể xem và xử lý request.
+- Yêu cầu mới lưu đủ tên người nhận, số điện thoại và địa chỉ; hồ sơ sẵn có được prefill, Customer được sửa và Admin/Customer xem lại đúng snapshot.
 - Không có Order mới được tạo, không thay đổi Cart/stock/payment.
 - Các test cần ánh xạ rõ ràng tới CFO-01…CFO-16 trong `spec.md`; chỉ đánh dấu đạt khi có kết quả kiểm thử thực tế.
 

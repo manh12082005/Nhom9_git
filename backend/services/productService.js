@@ -122,6 +122,7 @@ const getPublicCatalog = async ({
     page = 1,
     limit = catalogPageSize,
     productType,
+    isFeatured,
     includeDescription = false
 } = {}) => {
     const activeCategories = await Category.find({ status: "Active" })
@@ -162,6 +163,11 @@ const getPublicCatalog = async ({
     };
     if (productType) {
         query.productType = productType;
+    }
+    if (isFeatured === true) {
+        query.isFeatured = true;
+    } else if (isFeatured === false) {
+        query.isFeatured = { $ne: true };
     }
     const searchTerm = q.trim();
     if (searchTerm) {

@@ -112,6 +112,15 @@ export default function CustomRequestDetailPage() {
         )}
 
         <section className="custom-request-progress">
+          <h2>Thông tin người nhận</h2>
+          <dl className="custom-request-information">
+            <div><dt>Người nhận</dt><dd>{request.recipientName || 'Chưa cung cấp'}</dd></div>
+            <div><dt>Số điện thoại</dt><dd>{request.recipientPhone || 'Chưa cung cấp'}</dd></div>
+            <div><dt>Địa chỉ</dt><dd>{request.shippingAddress || 'Chưa cung cấp'}</dd></div>
+          </dl>
+        </section>
+
+        <section className="custom-request-progress">
           <h2>Thành phần bó hoa</h2>
           <ul className="custom-request-items">
             {request.items.map((item) => (

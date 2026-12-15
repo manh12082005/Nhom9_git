@@ -92,7 +92,7 @@ const getAdminRequests = async (req, res, next) => {
     if (req.query.search !== undefined && typeof req.query.search !== "string") {
         return sendError(res, 400, "Từ khóa tìm kiếm không hợp lệ.", "VALIDATION_ERROR");
     }
-    if (req.query.status !== undefined && !REQUEST_STATUSES.includes(req.query.status)) {
+    if (req.query.status !== undefined && req.query.status !== "" && !REQUEST_STATUSES.includes(req.query.status)) {
         return sendError(res, 400, "Trạng thái yêu cầu không hợp lệ.", "VALIDATION_ERROR");
     }
     const pagination = parsePagination(req.query);
@@ -102,7 +102,7 @@ const getAdminRequests = async (req, res, next) => {
     try {
         const result = await customFlowerRequestService.getAdminRequests({
             search: req.query.search || "",
-            status: req.query.status,
+            status: req.query.status || undefined,
             ...pagination
         });
         return sendSuccess(res, 200, result.items, result.pagination);

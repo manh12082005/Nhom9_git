@@ -49,6 +49,27 @@ const customFlowerRequestSchema = new mongoose.Schema(
             required: true,
             index: true
         },
+        recipientName: {
+            type: String,
+            required: true,
+            trim: true,
+            minlength: 2,
+            maxlength: 100
+        },
+        recipientPhone: {
+            type: String,
+            required: true,
+            trim: true,
+            minlength: 8,
+            maxlength: 30
+        },
+        shippingAddress: {
+            type: String,
+            required: true,
+            trim: true,
+            minlength: 5,
+            maxlength: 300
+        },
         items: {
             type: [customFlowerRequestItemSchema],
             required: true,

@@ -56,7 +56,7 @@ Implementation và kiểm tra tự động đã hoàn thành. Tích hợp HTTP v
 
 - [x] **T007 — Tạo route và điểm vào Custom Flower Order.** Bảo vệ bằng `ProtectedRoute` role `CUSTOMER`; thêm CTA Homepage và mục đầu tiên của điều hướng chính theo yêu cầu người dùng.
 - [x] **T008 — Tạo giao diện chọn thành phần hoa.** Hiển thị catalog đủ điều kiện; thêm/chỉnh số lượng/xóa item; xử lý loading, empty, validation và lỗi API.
-- [x] **T009 — Tạo submit/review flow.** Chỉ gửi product IDs, quantities, note và preferredDate; không gửi snapshot giá/owner từ client.
+- [x] **T009 — Tạo submit/review flow.** Gửi product IDs, quantities, thông tin người nhận, note và preferredDate; không gửi snapshot giá/owner từ client.
 - [x] **T010 — Tạo trang danh sách và chi tiết trạng thái của Customer.** Hiển thị dữ liệu từ API; backend giới hạn theo owner; có empty/loading/error states.
 
 ## 4. Admin UI
@@ -65,6 +65,10 @@ Implementation và kiểm tra tự động đã hoàn thành. Tích hợp HTTP v
 - [x] **T012 — Tạo danh sách/chi tiết và cập nhật trạng thái.** Hiển thị item snapshots, ngày mong muốn, ghi chú; bắt buộc lý do từ chối; phản hồi rõ lỗi chuyển trạng thái không hợp lệ.
 
 ## 5. Kiểm thử và hoàn tất
+
+- [x] **T017 — Thu thập thông tin người nhận cho yêu cầu hoa.** Thêm tên, điện thoại và địa chỉ bắt buộc; prefill best-effort từ hồ sơ; backend validate/lưu snapshot và Customer/Admin xem chi tiết.
+
+  **Bằng chứng:** `CustomFlowerRequest` schema và service validate/lưu/trả snapshot; form gọi `fetchAccountProfile()` và cho phép chỉnh sửa; trang chi tiết Customer/Admin hiển thị ba trường; spec và plan đã cập nhật. Frontend production build, backend `node --check` và `git diff --check` đạt; không chạy tests theo yêu cầu phiên.
 
 - [x] **T013 — Thêm backend tests.** Bao phủ phân loại/availability, payload validation, snapshot, ownership, route authorization, requestCode, rejection reason và các chuyển trạng thái.
 
@@ -88,11 +92,11 @@ Implementation và kiểm tra tự động đã hoàn thành. Tích hợp HTTP v
 | CFO-05 | Đã triển khai | Available-flower endpoint có filter type/status/search/pagination; backend tests. |
 | CFO-06 | Đã triển khai | Trang chọn hoa, responsive CSS, loading/empty/error. |
 | CFO-07 | Đã triển khai | Selected flowers, quantity controls, remove, total count/estimate. |
-| CFO-08 | Đã triển khai | Submit gửi ID/quantity/note/preferredDate; frontend và service tests. |
+| CFO-08 | Đã triển khai | Submit gửi ID/quantity/thông tin người nhận/note/preferredDate; backend validate và lưu snapshot người nhận. |
 | CFO-09 | Đã triển khai | Customer request history và pagination. |
-| CFO-10 | Đã triển khai | Customer detail/status/progress view. |
+| CFO-10 | Đã triển khai | Customer detail/status/progress và snapshot thông tin người nhận. |
 | CFO-11 | Đã triển khai | Admin navigation, route, searchable/filterable request list. |
-| CFO-12 | Đã triển khai | Admin detail có Customer, flower snapshots và request notes/date. |
+| CFO-12 | Đã triển khai | Admin detail có Customer, recipient snapshot, flower snapshots và request notes/date. |
 | CFO-13 | Đã triển khai | Admin state transitions; từ chối yêu cầu lý do. |
 | CFO-14 | Đã triển khai | Responsive breakpoints cho desktop/tablet/mobile; chưa chạy kiểm thử viewport thủ công. |
 | CFO-15 | Đã kiểm thử | Backend 61/61, frontend 64/64. |

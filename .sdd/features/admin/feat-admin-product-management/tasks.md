@@ -57,6 +57,9 @@ description: "Danh sách công việc triển khai Quản lý sản phẩm Admin
 - [ ] T019 [P] Rà soát responsive, preview ảnh, form validation, focus/keyboard và bảo đảm UI không hiển thị số tồn kho trong `frontend/src/pages/admin/ProductManagementPage.jsx`
 - [ ] T020 Xác minh API catalog, product detail, cart và order dùng chung availability contract trong `backend/controllers` và `frontend/src/services`
 - [x] T021 Đối chiếu FR-PROD-001..004 và các quyết định Q-PROD-001..003 với `spec.md`; giữ stock, dùng URL ảnh và không tạo inventory logic
+- [x] T022 Thêm cờ `isFeatured` cho Product, API Admin validation/serialization và checkbox trong form sản phẩm; chỉ bó hoa thành phẩm được phép nổi bật.
+
+  **Bằng chứng:** `Product` schema mặc định `false`; controller Admin xác thực và trả cờ; Product Management form cho chọn/lưu và bảng thể hiện; backend syntax checks, frontend build và `git diff --check` đạt. Không chạy test suite trong phiên này.
 
 ---
 
@@ -68,6 +71,7 @@ description: "Danh sách công việc triển khai Quản lý sản phẩm Admin
 | FR-PROD-002 | T004, T013–T014, T016 | Availability do Admin đặt |
 | FR-PROD-003 | T005, T008–T009 | Category status khi tạo/sửa |
 | FR-PROD-004 | T015, T018 | Ẩn Unavailable khỏi catalog, chặn checkout phù hợp |
+| FR-PROD-005 | T022 | Admin chỉ đánh dấu bó hoa thành phẩm Featured |
 | NFR-PROD-001 | T006–T008, T013 | RBAC và kiểm tra server-side |
 | NFR-PROD-002 | T003–T004 | Migration và quy ước giá/status |
 

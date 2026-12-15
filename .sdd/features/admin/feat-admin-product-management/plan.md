@@ -58,9 +58,9 @@ Public catalog → query status AVAILABLE → không trả UNAVAILABLE
 | Method / Path | Quyền | Hành vi |
 |---|---|---|
 | `GET /api/v1/admin/products` | ADMIN | Danh sách cả Available/Unavailable, filter/search/pagination |
-| `POST /api/v1/admin/products` | ADMIN | Tạo với name, description, price, image, category, availability mặc định |
+| `POST /api/v1/admin/products` | ADMIN | Tạo với name, description, price, image, category, availability mặc định và `isFeatured` mặc định false |
 | `GET /api/v1/admin/products/:productId` | ADMIN | Chi tiết sản phẩm, kể cả category Inactive |
-| `PUT /api/v1/admin/products/:productId` | ADMIN | Cập nhật thông tin; hỗ trợ giữ category Inactive hiện tại |
+| `PUT /api/v1/admin/products/:productId` | ADMIN | Cập nhật thông tin và `isFeatured`; hỗ trợ giữ category Inactive hiện tại |
 | `PATCH /api/v1/admin/products/:productId/availability` | ADMIN | Đặt availability rõ ràng |
 | `GET /api/v1/products` và `GET /api/v1/products/:productId` | Công khai | Chỉ sản phẩm Available |
 
@@ -69,6 +69,7 @@ Envelope `{ success, data, error, meta }`; giá không âm, ObjectId hợp lệ,
 ## Dữ liệu và quy tắc
 
 - Thêm `availability` enum `AVAILABLE`/`UNAVAILABLE`, mặc định `AVAILABLE` để tương thích dữ liệu seed/legacy cho tới khi nhóm quyết định khác.
+- Thêm `isFeatured` Boolean mặc định `false`; chỉ cho phép `true` với `READY_MADE_BOUQUET`. Product legacy thiếu giá trị được hiểu là `false`; không cần backfill/migration.
 - `stock` hiện tồn tại nhưng không được hiển thị hay dùng để quyết định availability. Q-PROD-001 chưa được chốt: plan yêu cầu inventory audit và migration/backfill có thể rollback; không xóa stock trước quyết định nhóm.
 - Q-CAT-001 đã chọn phương án A: Product Available thuộc category Inactive vẫn hiện trong catalog tổng/tìm kiếm; category Inactive bị bỏ khỏi filter.
 - Sửa catalog không làm thay đổi snapshot đơn hàng.
@@ -90,6 +91,6 @@ Envelope `{ success, data, error, meta }`; giá không âm, ObjectId hợp lệ,
 
 - Dùng chung `AdminLayout`/sidebar được dựng ở feature Category; không tạo một shell quản trị thứ hai.
 - Trang sản phẩm có tiêu đề và nút “Thêm sản phẩm”, thanh tìm kiếm, lọc trạng thái Available/Unavailable và lọc danh mục, sau đó là bảng hoặc lưới quản trị có ảnh thumbnail, tên, danh mục, giá, trạng thái và thao tác sửa.
-- Form tạo/sửa nhóm trường theo thứ tự dễ nhập: ảnh URL/preview, tên, mô tả, giá VND, danh mục, availability; form sửa sản phẩm thuộc danh mục Inactive phải hiển thị cảnh báo và cho giữ nguyên danh mục.
+- Form tạo/sửa nhóm trường theo thứ tự dễ nhập: ảnh URL/preview, tên, mô tả, giá VND, loại sản phẩm, danh mục, cờ Featured cho bó hoa thành phẩm; form sửa sản phẩm thuộc danh mục Inactive phải hiển thị cảnh báo và cho giữ nguyên danh mục.
 - Không hiển thị số lượng `stock`. Availability là nhãn chữ, thao tác đổi trạng thái có feedback; trạng thái rỗng/lỗi/loading và xác nhận thao tác được thiết kế rõ.
 - Dùng layout responsive theo `DESIGN.md`: bảng cuộn hoặc chuyển hàng gọn trên mobile, form một cột, ảnh giữ tỷ lệ; hỗ trợ bàn phím, label và focus dễ thấy.
