@@ -55,3 +55,11 @@ nghiệm thu trong `task.md`; lưu trữ/integration thật chưa được xác 
 - Giữ hợp đồng API và dữ liệu nhất quán giữa các feature.
 - Quy ước đặt tên và tổ chức code được ghi trong `.sdd/constraints/coding-conventions.md`; layer chỉ được mô tả là hiện có sau khi xác minh trong repo.
 - Nghiệp vụ yêu cầu quản lý trạng thái hoa `Available`/`Unavailable` do Admin đặt, không quản lý tồn kho theo số lượng. Product model trong code hiện còn trường `stock`; cần có quyết định/migration trong plan trước khi ngừng sử dụng trường này.
+
+## Bloomify AI — trạng thái Phase 0/1
+
+- Phase 0 audit được ghi trong `docs/BLOOMIFY_AI_AUDIT.md`; kiến trúc và roadmap ở `docs/BLOOMIFY_AI_ARCHITECTURE.md` và `docs/BLOOMIFY_AI_IMPLEMENTATION_PLAN.md`.
+- Source hiện có customer storefront, catalog, cart, checkout/order và Admin UI/API; một số README/handoff cũ mô tả thiếu các phần này. Source và package manifest là căn cứ as-built.
+- Bloomify AI chat cơ bản đã có lát cắt đầu tiên trong `.sdd/features/ai/feat-ai-chat/`: guest conversation API, Mongo persistence/TTL, Gemini Free Tier adapter, app-level quotas, PII filtering và widget trong catalog layout. Custom order/catalog tools, supplier/search/quotation workflows chưa triển khai; nghiệp vụ phải chạy trực tiếp trên backend ở các phase sau.
+- Gemini model được ghim ở `gemini-3.5-flash-lite`, key chỉ ở backend. Chỉ cấu hình key của AI Studio project không liên kết Cloud Billing; không có paid fallback. Google quota thay đổi, phải kiểm tra AI Studio trước deploy.
+- AI phải dùng customer cookie auth riêng với Admin Bearer auth; các phase sau phải tái sử dụng catalog/cart/order backend và không để model quyết định giá/trạng thái/đơn hàng.

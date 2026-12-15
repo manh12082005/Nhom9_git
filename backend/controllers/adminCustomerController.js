@@ -10,8 +10,9 @@ const getCustomers = async (req, res) => {
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
     const filter = { role: "CUSTOMER" };
     if (["ACTIVE", "INACTIVE"].includes(req.query.status)) filter.status = req.query.status;
-    if (req.query.search?.trim()) {
-        const pattern = { $regex: escapeRegExp(req.query.search.trim()), $options: "i" };
+    const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+    if (search) {
+        const pattern = { $regex: escapeRegExp(search), $options: "i" };
         filter.$or = [{ fullName: pattern }, { email: pattern }, { phone: pattern }];
     }
 

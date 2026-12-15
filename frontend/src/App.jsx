@@ -17,6 +17,8 @@ import { AdminAuthProvider } from "./context/AdminAuthProvider";
 import { AuthProvider } from "./context/AuthProvider";
 import { CartProvider } from "./context/CartProvider";
 import AdminRoute from "./components/admin/AdminRoute";
+import ChatWidget from "./components/ai/ChatWidget";
+import { isChatWidgetVisible } from "./components/ai/chatWidgetVisibility";
 import AdminLayout from "./components/admin/AdminLayout";
 import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import CategoryManagementPage from "./pages/admin/CategoryManagementPage";
@@ -42,6 +44,7 @@ import MyCustomRequestsPage from "./pages/MyCustomRequestsPage";
 import CustomRequestDetailPage from "./pages/CustomRequestDetailPage";
 
 function CatalogLayout() {
+  const location = useLocation();
   const { user: customerUser } = useAuth();
   const { user: adminUser } = useAdminAuth();
   const user = adminUser || customerUser;
@@ -189,6 +192,7 @@ function CatalogLayout() {
         </nav>
       </header>
       <Outlet />
+      {isChatWidgetVisible(location.pathname) ? <ChatWidget /> : null}
     </>
   );
 }

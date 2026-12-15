@@ -1,0 +1,95 @@
+.bloomify-ai-widget {
+  position: fixed;
+  z-index: 1050;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  font-family: inherit;
+}
+
+.bloomify-ai-toggle {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: .7rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #315b46;
+  box-shadow: 0 8px 26px #183a2b33;
+  color: #fff;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.bloomify-ai-toggle:hover { background: #244a38; }
+.bloomify-ai-toggle:focus-visible,
+.bloomify-ai-panel button:focus-visible,
+.bloomify-ai-panel textarea:focus-visible,
+.bloomify-ai-panel a:focus-visible { outline: 3px solid #d6a84f; outline-offset: 3px; }
+.bloomify-ai-toggle-flower { font-size: 1.25rem; }
+
+.bloomify-ai-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + .8rem);
+  display: flex;
+  width: min( min(24rem, calc(100vw - 2rem)), calc(100vw - 2rem));
+  height: min( min(38rem, calc(100dvh - 7rem)), calc(100dvh - 7rem));
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #dce5dc;
+  border-radius: 1.1rem;
+  background: #fffefa;
+  box-shadow: 0 18px 60px #142b1c30;
+}
+
+.bloomify-ai-header {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .95rem 1rem;
+  background: #315b46;
+  color: #fff;
+}
+.bloomify-ai-brand-mark { font-size: 1.5rem; }
+.bloomify-ai-heading { flex: 1; }
+.bloomify-ai-heading h2 { margin: 0; font-size: 1rem; }
+.bloomify-ai-heading span { display: flex; align-items: center; gap: .4rem; margin-top: .15rem; font-size: .78rem; opacity: .88; }
+.bloomify-ai-heading span i { width: .45rem; height: .45rem; border-radius: 50%; background: #a8dbb0; }
+.bloomify-ai-close { border: 0; background: transparent; color: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+
+.bloomify-ai-transcript { flex: 1; overflow-y: auto; padding: 1rem; scroll-behavior: smooth; }
+.bloomify-ai-message { width: fit-content; max-width: 88%; margin: 0 0 .75rem; padding: .68rem .82rem; border-radius: .9rem; background: #f0f3ed; color: #24352a; overflow-wrap: anywhere; }
+.bloomify-ai-message p { margin: 0; white-space: pre-wrap; }
+.bloomify-ai-message--user { margin-left: auto; background: #315b46; color: #fff; }
+.bloomify-ai-message.is-error { border: 1px solid #f0d7b5; background: #fff8ed; color: #553d1e; }
+.bloomify-ai-suggestions { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0 .8rem; }
+.bloomify-ai-suggestions button, .bloomify-ai-retry, .bloomify-ai-load-error button { border: 1px solid #b7c9b9; border-radius: 999px; padding: .4rem .65rem; background: #fff; color: #315b46; font: inherit; font-size: .8rem; cursor: pointer; }
+.bloomify-ai-status { display: flex; align-items: center; gap: .5rem; color: #53675a; font-size: .85rem; }
+.bloomify-ai-dots { display: inline-flex; gap: .2rem; }
+.bloomify-ai-dots i { width: .32rem; height: .32rem; border-radius: 50%; background: #64816c; animation: bloomify-ai-pulse 1s infinite alternate; }
+.bloomify-ai-dots i:nth-child(2) { animation-delay: .2s; }
+.bloomify-ai-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes bloomify-ai-pulse { to { opacity: .25; transform: translateY(-2px); } }
+.bloomify-ai-contact-link { display: inline-block; margin-top: .5rem; color: #315b46; font-weight: 650; }
+.bloomify-ai-contact-note { margin: .45rem 0 0; font-size: .8rem; }
+.bloomify-ai-retry { margin-top: .5rem; }
+.bloomify-ai-load-error { color: #753d32; }
+.bloomify-ai-form { display: flex; align-items: end; gap: .5rem; padding: .75rem 1rem .35rem; border-top: 1px solid #e7e9e2; }
+.bloomify-ai-form textarea { flex: 1; resize: none; max-height: 7rem; padding: .7rem .75rem; border: 1px solid #ccd7cb; border-radius: .75rem; background: #fff; color: #25352a; font: inherit; }
+.bloomify-ai-send { display: grid; width: 2.7rem; height: 2.7rem; flex: 0 0 auto; place-items: center; border: 0; border-radius: 50%; background: #315b46; color: #fff; cursor: pointer; }
+.bloomify-ai-send:disabled { opacity: .45; cursor: not-allowed; }
+.bloomify-ai-send svg { width: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.bloomify-ai-privacy-note { margin: 0; padding: .4rem 1rem .75rem; color: #68766b; font-size: .72rem; }
+
+@media (max-width: 480px) {
+  .bloomify-ai-widget { right: max(.75rem, env(safe-area-inset-right)); bottom: max(.75rem, env(safe-area-inset-bottom)); }
+  .bloomify-ai-panel { position: fixed; inset: auto .5rem calc(4.5rem + env(safe-area-inset-bottom)); width: auto; height: min(38rem, calc(100dvh - 6rem)); }
+  .bloomify-ai-toggle { min-height: 3rem; padding: .65rem .9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloomify-ai-dots i { animation: none; }
+  .bloomify-ai-transcript { scroll-behavior: auto; }
+}
