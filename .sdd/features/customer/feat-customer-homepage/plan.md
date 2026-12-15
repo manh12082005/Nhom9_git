@@ -95,7 +95,8 @@ Mục tiêu: Giới thiệu Bloomify và thu hút Customer khám phá sản ph�
 
 Nội dung:
 
-- Dùng ảnh hiện có `backend/upload/Peony.jpg`.
+- Dùng ảnh độ phân giải cao `backend/upload/Peoly.jpg` làm nền Hero; ảnh được
+  crop bằng `object-fit: cover`, không kéo giãn tỷ lệ.
 - Tiêu đề: "Mỗi khoảnh khắc, một sắc hoa".
 - Mô tả ngắn, trung tính về việc khám phá hoa theo dịp.
 - CTA "Khám phá hoa" và tìm kiếm theo tên, cùng điều hướng đến Product List.
@@ -109,8 +110,9 @@ Yêu cầu:
 
 ### 4.3. Featured Categories
 
-Hiển thị tối đa 6 mục bằng cách flatten cây danh mục công khai theo đúng thứ
-tự API. Không hardcode lựa chọn danh mục thay cho dữ liệu Backend.
+Chọn danh mục cha `Hoa sự kiện` từ Category API và hiển thị tối đa 6 danh mục
+con trực tiếp theo đúng thứ tự API. Không hardcode tên các dịp thay cho dữ liệu
+Backend.
 
 Mỗi Category Card gồm:
 
@@ -123,8 +125,11 @@ Yêu cầu:
 
 - Dữ liệu lấy từ Categories API; public response bổ sung `image` và
   `description` từ Category model hiện có.
-- Không hardcode danh mục thay thế dữ liệu Database.
-- Click vào danh mục sẽ điều hướng đến Product List tương ứng.
+- Link "Xem tất cả hoa sự kiện" dùng ID danh mục cha; mỗi thẻ dùng ID danh mục
+  con tương ứng để điều hướng đến Product List.
+- Không hardcode tên các dịp thay thế dữ liệu Database.
+- Nếu danh mục con chưa có ảnh, dùng ảnh sản phẩm thật từ Catalog API đã lọc
+  theo danh mục cha `Hoa sự kiện`; không tạo ảnh giả hoặc thêm API contract.
 - Chỉ hiển thị danh mục đang hoạt động nếu Category Model có trạng thái.
 
 ### 4.4. Featured Products

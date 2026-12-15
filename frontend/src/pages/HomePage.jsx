@@ -8,18 +8,37 @@ import { getCatalog, getCategories, getProductImageUrl } from '../services/produ
 import './HomePage.css'
 
 const CATEGORY_LIMIT = 6
+const CATEGORY_IMAGE_PRODUCT_LIMIT = 12
+const EVENT_CATEGORY_NAME = 'Hoa sự kiện'
 const FEATURED_LIMIT = 4
 const NEW_ARRIVALS_LIMIT = 8
-const HERO_IMAGE = getProductImageUrl('/uploads/Peony.jpg')
+const HOME_CATALOG_LIMIT = 12
+const HERO_IMAGE = getProductImageUrl('/uploads/Peoly.jpg')
 const STORY_IMAGE = getProductImageUrl('/uploads/BiNganHong.jpg')
+const CONGRATULATIONS_IMAGE = getProductImageUrl('/uploads/905198672_2016655389673408_8738975194415607289_n.jpg')
 
-const flattenCategories = (categories) => categories.flatMap((category) => [
-  category,
-  ...flattenCategories(category.children || []),
-])
+const getHomeProducts = async () => {
+  const products = []
+  let page = 1
+
+  while (products.length < NEW_ARRIVALS_LIMIT) {
+    const catalog = await getCatalog({
+      sort: 'createdAt_desc',
+      productType: 'READY_MADE_BOUQUET',
+      limit: HOME_CATALOG_LIMIT,
+      page,
+    })
+    products.push(...catalog.items)
+    if (page >= catalog.pagination.totalPages || catalog.items.length === 0) break
+    page += 1
+  }
+
+  return products.slice(0, NEW_ARRIVALS_LIMIT)
+}
 
 const getCategoryImage = (category, products) => {
   if (category.image) return category.image
+  if (category.name === 'Chúc mừng') return CONGRATULATIONS_IMAGE
   const categoryIds = new Set([
     String(category._id),
     ...(category.children || []).map((child) => String(child._id)),
@@ -28,6 +47,31 @@ const getCategoryImage = (category, products) => {
     categoryIds.has(String(product.category?._id))
     || categoryIds.has(String(product.category?.parentCategory?._id))
   ))?.image || ''
+}
+
+const fetchOccasionCategoryData = async () => {
+  const categories = await getCategories()
+  const eventCategory = categories.find(
+    (category) => category.name === EVENT_CATEGORY_NAME,
+  )
+  let occasionProducts = []
+  let occasionProductsError = false
+
+  if (eventCategory?.children?.some((category) => !category.image)) {
+    try {
+      const catalog = await getCatalog({
+        categoryId: eventCategory._id,
+        sort: 'createdAt_desc',
+        limit: CATEGORY_IMAGE_PRODUCT_LIMIT,
+        page: 1,
+      })
+      occasionProducts = catalog.items
+    } catch {
+      occasionProductsError = true
+    }
+  }
+
+  return { categories, occasionProducts, occasionProductsError }
 }
 
 function ProductShelf({
@@ -98,6 +142,8 @@ function HomePage() {
   const { addItem, clearError, isMutating } = useCart()
   const [categories, setCategories] = useState([])
   const [categoryStatus, setCategoryStatus] = useState('loading')
+  const [occasionProducts, setOccasionProducts] = useState([])
+  const [occasionProductsError, setOccasionProductsError] = useState(false)
   const [products, setProducts] = useState([])
   const [productStatus, setProductStatus] = useState('loading')
   const [searchInput, setSearchInput] = useState('')
@@ -105,7 +151,10 @@ function HomePage() {
 
   const loadCategories = useCallback(async () => {
     try {
-      setCategories(await getCategories())
+      const categoryData = await fetchOccasionCategoryData()
+      setCategories(categoryData.categories)
+      setOccasionProducts(categoryData.occasionProducts)
+      setOccasionProductsError(categoryData.occasionProductsError)
       setCategoryStatus('success')
     } catch {
       setCategoryStatus('error')
@@ -114,12 +163,7 @@ function HomePage() {
 
   const loadProducts = useCallback(async () => {
     try {
-      const catalog = await getCatalog({
-        sort: 'createdAt_desc',
-        limit: NEW_ARRIVALS_LIMIT,
-        page: 1,
-      })
-      const latestProducts = catalog.items.slice(0, NEW_ARRIVALS_LIMIT)
+      const latestProducts = await getHomeProducts()
       setProducts(latestProducts)
       setProductStatus(latestProducts.length > 0 ? 'success' : 'empty')
     } catch {
@@ -130,21 +174,18 @@ function HomePage() {
   useEffect(() => {
     let ignore = false
 
-    getCategories().then((data) => {
+    fetchOccasionCategoryData().then((categoryData) => {
       if (ignore) return
-      setCategories(data)
+      setCategories(categoryData.categories)
+      setOccasionProducts(categoryData.occasionProducts)
+      setOccasionProductsError(categoryData.occasionProductsError)
       setCategoryStatus('success')
     }).catch(() => {
       if (!ignore) setCategoryStatus('error')
     })
 
-    getCatalog({
-      sort: 'createdAt_desc',
-      limit: NEW_ARRIVALS_LIMIT,
-      page: 1,
-    }).then((catalog) => {
+    getHomeProducts().then((latestProducts) => {
       if (ignore) return
-      const latestProducts = catalog.items.slice(0, NEW_ARRIVALS_LIMIT)
       setProducts(latestProducts)
       setProductStatus(latestProducts.length > 0 ? 'success' : 'empty')
     }).catch(() => {
@@ -165,9 +206,13 @@ function HomePage() {
     loadProducts()
   }
 
-  const categoryCards = useMemo(
-    () => flattenCategories(categories).slice(0, CATEGORY_LIMIT),
+  const occasionCategory = useMemo(
+    () => categories.find((category) => category.name === EVENT_CATEGORY_NAME),
     [categories],
+  )
+  const categoryCards = useMemo(
+    () => occasionCategory?.children?.slice(0, CATEGORY_LIMIT) || [],
+    [occasionCategory],
   )
   const featuredProducts = products.slice(0, FEATURED_LIMIT)
   const newArrivals = products.slice(0, NEW_ARRIVALS_LIMIT)
@@ -206,7 +251,7 @@ function HomePage() {
     <>
       <main className="home-page">
         <section className="home-hero" aria-labelledby="home-hero-title">
-          <img className="home-hero-image" src={HERO_IMAGE} alt="Bó hoa mẫu đơn màu hồng" />
+          <img className="home-hero-image" src={HERO_IMAGE} alt="Bó hoa tươi màu hồng" />
           <div className="home-hero-content">
             <p className="home-eyebrow">Bloomify · Hoa cho những khoảnh khắc riêng</p>
             <h1 id="home-hero-title">Mỗi khoảnh khắc,<br />một sắc hoa</h1>
@@ -242,8 +287,14 @@ function HomePage() {
               <p className="home-eyebrow">Tìm điều bạn đang tìm kiếm</p>
               <h2 id="category-title">Chọn hoa theo khoảnh khắc</h2>
             </div>
-            <Link className="home-text-link" to="/products">
-              Tất cả danh mục <span aria-hidden="true">↗</span>
+            <Link
+              className="home-text-link"
+              to={occasionCategory
+                ? `/products?categoryId=${encodeURIComponent(occasionCategory._id)}`
+                : '/products'}
+            >
+              {occasionCategory ? 'Xem tất cả hoa sự kiện' : 'Tất cả danh mục'}{' '}
+              <span aria-hidden="true">↗</span>
             </Link>
           </div>
 
@@ -272,13 +323,21 @@ function HomePage() {
                 >
                   <ProductImage
                     className="home-category-image"
-                    src={getCategoryImage(category, products)}
+                    src={getCategoryImage(category, occasionProducts)}
                     alt={category.name}
                   />
                   <span>{category.name}</span>
                   <span className="home-category-arrow" aria-hidden="true">↗</span>
                 </Link>
               ))}
+            </div>
+          )}
+          {categoryStatus === 'success' && occasionProductsError && (
+            <div className="home-section-state home-section-error" role="status">
+              <p>Không thể tải ảnh hoa theo dịp.</p>
+              <button className="home-text-link" type="button" onClick={retryCategories}>
+                Thử tải lại danh mục
+              </button>
             </div>
           )}
           {categoryStatus === 'success' && categoryCards.length === 0 && (
@@ -344,6 +403,9 @@ function HomePage() {
           <h2 id="home-cta-title">Để những khoảnh khắc<br />được nở hoa.</h2>
           <Link className="home-button home-button-dark" to="/products">
             Xem bộ sưu tập <span aria-hidden="true">↗</span>
+          </Link>
+          <Link className="home-cta-custom-link" to="/custom-flower-order">
+            Thiết kế bó hoa theo yêu cầu <span aria-hidden="true">↗</span>
           </Link>
         </section>
       </main>

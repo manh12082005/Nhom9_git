@@ -80,6 +80,8 @@ Với tư cách Customer, tôi muốn thêm hoa khả dụng và chọn số lư
 - **Given** Customer chọn hoa `Available`, **When** thêm với số lượng hợp lệ, **Then** dòng xuất hiện trong giỏ tài khoản đó.
 - **Given** số lượng là số nguyên trong 1..20, **When** cập nhật dòng,
   **Then** subtotal/total được tính lại.
+- **Given** Customer đổi số lượng hợp lệ, **When** rời khỏi ô nhập số lượng,
+  **Then** hệ thống tự lưu thay đổi và tính lại subtotal/total mà không cần bấm nút cập nhật.
 - **Given** hoa `Unavailable`, **When** Customer thử thêm, **Then** Backend từ chối.
 
 ### Story CART-2 — Xử lý hoa hết khả dụng trong giỏ

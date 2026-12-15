@@ -60,28 +60,38 @@ describe('App customer routes', () => {
     expect(screen.getByRole('link', { name: 'Tìm kiếm hoa' })).toHaveAttribute('href', '/products')
   })
 
-  it('renders only the three approved navigation links with the current page active', async () => {
+  it('shows custom flower ordering after fresh flowers in the main navigation', async () => {
     renderApp('/')
 
     const navigation = screen.getByRole('navigation', { name: 'Điều hướng chính' })
     const links = within(navigation).getAllByRole('link')
 
-    expect(links).toHaveLength(3)
+    expect(links).toHaveLength(4)
     expect(links.map((link) => link.textContent.trim())).toEqual([
       'Trang chủ',
       'Hoa tươi',
+      'Đặt hoa theo yêu cầu',
       'Theo dõi đơn hàng',
     ])
     expect(links[0]).toHaveAttribute('href', '/')
     expect(links[0]).toHaveClass('active')
     expect(links[1]).toHaveAttribute('href', '/products')
-    expect(links[2]).toHaveAttribute('href', '/orders')
+    expect(links[2]).toHaveAttribute('href', '/custom-flower-order')
+    expect(links[3]).toHaveAttribute('href', '/orders')
   })
 
   it('requires a customer to sign in before opening order tracking', async () => {
     renderApp('/')
 
     fireEvent.click(screen.getByRole('link', { name: 'Theo dõi đơn hàng' }))
+
+    expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument()
+  })
+
+  it('requires a customer to sign in before opening custom flower ordering', async () => {
+    renderApp('/')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Đặt hoa theo yêu cầu' }))
 
     expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument()
   })

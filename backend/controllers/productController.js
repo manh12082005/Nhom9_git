@@ -3,7 +3,8 @@ const Category = require("../models/Category");
 const Product = require("../models/Product");
 const { sendSuccess, sendError } = require("../utils/apiResponse");
 
-const productFields = "_id name description price image category availability createdAt updatedAt";
+const productFields = "_id name description price productType image category availability createdAt updatedAt";
+const productTypes = ["INDIVIDUAL_FLOWER", "READY_MADE_BOUQUET"];
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const parsePagination = (query) => {
@@ -80,8 +81,14 @@ const validateProductInput = (body) => {
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const price = Number(body.price);
     const categoryId = body.category;
+    const productType = body.productType === undefined
+        ? "READY_MADE_BOUQUET"
+        : body.productType;
     if (!name || !Number.isFinite(price) || price < 0 || !mongoose.isValidObjectId(categoryId)) {
         return { error: "Tên, giá hợp lệ và danh mục là bắt buộc." };
+    }
+    if (!productTypes.includes(productType)) {
+        return { error: "Vui lòng chọn loại sản phẩm hợp lệ." };
     }
     for (const field of ["description", "image"]) {
         if (body[field] !== undefined && typeof body[field] !== "string") {
@@ -92,6 +99,7 @@ const validateProductInput = (body) => {
         value: {
             name,
             price,
+            productType,
             category: categoryId,
             description: typeof body.description === "string" ? body.description.trim() : "",
             image: typeof body.image === "string" ? body.image.trim() : ""

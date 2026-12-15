@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import ProductImage from "../components/ProductImage";
 import { useCart } from "../context/CartContext";
@@ -21,6 +21,7 @@ function CartPage() {
     version: null,
     values: {},
   });
+  const quantityUpdatesInFlight = useRef(new Set());
   const [notice, setNotice] = useState("");
   const quantities =
     quantityDrafts.version === cart.version ? quantityDrafts.values : {};
@@ -64,13 +65,42 @@ function CartPage() {
     }));
   };
 
+  const updateQuantity = (item, value) => {
+    const quantity = Number(value);
+    if (
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > 20 ||
+      quantity === item.quantity ||
+      item.isMissing ||
+      quantityUpdatesInFlight.current.has(item.productId)
+    ) {
+      return;
+    }
+
+    quantityUpdatesInFlight.current.add(item.productId);
+    return handleMutation(() =>
+      updateItem(item.productId, { quantity, version: cart.version }),
+    ).finally(() => {
+      quantityUpdatesInFlight.current.delete(item.productId);
+    });
+  };
+
   const handleUpdateQuantity = (event, item) => {
     event.preventDefault();
-    return handleMutation(() =>
-      updateItem(item.productId, {
-        quantity: Number(quantities[item.productId]),
-        version: cart.version,
-      }),
+    return updateQuantity(
+      item,
+      quantities[item.productId] ?? String(item.quantity),
+    );
+  };
+
+  const handleQuantityBlur = (event, item) => {
+    if (event.relatedTarget?.dataset.cartAction === "remove") {
+      return;
+    }
+    return updateQuantity(
+      item,
+      quantities[item.productId] ?? String(item.quantity),
     );
   };
 
@@ -213,22 +243,24 @@ function CartPage() {
                     max="20"
                     step="1"
                     required
+                    aria-describedby={`quantity-help-${item.productId}`}
                     value={quantities[item.productId] ?? String(item.quantity)}
                     disabled={isMutating || item.isMissing}
                     onChange={(event) =>
                       handleQuantityChange(item.productId, event.target.value)
                     }
+                    onBlur={(event) => handleQuantityBlur(event, item)}
                   />
-                  <button
-                    type="submit"
-                    className="cart-secondary-button"
-                    disabled={isMutating || item.isMissing}
+                  <span
+                    className="sr-only"
+                    id={`quantity-help-${item.productId}`}
                   >
-                    Cập nhật
-                  </button>
+                    Số lượng sẽ tự động lưu khi bạn rời khỏi ô nhập.
+                  </span>
                   <button
                     type="button"
                     className="cart-text-button"
+                    data-cart-action="remove"
                     onClick={() => handleRemoveItem(item)}
                     disabled={isMutating}
                   >

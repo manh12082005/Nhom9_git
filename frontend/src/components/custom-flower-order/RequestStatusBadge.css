@@ -1,0 +1,28 @@
+.custom-request-status {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.custom-request-status--pending {
+  color: #805d1e;
+}
+
+.custom-request-status--confirmed,
+.custom-request-status--preparing {
+  color: var(--accent, #6b302f);
+}
+
+.custom-request-status--completed {
+  color: var(--botanical, #53634d);
+}
+
+.custom-request-status--rejected {
+  color: var(--error, #a52d2d);
+}

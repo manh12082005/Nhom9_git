@@ -9,6 +9,7 @@ const navigation = [
   { to: '/admin/products', label: 'Sản phẩm', icon: 'products' },
   { to: '/admin/customers', label: 'Khách hàng', icon: 'customers' },
   { to: '/admin/orders', label: 'Đơn hàng', icon: 'orders' },
+  { to: '/admin/custom-flower-requests', label: 'Hoa đặt theo yêu cầu', icon: 'orders' },
 ]
 
 export default function AdminLayout() {

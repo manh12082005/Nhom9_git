@@ -25,6 +25,7 @@ const toPublicProduct = (product, includeDescription = false) => {
         _id: product._id,
         name: product.name,
         price: product.price,
+        productType: product.productType,
         image: product.image,
         category
     };
@@ -114,7 +115,15 @@ const getPublicCategories = async () => {
     return toCategoryTree(categories);
 };
 
-const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1, limit = catalogPageSize } = {}) => {
+const getPublicCatalog = async ({
+    q = "",
+    categoryId,
+    sort,
+    page = 1,
+    limit = catalogPageSize,
+    productType,
+    includeDescription = false
+} = {}) => {
     const activeCategories = await Category.find({ status: "Active" })
         .select("_id parentCategory")
         .lean();
@@ -151,6 +160,9 @@ const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1, limit = ca
         status: "Available",
         category: { $in: categoryIds }
     };
+    if (productType) {
+        query.productType = productType;
+    }
     const searchTerm = q.trim();
     if (searchTerm) {
         query.name = {
@@ -193,7 +205,7 @@ const getPublicCatalog = async ({ q = "", categoryId, sort, page = 1, limit = ca
     return {
         items: products
             .filter(isPubliclyVisible)
-            .map((product) => toPublicProduct(product)),
+            .map((product) => toPublicProduct(product, includeDescription)),
         pagination
     };
 };

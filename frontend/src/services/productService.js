@@ -33,11 +33,12 @@ export const getProductImageUrl = (imagePath) => {
   }
 }
 
-export async function getCatalog({ q, categoryId, sort, page = 1, limit } = {}) {
+export async function getCatalog({ q, categoryId, sort, productType, page = 1, limit } = {}) {
   const params = { page }
   if (q) params.q = q
   if (categoryId) params.categoryId = categoryId
   if (sort) params.sort = sort
+  if (productType) params.productType = productType
   if (limit) params.limit = limit
   return (await catalogApiClient.get('/api/products', { params })).data
 }

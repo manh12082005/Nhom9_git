@@ -197,6 +197,8 @@ Checkout handoff
   khác 0 (tổng quantity), không làm lệch wordmark.
 - Cart layout task-focused: ảnh/tên/giá/số lượng/subtotal, remove action, total
   và nút checkout; unavailable/stale có nhãn chữ và hướng xử lý.
+- Số lượng tự lưu khi Customer rời khỏi ô nhập; subtotal/total cập nhật từ Cart
+  response mới nhất, không yêu cầu bấm nút cập nhật.
 - Dùng control có label/focus visible, target tối thiểu 44px, hỗ trợ keyboard
   và mobile. Không dùng màu đơn lẻ để báo unavailable/error.
 - Khi API update thất bại, giữ dữ liệu server gần nhất và hiển thị lỗi; không

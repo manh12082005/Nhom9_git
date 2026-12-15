@@ -19,10 +19,12 @@ Auth và Cart contracts hiện hành.
   `feat-customer-homepage` là vị trí tài liệu, không di chuyển file.
 - [x] P003 Chốt Homepage `/`, Catalog `/products`, Product Detail
   `/products/:id`; giữ query Catalog cũ bằng chuyển tiếp từ `/` sang `/products`.
-- [x] P004 Chốt Categories theo thứ tự API, tối đa 6; Featured là 4 sản phẩm
-  Available mới nhất; New Arrivals tối đa 8. Public API bổ sung `image`,
+- [x] P004 Chốt Homepage hiển thị tối đa 6 danh mục con của `Hoa sự kiện` theo
+  thứ tự API; Featured là 4 sản phẩm Available mới nhất; New Arrivals tối đa 8.
+  Public API bổ sung `image`,
   `description`, `createdAt`, sort mới nhất và limit 1–12.
-- [x] P005 Dùng asset `backend/upload/Peony.jpg` cho Hero, ảnh Category/Product
+- [x] P005 Dùng asset độ phân giải cao `backend/upload/Peoly.jpg` cho Hero,
+  ảnh Category/Product
   từ public API nếu có; nội dung About/CTA/Footer trung tính, không contact,
   social hoặc claim chưa xác thực.
 
@@ -36,9 +38,10 @@ Auth và Cart contracts hiện hành.
   Catalog query contract.
 - [x] T002 Xây dựng Hero Banner và CTA theo `DESIGN.md`, dùng asset/copy đã
   duyệt; kiểm tra contrast và cách hiển thị responsive.
-- [x] T003 Tích hợp public Category API; render danh mục theo selection/order
-  đã chốt, điều hướng đúng category ID và chỉ dùng image/description nếu API
-  public có dữ liệu được duyệt.
+- [x] T003 Tích hợp public Category API; chọn danh mục cha `Hoa sự kiện`, hiển
+  thị các danh mục con trực tiếp theo thứ tự API, điều hướng bằng category ID
+  tương ứng; nếu thiếu ảnh danh mục thì dùng ảnh sản phẩm thật từ Catalog API
+  đã lọc theo danh mục cha, không thêm API contract.
 
 ## Giai đoạn 2: Product discovery và Cart
 

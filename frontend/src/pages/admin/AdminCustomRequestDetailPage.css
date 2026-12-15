@@ -1,0 +1,19 @@
+.admin-request-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-request-item img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  background: var(--warm, #f1eee8);
+}
+
+.admin-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}

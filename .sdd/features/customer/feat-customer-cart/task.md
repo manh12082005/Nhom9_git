@@ -57,13 +57,14 @@ client làm nguồn tin cậy.
 - [x] T007 Tạo `cartService.js` để đọc/add/update/remove/confirm price theo
   contract API đã duyệt.
 - [x] T008 Tạo cart page/component và route; hiển thị line items, quantity,
-  subtotal/total, loading/empty/error và action xóa.
+  subtotal/total, loading/empty/error và action xóa; quantity tự lưu khi rời ô
+  nhập, không cần nút cập nhật.
 - [x] T009 Thêm cart action/count ở header theo `DESIGN.md`, giữ count không lệch
   wordmark (count là tổng quantity) và thao tác được bằng keyboard/touch.
 - [x] T010 Hiển thị rõ `Unavailable` và `price requires review`; ngăn checkout
   khi Cart còn Product unavailable hoặc giá stale.
 - [x] T011 Bổ sung frontend tests cho load/empty/error, quantity/remove, total,
-  stale-price confirmation, unavailable state và keyboard actions.
+  tự lưu quantity, stale-price confirmation, unavailable state và keyboard actions.
 
 ## Giai đoạn 3: Checkout handoff và nghiệm thu
 

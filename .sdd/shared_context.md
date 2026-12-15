@@ -8,7 +8,7 @@ Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React v�
 - Backend: Node.js, Express 5, CommonJS, Mongoose, dotenv, cors, bcryptjs, jsonwebtoken và `google-auth-library@11.4.0` (Frontend dùng thêm `@react-oauth/google@0.13.5`).
 - Database: MongoDB. Các Mongoose model hiện có: `User`, `Category`, `Product`, `Cart`, `Order`.
 - Role trong `User`: `CUSTOMER`, `ADMIN`. Password được băm bằng bcryptjs trong model (bắt buộc có điều kiện khi không có `googleId`; hỗ trợ `googleId` partial unique index `{$type: "string"}` + `emailVerified` cho `feat-auth-google`).
-- Trường của Product: name, description, price, image, stock, category.
+- Trường của Product: name, description, price, image, stock, category, availability và `productType` (`INDIVIDUAL_FLOWER`/`READY_MADE_BOUQUET`).
 - Cart gắn với một user và chứa các item gồm product/quantity.
 - Order lưu user, snapshot từng item (name, price, quantity), total amount, shipping address và status (`PENDING`, `CONFIRMED`, `SHIPPING`, `COMPLETED`, `CANCELLED`).
 - Backend hiện có `config`, `models`, `seed.js`, `server.js`; không giả định đã có controllers/routes/services nếu chưa xuất hiện trong cây thư mục.
@@ -24,7 +24,7 @@ Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React v�
 
 ## Cấu trúc feature nghiệp vụ
 
-Dự án được tổ chức thành 12 feature trong bốn domain tại `.sdd/features/`: `auth` (đăng ký, phiên, phân quyền), `catalog` (duyệt và tìm/lọc/sắp xếp), `customer` (giỏ và đơn hàng), và `admin` (danh mục, sản phẩm, khách hàng, đơn hàng, dashboard). Mỗi feature có spec riêng; xem `.sdd/features/README.md` để biết thứ tự phụ thuộc.
+Dự án được tổ chức thành 13 feature trong bốn domain tại `.sdd/features/`: `auth` (đăng ký, phiên, phân quyền), `catalog` (duyệt và tìm/lọc/sắp xếp), `customer` (giỏ, đơn hàng, hồ sơ và đặt hoa theo yêu cầu), và `admin` (danh mục, sản phẩm, khách hàng, đơn hàng, dashboard). Mỗi feature có spec riêng; xem `.sdd/features/README.md` để biết thứ tự phụ thuộc.
 
 Các feature liên kết với nhau: hoa có trạng thái khả dụng do Admin đặt được hiển thị trong catalog; hoa khách chọn được đưa vào giỏ và lưu thành snapshot khi checkout; Admin xử lý đơn; khách xem trạng thái mới nhất. Nghiệp vụ không dùng số lượng tồn kho.
 
@@ -39,6 +39,13 @@ Frontend có Cart page, header count và add-to-cart từ Product detail.
 history và detail; backend 34/34 tests, frontend lint + 37/37 tests và
 production build đều đạt. HTTP integration acceptance và tích hợp Admin order
 status còn tồn đọng; không xem feature đã nghiệm thu hoàn toàn.
+
+Custom Flower Order đã được triển khai theo `.sdd/features/customer/feat-customer-CustomFlowerOrder/`.
+Product dùng `productType` để phân biệt hoa lẻ và bó thành phẩm; yêu cầu được lưu
+riêng trong `CustomFlowerRequest` và dùng API Customer `/api/custom-flower-requests`
+cùng API Admin `/api/admin/custom-flower-requests`. Không tạo Order, không sửa
+Cart/tồn kho và không chạy migration/seed cho feature này. Chỉ xem tiến độ
+nghiệm thu trong `task.md`; lưu trữ/integration thật chưa được xác minh bằng kết nối MongoDB.
 
 ## Nguyên tắc làm việc
 

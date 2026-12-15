@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const Category = require("../models/Category");
 const productService = require("../services/productService");
@@ -293,6 +294,36 @@ test("public catalog returns empty items when the requested page is out of range
         items: [],
         pagination: { page: 3, pageSize: 12, totalItems: 13, totalPages: 2 }
     });
+});
+
+test("custom flower catalog filters Product type and includes descriptions", async (t) => {
+    const calls = stubCatalogQueries(t, {
+        categories: categoryFixtures,
+        products: [{
+            ...visibleProductFixture,
+            productType: "INDIVIDUAL_FLOWER",
+            description: "Fresh red roses"
+        }],
+        totalItems: 1
+    });
+
+    const result = await getPublicCatalog({
+        productType: "INDIVIDUAL_FLOWER",
+        includeDescription: true
+    });
+
+    assert.equal(calls.productQuery.productType, "INDIVIDUAL_FLOWER");
+    assert.equal(result.items[0].description, "Fresh red roses");
+});
+
+test("new Product documents default to ready-made bouquets", () => {
+    const product = new Product({
+        name: "Rose bouquet",
+        price: 250000,
+        category: new mongoose.Types.ObjectId()
+    });
+
+    assert.equal(product.productType, "READY_MADE_BOUQUET");
 });
 
 test("catalog controller rejects invalid pagination and sort values", async () => {

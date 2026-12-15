@@ -76,8 +76,10 @@ hoa phù hợp.
 - **Given** Category API trả danh mục công khai, **When** section danh mục
   hiển thị, **Then** tên và liên kết danh mục dùng dữ liệu Backend, không dùng
   danh sách hardcode thay thế.
-- Chỉ hiển thị tối đa 6 danh mục theo thứ tự cây danh mục từ API; không tự
-  chọn danh mục thay cho dữ liệu Backend.
+- Homepage chọn danh mục cha `Hoa sự kiện` từ Category API và hiển thị các
+  danh mục con trực tiếp theo thứ tự API; tên các dịp không được hardcode.
+- Liên kết "Xem tất cả hoa sự kiện" dùng ID danh mục cha; mỗi thẻ dịp dùng
+  đúng ID danh mục con.
 - **Given** Customer chọn một danh mục, **When** điều hướng đến Product List,
   **Then** danh mục được chọn truyền theo contract Catalog đã duyệt.
 - Ảnh/mô tả danh mục hiển thị nếu public API có dữ liệu; không giả lập nội
@@ -240,6 +242,6 @@ Catalog `q`, `categoryId`, `sort` hoặc `page` được chuyển tiếp sang
   `createdAt` giảm dần; mở rộng `GET /api/products` bằng `sort=createdAt_desc`,
   `limit` từ 1–12 và trường response `createdAt`.
 - **D-HP-006 — Nội dung/asset:** Dùng ảnh hiện có trong `backend/upload`
-  (`Peony.jpg`) cho Hero và ảnh Category/Product từ public API nếu có. About,
+  (`Peoly.jpg`) cho Hero và ảnh Category/Product từ public API nếu có. About,
   CTA và Footer chỉ dùng nội dung trung tính; không thêm contact, social,
   testimonial hay claims không có nguồn.

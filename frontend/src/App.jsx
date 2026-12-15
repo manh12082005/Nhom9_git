@@ -23,6 +23,8 @@ import CategoryManagementPage from "./pages/admin/CategoryManagementPage";
 import ProductManagementPage from "./pages/admin/ProductManagementPage";
 import CustomerManagementPage from "./pages/admin/CustomerManagementPage";
 import OrderManagementPage from "./pages/admin/OrderManagementPage";
+import CustomRequestManagementPage from "./pages/admin/CustomRequestManagementPage";
+import AdminCustomRequestDetailPage from "./pages/admin/AdminCustomRequestDetailPage";
 import { useCart } from "./context/CartContext";
 import AccountProfilePage from "./pages/AccountProfilePage";
 import CatalogPage from "./pages/CatalogPage";
@@ -35,6 +37,9 @@ import OrderDetailPage from "./pages/OrderDetailPage";
 import OrderHistoryPage from "./pages/OrderHistoryPage";
 import ProductDetailPage from "./pages/ProductDetailPage";
 import RegisterPage from "./pages/RegisterPage";
+import CustomFlowerOrderPage from "./pages/CustomFlowerOrderPage";
+import MyCustomRequestsPage from "./pages/MyCustomRequestsPage";
+import CustomRequestDetailPage from "./pages/CustomRequestDetailPage";
 
 function CatalogLayout() {
   const { user: customerUser } = useAuth();
@@ -175,6 +180,9 @@ function CatalogLayout() {
           <NavLink to="/products" onClick={handleNavigation}>
             Hoa tươi
           </NavLink>
+          <NavLink to="/custom-flower-order" onClick={handleNavigation}>
+            Đặt hoa theo yêu cầu
+          </NavLink>
           <NavLink to="/orders" onClick={handleNavigation}>
             Theo dõi đơn hàng
           </NavLink>
@@ -218,6 +226,8 @@ function AppRoutes() {
         <Route path="products" element={<ProductManagementPage />} />
         <Route path="customers" element={<CustomerManagementPage />} />
         <Route path="orders" element={<OrderManagementPage />} />
+        <Route path="custom-flower-requests" element={<CustomRequestManagementPage />} />
+        <Route path="custom-flower-requests/:id" element={<AdminCustomRequestDetailPage />} />
       </Route>
       <Route element={<CatalogLayout />}>
         <Route path="/" element={<HomeRoute />} />
@@ -260,6 +270,30 @@ function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={["CUSTOMER"]}>
               <AccountProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/custom-flower-order"
+          element={
+            <ProtectedRoute allowedRoles={["CUSTOMER"]}>
+              <CustomFlowerOrderPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/custom-orders"
+          element={
+            <ProtectedRoute allowedRoles={["CUSTOMER"]}>
+              <MyCustomRequestsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/custom-orders/:id"
+          element={
+            <ProtectedRoute allowedRoles={["CUSTOMER"]}>
+              <CustomRequestDetailPage />
             </ProtectedRoute>
           }
         />

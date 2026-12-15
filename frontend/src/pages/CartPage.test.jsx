@@ -122,6 +122,33 @@ describe('CartPage', () => {
     })
   })
 
+  it('automatically saves a changed quantity when the input loses focus', async () => {
+    const context = renderCart()
+    const quantityInput = screen.getByLabelText('Số lượng')
+    fireEvent.change(quantityInput, { target: { value: '4' } })
+    fireEvent.blur(quantityInput)
+
+    await waitFor(() => {
+      expect(context.updateItem).toHaveBeenCalledWith('rose-1', {
+        quantity: 4,
+        version: 3,
+      })
+    })
+  })
+
+  it('does not save invalid quantities or save when focusing the remove action', () => {
+    const context = renderCart()
+    const quantityInput = screen.getByLabelText('Số lượng')
+    const removeButton = screen.getByRole('button', { name: 'Xóa' })
+    fireEvent.change(quantityInput, { target: { value: '21' } })
+    fireEvent.blur(quantityInput)
+
+    fireEvent.change(quantityInput, { target: { value: '3' } })
+    fireEvent.blur(quantityInput, { relatedTarget: removeButton })
+
+    expect(context.updateItem).not.toHaveBeenCalled()
+  })
+
   it('reloads cart after a stale mutation conflict', async () => {
     const context = renderCart({
       confirmPrice: vi.fn().mockRejectedValue({ response: { status: 409 } }),

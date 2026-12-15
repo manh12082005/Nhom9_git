@@ -17,6 +17,12 @@ const productSchema = new mongoose.Schema(
             required: true,
             min: 0
         },
+        productType: {
+            type: String,
+            enum: ["INDIVIDUAL_FLOWER", "READY_MADE_BOUQUET"],
+            default: "READY_MADE_BOUQUET",
+            index: true
+        },
         image: {
             type: String,
             default: ""

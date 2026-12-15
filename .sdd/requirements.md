@@ -132,6 +132,7 @@ Each feature is a vertical scope covering the required Backend/API/model, Fronte
 | `feat-customer-cart` | Customer cart | Auth, catalog |
 | `feat-customer-order` | Checkout and customer order history | Cart |
 | `feat-customer-profile` | Customer account profile, password change & checkout prefill | Auth session, access control, Google auth |
+| `feat-customer-custom-flower-order` | Custom flower request and status tracking | Customer auth, Admin access, Product classification |
 | `feat-admin-category-management` | Category management | Admin access; can progress alongside catalog |
 | `feat-admin-product-management` | Product CRUD and availability | Category management |
 | `feat-admin-customer-management` | Customer account management | Admin access |
@@ -167,4 +168,4 @@ Project setup, database connection, shared models, and seed data are shared foun
 
 ## 10. Liên kết đặc tả
 
-Yêu cầu chung được phân rã thành 12 feature trong `.sdd/features/`. Mỗi feature có một `spec.md`; sau khi spec được xác nhận, bổ sung `plan.md` và `tasks.md` trong cùng thư mục.
+Yêu cầu chung được phân rã thành 13 feature trong `.sdd/features/`. Mỗi feature có một `spec.md`; sau khi spec được xác nhận, bổ sung `plan.md` và `tasks.md` trong cùng thư mục.

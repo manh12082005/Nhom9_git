@@ -1,0 +1,17 @@
+import './RequestStatusBadge.css'
+
+const statusLabels = {
+  PENDING: 'Chờ xác nhận',
+  CONFIRMED: 'Đã xác nhận',
+  PREPARING: 'Đang chuẩn bị',
+  COMPLETED: 'Hoàn thành',
+  REJECTED: 'Đã từ chối',
+}
+
+export default function RequestStatusBadge({ status }) {
+  return (
+    <span className={`custom-request-status custom-request-status--${status?.toLowerCase() || 'unknown'}`}>
+      {statusLabels[status] || 'Không xác định'}
+    </span>
+  )
+}

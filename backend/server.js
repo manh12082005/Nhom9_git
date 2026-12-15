@@ -20,6 +20,8 @@ const cartRoutes = require("./routes/cartRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const productRoutes = require("./routes/productRoutes");
+const customFlowerRequestRoutes = require("./routes/customFlowerRequestRoutes");
+const adminCustomFlowerRequestRoutes = require("./routes/adminCustomFlowerRequestRoutes");
 
 validateEnv();
 
@@ -37,7 +39,7 @@ app.use(
         credentials: true
     })
 );
-app.use(express.json());
+app.use(express.json({ limit: "9mb" }));
 app.use("/api", verifyOrigin);
 
 app.use("/uploads", express.static(path.join(__dirname, "upload")));
@@ -48,6 +50,8 @@ app.use("/api/account", accountRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/custom-flower-requests", customFlowerRequestRoutes);
+app.use("/api/admin/custom-flower-requests", adminCustomFlowerRequestRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({

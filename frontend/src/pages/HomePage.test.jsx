@@ -23,13 +23,44 @@ const products = Array.from({ length: 9 }, (_, index) => ({
   category: { _id: 'category-1', name: 'Danh mục 1' },
 }))
 
-const categories = Array.from({ length: 7 }, (_, index) => ({
-  _id: `category-${index + 1}`,
-  name: `Danh mục ${index + 1}`,
+const occasionNames = [
+  'Lễ Tết',
+  'Valentine',
+  '20/11',
+  'Sinh nhật',
+  'Khai trương',
+  'Chúc mừng',
+]
+const eventCategories = occasionNames.map((name, index) => ({
+  _id: `occasion-${index + 1}`,
+  name,
   image: '',
   description: '',
   children: [],
 }))
+const categories = [
+  {
+    _id: 'vase-flowers',
+    name: 'Hoa thả bình',
+    image: '',
+    description: '',
+    children: [],
+  },
+  {
+    _id: 'finished-flowers',
+    name: 'Hoa thành phẩm',
+    image: '',
+    description: '',
+    children: [{ _id: 'bouquets', name: 'Bó hoa', image: '', children: [] }],
+  },
+  {
+    _id: 'event-flowers',
+    name: 'Hoa sự kiện',
+    image: '',
+    description: '',
+    children: eventCategories,
+  },
+]
 
 const LoginTarget = () => {
   const location = useLocation()
@@ -69,7 +100,18 @@ describe('HomePage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Hoa 8' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Hoa 9' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /Xem danh mục/ })).toHaveLength(6)
+    const occasionLinks = screen.getAllByRole('link', { name: /Xem danh mục/ })
+    expect(occasionLinks).toHaveLength(6)
+    expect(occasionLinks.map((link) => link.getAttribute('aria-label'))).toEqual(
+      occasionNames.map((name) => `Xem danh mục ${name}`),
+    )
+    expect(screen.getByRole('link', { name: 'Xem tất cả hoa sự kiện' })).toHaveAttribute(
+      'href',
+      '/products?categoryId=event-flowers',
+    )
+    expect(screen.getByRole('link', { name: 'Thiết kế bó hoa theo yêu cầu' }))
+      .toHaveAttribute('href', '/custom-flower-order')
+    expect(screen.queryByRole('link', { name: 'Xem danh mục Bó hoa' })).not.toBeInTheDocument()
     expect(getCatalog).toHaveBeenCalledWith({
       sort: 'createdAt_desc',
       limit: 8,
@@ -79,6 +121,34 @@ describe('HomePage', () => {
       'href',
       '/products/product-1',
     )
+  })
+
+  it('uses flower products from Hoa sự kiện as occasion card imagery', async () => {
+    const eventProducts = eventCategories.map((category, index) => ({
+      _id: `event-product-${index + 1}`,
+      name: `Hoa dịp ${category.name}`,
+      image: `/uploads/event-${index + 1}.jpg`,
+      category: { _id: category._id, name: category.name },
+    }))
+    getCatalog.mockImplementation(({ categoryId }) => Promise.resolve({
+      items: categoryId ? eventProducts : products,
+      pagination: {},
+    }))
+
+    renderHomepage()
+
+    await waitFor(() => {
+      expect(screen.getByRole('img', { name: 'Lễ Tết' })).toHaveAttribute(
+        'src',
+        expect.stringContaining('/uploads/event-1.jpg'),
+      )
+    })
+    expect(getCatalog).toHaveBeenCalledWith({
+      categoryId: 'event-flowers',
+      sort: 'createdAt_desc',
+      limit: 12,
+      page: 1,
+    })
   })
 
   it('adds products through Cart Context and confirms the result', async () => {
@@ -113,12 +183,13 @@ describe('HomePage', () => {
   it('shows a retryable product error without hiding the rest of the homepage', async () => {
     getCatalog.mockRejectedValueOnce(new Error('Network error'))
     getCatalog.mockResolvedValueOnce({ items: [], pagination: {} })
+    getCatalog.mockResolvedValueOnce({ items: [], pagination: {} })
     renderHomepage()
 
     expect((await screen.findAllByRole('alert'))[0]).toHaveTextContent('Không thể tải sản phẩm')
     fireEvent.click(screen.getAllByRole('button', { name: 'Thử tải lại sản phẩm' })[0])
 
-    await waitFor(() => expect(getCatalog).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(getCatalog).toHaveBeenCalledTimes(3))
     expect(await screen.findByText('Chưa có hoa khả dụng.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Mỗi khoảnh khắc.*một sắc hoa/ })).toBeInTheDocument()
   })
