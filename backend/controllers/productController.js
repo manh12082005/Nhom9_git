@@ -199,6 +199,21 @@ const updateProductAvailability = async (req, res) => {
     return sendSuccess(res, 200, serializeAdminProduct(product));
 };
 
+const deleteProduct = async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.productId)) {
+        return sendError(res, 400, "Mã sản phẩm không hợp lệ.", "INVALID_ID");
+    }
+
+    const product = await Product.findByIdAndUpdate(
+        req.params.productId,
+        { availability: "UNAVAILABLE", status: "Unavailable" },
+        { new: true, runValidators: true }
+    ).select(productFields).populate("category", "name status").lean();
+
+    if (!product) return sendError(res, 404, "Không tìm thấy sản phẩm.", "NOT_FOUND");
+    return sendSuccess(res, 200, serializeAdminProduct(product));
+};
+
 const publicCatalogController = require("./publicCatalogController");
 const { getCategories, getCatalog, getProductDetail } = publicCatalogController;
 
@@ -209,6 +224,7 @@ module.exports = {
     getAdminProduct,
     createProduct,
     updateProduct,
+    deleteProduct,
     updateProductAvailability,
     getCategories,
     getCatalog,

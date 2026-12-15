@@ -20,6 +20,10 @@ export async function updateProduct(productId, payload) {
   return (await adminApiClient.put(`/admin/products/${productId}`, payload)).data
 }
 
+export async function deleteProduct(productId) {
+  return (await adminApiClient.delete(`/admin/products/${productId}`)).data
+}
+
 export async function updateProductAvailability(productId, availability) {
   return (await adminApiClient.patch(`/admin/products/${productId}/availability`, { availability })).data
 }

@@ -19,6 +19,7 @@ router.get("/products", productController.getAdminProducts);
 router.post("/products", productController.createProduct);
 router.get("/products/:productId", productController.getAdminProduct);
 router.put("/products/:productId", productController.updateProduct);
+router.delete("/products/:productId", productController.deleteProduct);
 router.patch("/products/:productId/availability", productController.updateProductAvailability);
 router.get("/customers", adminCustomerController.getCustomers);
 router.get("/customers/:customerId", adminCustomerController.getCustomer);
