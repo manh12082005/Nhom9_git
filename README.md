@@ -32,7 +32,7 @@ frontend/
 
 ## Cài đặt và chạy
 
-Cần cài Node.js và có MongoDB local hoặc một MongoDB URI có thể truy cập.
+Cần cài Node.js và có MongoDB local hoặc một MongoDB URI có thể truy cập. Cài dependency một lần trong từng ứng dụng:
 
 ### Backend
 
@@ -40,31 +40,25 @@ Mở terminal tại thư mục gốc repository:
 
 ```powershell
 cd backend
-Copy-Item .env.example .env
+npm install
+cd ..\frontend
+npm install
+cd ..
 ```
 
-Cập nhật `MONGODB_URI` trong `backend/.env`; đặt một giá trị bí mật riêng cho `JWT_SECRET`. Sau đó cài dependency và chạy server:
+Thiết lập `backend/.env` dựa trên `backend/.env.example`, bao gồm `MONGODB_URI` và `JWT_SECRET`. Chạy cả backend và frontend từ thư mục gốc:
 
 ```powershell
-npm install
-npm run dev
+npm start
 ```
 
-Backend chạy trên cổng `5000` theo mặc định. Có thể kiểm tra server tại `http://localhost:5000/`.
-
-### Frontend
-
-Mở terminal thứ hai tại thư mục gốc:
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Mở địa chỉ local mà Vite in ra trong terminal.
+Backend chạy trên cổng `5000`; Vite in địa chỉ frontend, thường là `http://localhost:5173/`. Nhấn `Ctrl+C` để dừng.
 
 ## Lệnh sẵn có
+
+Trong thư mục gốc:
+
+- `npm start` — chạy backend và frontend cùng lúc
 
 Trong `frontend/`:
 
@@ -91,3 +85,15 @@ Hiện tại các package chưa khai báo test script.
 - [Bối cảnh repository](.sdd/shared_context.md)
 
 Mỗi feature được phát triển theo lát cắt dọc gồm Backend/API, dữ liệu, giao diện, tích hợp và nghiệm thu. Hoàn thiện `spec.md` trước `plan.md`, rồi `tasks.md` và code.
+
+## Bloomify AI
+
+Phase 0 audit và kiến trúc đề xuất đã hoàn tất. Phase 1 đang chờ chốt LLM provider, chính sách phiên chat/lưu trữ và review đặc tả trước khi triển khai:
+
+- [Báo cáo audit](docs/BLOOMIFY_AI_AUDIT.md)
+- [Kiến trúc đề xuất](docs/BLOOMIFY_AI_ARCHITECTURE.md)
+- [Kế hoạch Phase 0–7](docs/BLOOMIFY_AI_IMPLEMENTATION_PLAN.md)
+- [Tiến độ](docs/BLOOMIFY_AI_PROGRESS.md)
+- [Đặc tả Phase 1](.sdd/features/ai/feat-ai-chat/spec.md)
+- [Kế hoạch kỹ thuật Phase 1](.sdd/features/ai/feat-ai-chat/plan.md)
+- [Tasks Phase 1](.sdd/features/ai/feat-ai-chat/tasks.md)

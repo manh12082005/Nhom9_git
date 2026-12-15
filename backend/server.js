@@ -1,7 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
-require("dotenv").config();
+require("dotenv").config({ path: path.resolve(__dirname, ".env") });
+require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 
 const { validateEnv, getAuthConfig } = require("./config/env");
 const connectDB = require("./config/db");
@@ -13,6 +14,10 @@ const v1CategoryRoutes = require("./routes/api/v1/categoryRoutes");
 const v1ProductRoutes = require("./routes/api/v1/productRoutes");
 const v1OrderRoutes = require("./routes/api/v1/orderRoutes");
 const v1AuthRoutes = require("./routes/api/v1/authRoutes");
+const aiRoutes = require("./routes/aiRoutes");
+const Conversation = require("./models/Conversation");
+const ChatMessage = require("./models/ChatMessage");
+const AiUsageCounter = require("./models/AiUsageCounter");
 
 const authRoutes = require("./routes/authRoutes");
 const cartRoutes = require("./routes/cartRoutes");
@@ -46,6 +51,7 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/ai", aiRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({
@@ -73,9 +79,21 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
     await connectDB();
 
+    // The chat writes ChatMessage rows inside a transaction. Make sure its
+    // collection and indexes exist before the first transaction starts;
+    // MongoDB cannot always create a collection implicitly inside a txn.
+    await Promise.all([
+        Conversation.init(),
+        ChatMessage.init(),
+        AiUsageCounter.init()
+    ]);
+
     app.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);
     });
 };
 
-startServer();
+startServer().catch((error) => {
+    console.error("Backend startup failed:", error.message);
+    process.exitCode = 1;
+});

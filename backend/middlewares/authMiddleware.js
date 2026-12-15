@@ -100,7 +100,11 @@ const authenticate = async (req, res, next) => {
     try {
         const token = extractCookie(req.headers.cookie, AUTH_COOKIE_NAME);
         if (!token) {
-            logAuthRejection({ req, reason: "missing_cookie" });
+            // The frontend checks /me on startup to discover an existing session;
+            // an anonymous first visit is expected and should not look like an error.
+            if (!(req.method === "GET" && req.path === "/me")) {
+                logAuthRejection({ req, reason: "missing_cookie" });
+            }
             return sendErrorResponse(
                 res,
                 401,
