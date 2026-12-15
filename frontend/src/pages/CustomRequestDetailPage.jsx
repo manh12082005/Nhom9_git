@@ -17,6 +17,7 @@ const timeline = [
   ['PENDING', 'Đã gửi yêu cầu'],
   ['CONFIRMED', 'Cửa hàng đã xác nhận'],
   ['PREPARING', 'Đang chuẩn bị bó hoa'],
+  ['SHIPPING', 'Đang giao'],
   ['COMPLETED', 'Đã hoàn thành'],
 ]
 

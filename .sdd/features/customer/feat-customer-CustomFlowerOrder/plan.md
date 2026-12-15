@@ -56,7 +56,7 @@ Cho phép Customer chọn các loại hoa lẻ đủ điều kiện, điều ch�
 - Tách nghiệp vụ vào service/controller theo cấu trúc backend hiện có. Dùng lỗi có mã/trạng thái rõ ràng theo convention hiện tại; không trả về thành công giả khi Product hoặc request không còn hợp lệ.
 - Với POST, chỉ nhận product ID, số lượng và thông tin nhận hoa từ client; xác định Customer từ `req.user`; truy vấn lại Product ở server để xác nhận loại, trạng thái/availability và lấy snapshot. Không tin snapshot hoa, giá, customer ID hoặc status do client gửi.
 - Với danh sách/chi tiết Customer, luôn giới hạn theo Customer đang đăng nhập. Với Admin, dùng middleware xác thực và phân quyền hiện có.
-- Giữ state machine theo spec: `PENDING → CONFIRMED → PREPARING → COMPLETED`, hoặc `PENDING → REJECTED`; yêu cầu lý do khi từ chối và từ chối các chuyển trạng thái không hợp lệ.
+- Giữ state machine theo spec: `PENDING → CONFIRMED → PREPARING → SHIPPING → COMPLETED`, hoặc `PENDING → REJECTED`; chỉ đánh `COMPLETED` khi hoa đã giao Customer; yêu cầu lý do khi từ chối và từ chối các chuyển trạng thái không hợp lệ.
 - Không tạo side effect lên Order, Cart hoặc stock.
 
 ### 5.2. API

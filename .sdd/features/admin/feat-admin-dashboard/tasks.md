@@ -53,8 +53,10 @@ description: "Danh sách công việc triển khai Dashboard Admin"
 
 - [ ] T016 [P] Rà soát responsive metric grid, WCAG contrast, text labels, keyboard/focus và loading/error/zero state trong `frontend/src/pages/admin/AdminDashboardPage.jsx`
 - [x] T017 Đối chiếu metric counts với các trạng thái Product/Order/Customer trong các model và Admin feature contracts
-- [x] T018 Giữ doanh thu ngoài dashboard cho tới khi Q-DASH-001/002 được quyết định trong `spec.md` và `plan.md`
-- [ ] T019 Xác minh FR-DASH-001..005, RBAC, shortcuts và zero state theo tiêu chí nghiệm thu trong `spec.md`
+- [x] T018 Tính doanh thu lũy kế từ Order `COMPLETED` `totalAmount` snapshot cộng CustomFlowerRequest `COMPLETED` item `unitPrice × quantity` snapshots; thêm test zero, filter status và lỗi nguồn cô lập
+- [x] T021 Hiển thị doanh thu đơn đã giao trên dashboard, ghi rõ quy tắc và trạng thái lỗi riêng trong `frontend/src/pages/admin/AdminDashboardPage.jsx`
+- [x] T019 Xác minh FR-DASH-001..005, RBAC, shortcuts và zero state theo tiêu chí nghiệm thu trong `spec.md`; Admin route có auth+role middleware, các metric hiện có zero-fill, shortcut khớp routes, metric yêu cầu hoa có test lỗi độc lập
+- [x] T020 Bổ sung số yêu cầu hoa PENDING và shortcut hàng đợi; bảo đảm lỗi metric phụ không làm mất metric vận hành trong `backend/controllers/adminDashboardController.js` và `frontend/src/pages/admin/AdminDashboardPage.jsx`
 
 ---
 
@@ -66,13 +68,13 @@ description: "Danh sách công việc triển khai Dashboard Admin"
 | FR-DASH-002 | T003, T008, T010 | Order counts theo năm trạng thái |
 | FR-DASH-003 | T012–T015 | Customer ACTIVE/INACTIVE |
 | FR-DASH-004 | T005, T010–T011 | Shortcut tới trang quản trị |
-| FR-DASH-005 | T018 | Có điều kiện; không triển khai doanh thu trước quyết định |
+| FR-DASH-005 | T018, T021 | Tổng doanh thu lũy kế của Order và CustomFlowerRequest COMPLETED |
 | NFR-DASH-001 | T004, T006 | RBAC Admin |
 | NFR-DASH-002 | T007–T008, T017 | Số liệu phản ánh collection hiện hành |
 
 ## Phụ thuộc và triển khai
 
 - US1 phụ thuộc availability contract của product management, status enum của order management và auth access-control.
-- US2 phụ thuộc customer management policy; doanh thu chưa thuộc MVP.
+- US2 phụ thuộc customer management policy; doanh thu chỉ tính đơn đã giao.
 - Cơ hội song song: T007/T008; sau response contract, frontend service/UI có thể chạy song song với aggregation.
-- MVP: US1 product/order counts và shortcut; không hiển thị Customer status/revenue khi chưa có định nghĩa nguồn.
+- MVP: product/order/customer counts, shortcut và tổng lũy kế snapshot của hai mục hoàn tất.

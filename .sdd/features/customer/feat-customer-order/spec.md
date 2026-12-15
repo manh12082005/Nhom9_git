@@ -91,7 +91,7 @@ Với tư cách Customer, tôi muốn xem đơn đã đặt để kiểm tra s�
 - **BR-ORD-002 [TARGET]**: Không tạo đơn nếu bất kỳ cart line nào `Unavailable`; áp dụng FR-10/12.
 - **BR-ORD-003 [TARGET]**: Availability đổi sau tạo đơn không ảnh hưởng đơn đã tạo.
 - **BR-ORD-004 [TARGET]**: Customer chỉ đọc đơn của chính mình. Nguồn: FR-13/NFR-04.
-- **BR-ORD-005 [TARGET]**: Order lưu snapshot tên/giá/số lượng; thay đổi catalog không sửa snapshot.
+- **BR-ORD-005 [ACCEPTED / EXISTING BEHAVIOR]**: Order lưu snapshot tên/giá/số lượng tại checkout; thay đổi catalog không sửa snapshot. Không populate catalog để ghi đè lịch sử đơn.
 
 ## 8. Yêu cầu chức năng
 
@@ -105,13 +105,13 @@ Với tư cách Customer, tôi muốn xem đơn đã đặt để kiểm tra s�
 ## 9. Yêu cầu phi chức năng
 
 - **NFR-ORD-001 [TARGET]**: Backend kiểm tra ownership và dữ liệu/availability; không tin giá/tổng do client cung cấp. Nguồn: NFR-01/03/04.
-- **NFR-ORD-002 [TARGET]**: Giữ toàn vẹn order snapshot khi catalog đổi. Nguồn: NFR-03.
+- **NFR-ORD-002 [ACCEPTED / EXISTING BEHAVIOR]**: Giữ nguyên snapshot name/price/quantity/total khi catalog đổi; order history/detail đọc từ Order snapshot. Nguồn: NFR-03.
 - **NFR-ORD-003 [TARGET]**: Các lỗi cart/address/order có thể hướng dẫn xử lý mà không lộ dữ liệu nội bộ. Nguồn: NFR-07.
 
 ## 10. Thực thể chính
 
 - **Cart [AS-BUILT]:** user và item product/quantity.
-- **Order [AS-BUILT]:** model hiện lưu user, snapshot item name/price/quantity, total amount, shippingAddress và status enum.
+- **Order [AS-BUILT / ACCEPTED]:** model lưu user, snapshot item name/price/quantity, total amount, shippingAddress và status enum. Product edits trong tương lai không ghi ngược vào Order cũ.
 - **Address contract [RESOLVED]:** lưu riêng người nhận, số điện thoại và địa
   chỉ giao hàng; schema hiện có cần cập nhật theo plan đã duyệt.
 - **Payment [OUT OF SCOPE]:** không tích hợp thanh toán hoặc COD trong feature

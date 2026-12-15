@@ -8,6 +8,7 @@ const statusLabels = {
   PENDING: 'Chờ xác nhận',
   CONFIRMED: 'Đã xác nhận',
   PREPARING: 'Đang chuẩn bị',
+  SHIPPING: 'Đang giao',
   COMPLETED: 'Hoàn thành',
   REJECTED: 'Đã từ chối',
 }
@@ -57,7 +58,7 @@ export default function CustomRequestManagementPage() {
     <>
       <PageHeader
         title="Yêu cầu hoa theo yêu cầu"
-        description="Tiếp nhận và cập nhật tiến độ các bó hoa Customer đã yêu cầu."
+        description="Tiếp nhận và cập nhật tiến độ các bó hoa khách hàng đã yêu cầu."
       />
       {error && (
         <Notice>
@@ -71,7 +72,7 @@ export default function CustomRequestManagementPage() {
         <label className="search-field">
           <span className="sr-only">Tìm yêu cầu</span>
           <input
-            placeholder="Mã yêu cầu, tên hoặc email Customer"
+            placeholder="Mã yêu cầu, tên hoặc email khách hàng"
             value={search}
             onChange={(event) => {
               setBusy(true)
@@ -105,7 +106,7 @@ export default function CustomRequestManagementPage() {
         <table>
           <thead>
             <tr>
-              <th>Mã yêu cầu / Customer</th>
+              <th>Mã yêu cầu / khách hàng</th>
               <th>Ngày gửi</th>
               <th>Loại hoa</th>
               <th>Trạng thái</th>
@@ -119,7 +120,7 @@ export default function CustomRequestManagementPage() {
               <tr key={request.id}>
                 <td>
                   <strong>{request.requestCode}</strong>
-                  <small>{request.customer?.fullName || 'Customer'}</small>
+                  <small>{request.customer?.fullName || 'Khách hàng'}</small>
                 </td>
                 <td>{formatDate(request.createdAt)}</td>
                 <td>{request.items.length}</td>

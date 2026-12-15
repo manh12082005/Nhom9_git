@@ -6,7 +6,7 @@
 
 ## Tóm tắt
 
-Tạo trang Dashboard chỉ dành cho Admin với shortcut tới công cụ quản trị và số liệu tổng hợp Available/Unavailable products, đơn theo năm trạng thái, cùng Customer ACTIVE/INACTIVE theo FR-16 đã chốt. Doanh thu vẫn chưa được định nghĩa nên không đưa vào dashboard.
+Dashboard chỉ dành cho Admin, với shortcut tới công cụ quản trị, số liệu Available/Unavailable products, đơn theo năm trạng thái, Customer ACTIVE/INACTIVE và tổng doanh thu lũy kế từ Order `COMPLETED` cùng CustomFlowerRequest `COMPLETED`.
 
 ## Bối cảnh kỹ thuật
 
@@ -25,7 +25,7 @@ Tạo trang Dashboard chỉ dành cho Admin với shortcut tới công cụ qu�
 | API Format | ✅ | JSON envelope `{ success, data, error, meta }` |
 | DB Access | ✅ | Mongo aggregation/count query qua Mongoose |
 | Security & RBAC | ✅ | Endpoint chỉ role `ADMIN` truy cập |
-| Data integrity | ✅ | Chỉ hiển thị metric có định nghĩa, không suy diễn doanh thu |
+| Data integrity | ✅ | Doanh thu chỉ cộng snapshot đơn đã giao; không tính lại giá catalog hoặc suy diễn phí/hoàn tiền |
 
 ## Cấu trúc dự án
 
@@ -54,13 +54,15 @@ AdminDashboardPage → adminDashboardService → GET /api/v1/admin/dashboard
 |---|---|---|
 | `GET /api/v1/admin/dashboard` | ADMIN | Tổng số Product theo availability, Order theo status và Customer ACTIVE/INACTIVE |
 
-Envelope `{ success, data, error, meta }`. Các status được trả đầy đủ kể cả count 0. Thiết kế response có thể mở rộng nhóm dữ liệu nhưng không trả doanh thu trước khi Q-DASH-001/002 được quyết định.
+Envelope `{ success, data, error, meta }`. Các status được trả đầy đủ kể cả count 0. `data.revenue` gồm Order `COMPLETED` total, CustomFlowerRequest `COMPLETED` estimated total, và tổng hai khoản. Thành phần lỗi trả `null`; total trả `null` nếu thiếu một trong hai nguồn.
 
 ## Dữ liệu và quy tắc
 
 - Product: count `AVAILABLE`/`UNAVAILABLE` theo product availability field của feature admin product.
 - Order: luôn trả count cho `PENDING`, `CONFIRMED`, `SHIPPING`, `COMPLETED`, `CANCELLED`.
 - Customer counts dùng cùng enum `ACTIVE`/`INACTIVE` với customer management.
+- Revenue match chính xác `{ status: "COMPLETED" }` và sum `$totalAmount`; tổng lũy kế không có date range.
+- Custom request revenue chỉ match `{ status: "COMPLETED" }`, sum item `unitPrice × quantity` snapshots; đây là giá trị tạm tính.
 - Collection rỗng hoặc status không có bản ghi trả số 0.
 - Shortcut trỏ tới route Admin đã khai báo trong SPA; mọi route đích tiếp tục được bảo vệ.
 
@@ -72,14 +74,14 @@ Envelope `{ success, data, error, meta }`. Các status được trả đầy đ�
 
 ## Giả định cần chốt
 
-- Doanh thu bỏ khỏi MVP cho tới khi công thức, phí/giảm giá, ngày ghi nhận và timezone được thống nhất.
-- Customer metric dùng chung policy đã chốt tại FR-16; doanh thu vẫn ngoài MVP.
+- Doanh thu FR-18 [ACCEPTED]: tổng lũy kế hai mục; chỉ tính bản ghi `COMPLETED`, phần CustomFlowerRequest dùng giá trị tạm tính; không trừ phí/hoàn tiền và không chia theo kỳ.
+- Customer metric dùng chung policy đã chốt tại FR-16.
 - Cập nhật dữ liệu phản ánh tại thời điểm request; chưa có yêu cầu realtime/cache.
 
 ## Thiết kế giao diện Admin
 
 - Dùng `AdminLayout`/sidebar dùng chung được tạo trong feature Category; dashboard là trang vào tổng quan, không dựng một shell riêng.
 - Bố cục theo thứ bậc: tiêu đề “Tổng quan”, nhóm metric sản phẩm (Available/Unavailable), nhóm đơn hàng (năm trạng thái), sau đó là shortcut dạng liên kết rõ ràng tới Sản phẩm, Danh mục, Khách hàng và Đơn hàng.
-- Metric card hiển thị nhãn, số đếm và liên kết tới danh sách liên quan; không thêm chart/doanh thu khi chưa có định nghĩa.
+- Metric card hiển thị nhãn, giá trị và liên kết tới danh sách liên quan; doanh thu nêu rõ chỉ tính đơn đã giao.
 - Loading skeleton giữ kích thước card, lỗi có hành động thử lại, trạng thái không có dữ liệu hiện 0; không dùng màu làm tín hiệu duy nhất.
 - Responsive theo `DESIGN.md`: lưới metric co từ nhiều cột xuống một cột, vùng nội dung không tràn ngang, keyboard/focus và tương phản rõ.

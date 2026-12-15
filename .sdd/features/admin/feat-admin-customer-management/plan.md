@@ -60,12 +60,12 @@ Status mutation (deferred until policy approval) → validate allowed transition
 | `GET /api/v1/admin/customers/:customerId` | ADMIN | Chi tiết Customer theo allowlist |
 | `PATCH /api/v1/admin/customers/:customerId/status` | ADMIN, sau khi chốt | Khóa/mở theo policy được duyệt |
 
-Response dùng `{ success, data, error, meta }`. Không trả `password`, `passwordHash`, access/refresh token hay secret; chỉ tìm User role `CUSTOMER`, không thao tác Admin account qua luồng này.
+Response dùng `{ success, data, error, meta }`. Allowlist hiện hành là `_id`, `fullName`, `email`, `phone`, `createdAt`, `status`; tuyệt đối không trả `password`, `passwordHash`, `accessToken`, `refreshToken`, `resetToken`, secret hoặc thông tin xác thực khác. Chỉ tìm User role `CUSTOMER`, không thao tác Admin account qua luồng này. Backend bắt buộc enforce role `ADMIN`.
 
 ## Dữ liệu và câu hỏi chưa chốt
 
 - Nhóm đã chốt `ACTIVE`/`INACTIVE`; status `INACTIVE` bị từ chối tại login và mọi request xác thực. Middleware truy vấn User hiện hành, nên token cũ không tiếp tục truy cập.
-- Q-USER-003 vẫn mở về phạm vi trường Customer; triển khai allowlist tối thiểu `fullName`, `email`, `phone`, `createdAt`, `status`.
+- Q-USER-003 [RESOLVED — ACCEPTED, 2026-12-15]: giữ allowlist tối thiểu theo source hiện tại `_id`, `fullName`, `email`, `phone`, `createdAt`, `status`; không mở rộng trường được xem nếu chưa có quyết định mới.
 - Lịch sử đơn được giữ nguyên; không xóa user vật lý.
 - Trang lookup và safe DTO có thể triển khai độc lập; status mutation là task phụ thuộc quyết định nghiệp vụ.
 

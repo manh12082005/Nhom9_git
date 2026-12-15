@@ -4,6 +4,7 @@ const statusLabels = {
   PENDING: 'Chờ xác nhận',
   CONFIRMED: 'Đã xác nhận',
   PREPARING: 'Đang chuẩn bị',
+  SHIPPING: 'Đang giao',
   COMPLETED: 'Hoàn thành',
   REJECTED: 'Đã từ chối',
 }

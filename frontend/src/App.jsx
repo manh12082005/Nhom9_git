@@ -27,6 +27,7 @@ import CustomerManagementPage from "./pages/admin/CustomerManagementPage";
 import OrderManagementPage from "./pages/admin/OrderManagementPage";
 import CustomRequestManagementPage from "./pages/admin/CustomRequestManagementPage";
 import AdminCustomRequestDetailPage from "./pages/admin/AdminCustomRequestDetailPage";
+import RevenueReportPage from "./pages/admin/RevenueReportPage";
 import { useCart } from "./context/CartContext";
 import AccountProfilePage from "./pages/AccountProfilePage";
 import CatalogPage from "./pages/CatalogPage";
@@ -230,6 +231,7 @@ function AppRoutes() {
         <Route path="products" element={<ProductManagementPage />} />
         <Route path="customers" element={<CustomerManagementPage />} />
         <Route path="orders" element={<OrderManagementPage />} />
+        <Route path="revenue" element={<RevenueReportPage />} />
         <Route path="custom-flower-requests" element={<CustomRequestManagementPage />} />
         <Route path="custom-flower-requests/:id" element={<AdminCustomRequestDetailPage />} />
       </Route>

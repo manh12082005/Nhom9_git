@@ -1,7 +1,7 @@
 const { sendSuccess, sendError } = require("../utils/apiResponse");
 const customFlowerRequestService = require("../services/customFlowerRequestService");
 
-const REQUEST_STATUSES = ["PENDING", "CONFIRMED", "PREPARING", "COMPLETED", "REJECTED"];
+const REQUEST_STATUSES = ["PENDING", "CONFIRMED", "PREPARING", "SHIPPING", "COMPLETED", "REJECTED"];
 
 const parsePagination = (query, { defaultLimit = 10, maxLimit = 100 } = {}) => {
     const pageValue = query.page;

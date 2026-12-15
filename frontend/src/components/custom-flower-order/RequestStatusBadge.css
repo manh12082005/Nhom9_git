@@ -15,7 +15,8 @@
 }
 
 .custom-request-status--confirmed,
-.custom-request-status--preparing {
+.custom-request-status--preparing,
+.custom-request-status--shipping {
   color: var(--accent, #6b302f);
 }
 

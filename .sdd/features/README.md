@@ -40,11 +40,13 @@ Each `feat-*` folder contains one independently reviewable vertical feature spec
 
 ## Decisions still open
 
-- FR-10: cart maximum quantity N (20 or 50).
-- FR-15: whether products in an Inactive category remain in the general catalog/search.
-- FR-16: account disable/enable policy and effect on active sessions.
-- FR-17: whether Admin can cancel a SHIPPING order, and audit requirements.
-- FR-18: whether revenue appears, its calculation, date basis, and timezone.
 - Auth session: token storage, lifetime, refresh, and CSRF policy.
+
+## Accepted / deferred decisions (2026-12-15)
+
+- **FR-17 — Accepted / Existing Behavior:** Admin cannot cancel `SHIPPING`; reconsider only after a separate decision. No shipping workflow changes are authorized by the current decision.
+- **FR-18 revenue — Deferred:** Dashboard shows only the defined operational counts; no revenue calculation or revenue metric.
+- **Customer privacy and Admin access — Accepted:** Admin API authorization is enforced server-side; Customer access is ownership-scoped; Admin Customer responses use the minimal allowlist in the Admin Customer spec and exclude credentials/secrets.
+- **Order snapshot — Accepted / Existing Behavior:** Product name, price and quantity remain the values saved at checkout; catalog changes do not rewrite old orders.
 
 No plans or task lists are included here; create them per feature after its specification is agreed.

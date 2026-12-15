@@ -10,7 +10,8 @@ import './AdminCustomRequestDetailPage.css'
 const transitions = {
   PENDING: [{ status: 'CONFIRMED', label: 'Xác nhận yêu cầu' }],
   CONFIRMED: [{ status: 'PREPARING', label: 'Bắt đầu chuẩn bị' }],
-  PREPARING: [{ status: 'COMPLETED', label: 'Đánh dấu hoàn thành' }],
+  PREPARING: [{ status: 'SHIPPING', label: 'Chuyển sang đang giao' }],
+  SHIPPING: [{ status: 'COMPLETED', label: 'Xác nhận đã giao' }],
 }
 
 export default function AdminCustomRequestDetailPage() {
@@ -107,9 +108,9 @@ export default function AdminCustomRequestDetailPage() {
       {notice && <Notice kind="success">{notice}</Notice>}
       <article className="order-detail">
         <section className="order-detail-section">
-          <h2>Customer và trạng thái</h2>
+          <h2>Khách hàng và trạng thái</h2>
           <div className="order-customer">
-            <strong>{request.customer?.fullName || 'Customer'}</strong>
+            <strong>{request.customer?.fullName || 'Khách hàng'}</strong>
             <span>{request.customer?.email}</span>
             <span>{request.customer?.phone || 'Chưa có số điện thoại'}</span>
           </div>

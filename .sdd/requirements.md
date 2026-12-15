@@ -85,24 +85,25 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
   - Danh mục `Inactive` không xuất hiện trong bộ lọc; chuyển lại `Active` khôi phục hành vi hiển thị theo chính sách đã chọn.
   - Sản phẩm `Available` thuộc danh mục `Inactive` vẫn hiện trong catalog tổng/tìm kiếm; danh mục `Inactive` bị bỏ khỏi bộ lọc (đã chốt phương án A).
 - **FR-16:** Admin tra cứu thông tin cơ bản và chuyển trạng thái Customer `ACTIVE`/`INACTIVE`; tài khoản `INACTIVE` bị từ chối login và API ngay, kể cả khi JWT cũ còn hạn. Không xem thông tin xác thực.
-- **FR-17:** Admin xem danh sách/chi tiết đơn và cập nhật trạng thái theo luồng một chiều `PENDING → CONFIRMED → SHIPPING → COMPLETED`; `COMPLETED` và `CANCELLED` là trạng thái cuối, không chuyển ngược. Quy tắc hủy:
+- **FR-17 [ACCEPTED — 2026-12-15]:** Admin xem danh sách/chi tiết đơn và cập nhật trạng thái theo luồng một chiều `PENDING → CONFIRMED → SHIPPING → COMPLETED`; `COMPLETED` và `CANCELLED` là trạng thái cuối, không chuyển ngược. Quy tắc hủy:
   - `PENDING`: Customer và Admin được hủy.
   - `CONFIRMED`: Customer không được hủy và cần liên hệ cửa hàng; Admin được hủy và phải nhập lý do.
-  - `SHIPPING`: Customer không được hủy; quyền Admin hủy đang chờ xác nhận.
+  - `SHIPPING`: Customer và Admin đều không được hủy. Việc mở quyền Admin hủy `SHIPPING` được **DEFERRED**, chờ quyết định sau; giữ hành vi hiện tại, không tự đổi trạng thái hoặc quy trình vận chuyển.
   - `COMPLETED`: Customer và Admin không được hủy.
   - Mọi thao tác hủy ghi nhận lý do, người hủy và thời điểm; lý do bắt buộc khi Admin hủy đơn `CONFIRMED`. `CANCELLED` là trạng thái cuối. Chỉ chuyển sang trạng thái kế tiếp trong luồng; không cho chuyển ngược. Nếu Admin thao tác nhầm, tạo đơn mới, không đảo trạng thái. Nhánh hủy là `PENDING/CONFIRMED → CANCELLED` theo quyền ở trên.
-- **FR-18:** Dashboard Admin cung cấp lối tắt và tối thiểu các số liệu:
+- **FR-18 [ACCEPTED — 2026-12-15]:** Dashboard Admin cung cấp lối tắt và các thống kê vận hành đã xác định:
   1. Tổng sản phẩm `Available` và `Unavailable`.
   2. Số đơn theo từng trạng thái: `PENDING`, `CONFIRMED`, `SHIPPING`, `COMPLETED`, `CANCELLED`.
   3. Số tài khoản khách đang hoạt động và bị vô hiệu hóa.
-  Doanh thu là chỉ số chưa được chốt.
+  4. Tổng doanh thu gồm (a) `Order.totalAmount` snapshot của Order `COMPLETED` (đã giao), cộng (b) giá trị tạm tính snapshot của CustomFlowerRequest `COMPLETED`, tính bằng tổng `unitPrice × quantity` của các item. Không cộng Order chưa giao/đã hủy hoặc yêu cầu hoa chưa hoàn tất/từ chối; không đọc Product catalog để tính lại.
+  Doanh thu là tổng lũy kế, không phân kỳ thời gian. Phần CustomFlowerRequest là giá trị tạm tính tại lúc gửi yêu cầu; không trừ phí/hoàn tiền hoặc suy diễn khoản thanh toán vì các dữ liệu đó chưa có.
 
 ## 5. Yêu cầu phi chức năng
 
-- **NFR-01 – Bảo mật:** Băm password bằng bcryptjs; bảo vệ API bằng JWT; kiểm tra quyền và quyền sở hữu dữ liệu ở Backend.
+- **NFR-01 – Bảo mật [ACCEPTED]:** Băm password bằng bcryptjs; mọi API Admin bắt buộc kiểm tra role `ADMIN` ở Backend; Customer chỉ truy cập dữ liệu thuộc quyền sở hữu của mình. Frontend guard không thay thế authorization ở Backend.
 - **NFR-02 – Kiểm tra dữ liệu:** Kiểm tra input tại Backend; giá không âm, trạng thái khả dụng thuộc `Available`/`Unavailable`, số lượng mỗi dòng giỏ là số nguyên từ 1 đến N sau khi N được xác nhận, tham chiếu dữ liệu phải hợp lệ.
-- **NFR-03 – Toàn vẹn dữ liệu:** Backend kiểm tra lại giá và trạng thái khả dụng khi đặt; không tạo đơn nếu có dòng `Unavailable`; snapshot đơn giữ nguyên sau khi trạng thái sản phẩm thay đổi; không tạo đơn trùng khi gửi lặp.
-- **NFR-04 – Riêng tư:** Không trả password/hash/secret/token nhạy cảm; Customer không thể đọc dữ liệu của Customer khác.
+- **NFR-03 – Toàn vẹn dữ liệu [ACCEPTED]:** Backend kiểm tra lại giá và trạng thái khả dụng khi đặt; không tạo đơn nếu có dòng `Unavailable`; snapshot tên/giá/số lượng của đơn giữ nguyên sau khi catalog thay đổi; không tạo đơn trùng khi gửi lặp.
+- **NFR-04 – Riêng tư [ACCEPTED]:** Không trả password, passwordHash, accessToken, refreshToken, resetToken, secret hoặc thông tin xác thực khác; Customer không thể đọc dữ liệu của Customer khác. API quản trị Customer chỉ trả allowlist tối thiểu đã ghi trong spec Admin Customer.
 - **NFR-05 – Thích ứng màn hình:** Các luồng cốt lõi sử dụng được trên máy tính, máy tính bảng và điện thoại; nhóm sẽ thống nhất viewport cụ thể khi thiết kế.
 - **NFR-06 – Khả năng tiếp cận:** Điều khiển chính hỗ trợ bàn phím; trạng thái có nhãn chữ; form có nhãn và lỗi dễ hiểu; ảnh nội dung có alt phù hợp.
 - **NFR-07 – Độ tin cậy:** Xử lý rõ trạng thái đang tải, rỗng, dữ liệu không hợp lệ, không đủ quyền, không tìm thấy và lỗi máy chủ.
@@ -152,8 +153,8 @@ Project setup, database connection, shared models, and seed data are shared foun
 - **FR-15 catalog policy (RESOLVED — A):** sản phẩm `Available` thuộc danh mục `Inactive` vẫn hiện trong catalog tổng/tìm kiếm; danh mục `Inactive` bị bỏ khỏi bộ lọc.
 - Hình ảnh sản phẩm hiện lưu dưới dạng URL; quy trình upload file chưa được xác nhận.
 - Chính sách FR-16 đã được xác nhận: dùng `ACTIVE`/`INACTIVE`; `INACTIVE` chặn login/API ngay; không xóa Customer vật lý.
-- **[Cần xác nhận – FR-17]** Admin có được hủy đơn `SHIPPING` khi giao thất bại không; nếu có, chốt cách ghi nhận riêng.
-- **[Cần xác nhận – FR-18]** Dashboard có hiển thị doanh thu không. Nếu có, công thức đề xuất là tổng (đơn giá snapshot × số lượng) của đơn `COMPLETED`; cần chốt có tính phí ship/giảm giá không, dùng ngày hoàn thành hay ngày đặt và múi giờ `GMT+7`. `CONFIRMED`/`SHIPPING` có thể là chỉ số “doanh thu dự kiến” riêng, chưa phải doanh thu đã chốt.
+- **FR-17 [DEFERRED — 2026-12-15]:** Không cho Admin hủy đơn `SHIPPING`; hành vi hiện tại được giữ nguyên. Mọi mở rộng cần quyết định mới về vận chuyển và audit.
+- **FR-18 doanh thu [ACCEPTED — 2026-12-15]:** Tổng lũy kế gồm Order `COMPLETED` theo `totalAmount` snapshot và CustomFlowerRequest `COMPLETED` theo tổng `unitPrice × quantity` snapshot. Phần yêu cầu hoa là giá trị tạm tính; không tính lại từ catalog, không cộng bản ghi chưa hoàn tất, không suy diễn phí/hoàn tiền.
 - Phân trang và định dạng tiền tệ cần được thống nhất.
 - Nhóm chưa cung cấp hạn chót và mục tiêu hiệu năng định lượng.
 

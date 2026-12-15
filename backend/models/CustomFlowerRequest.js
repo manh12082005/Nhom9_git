@@ -93,7 +93,7 @@ const customFlowerRequestSchema = new mongoose.Schema(
         },
         status: {
             type: String,
-            enum: ["PENDING", "CONFIRMED", "PREPARING", "COMPLETED", "REJECTED"],
+            enum: ["PENDING", "CONFIRMED", "PREPARING", "SHIPPING", "COMPLETED", "REJECTED"],
             default: "PENDING",
             index: true
         },

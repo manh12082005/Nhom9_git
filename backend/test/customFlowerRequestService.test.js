@@ -305,3 +305,57 @@ test("updateRequestStatus atomically applies an allowed transition", async (t) =
     assert.deepEqual(updateOperation, { $set: { status: "CONFIRMED", rejectionReason: "" } });
     assert.equal(result.status, "CONFIRMED");
 });
+
+test("custom request progresses from preparation to shipping before completion", async (t) => {
+    const originalFindById = CustomFlowerRequest.findById;
+    const originalFindOneAndUpdate = CustomFlowerRequest.findOneAndUpdate;
+    let currentStatus = "PREPARING";
+    const transitionFilters = [];
+
+    CustomFlowerRequest.findById = () => ({
+        select() {
+            return this;
+        },
+        lean: async () => ({ _id: requestId, status: currentStatus })
+    });
+    CustomFlowerRequest.findOneAndUpdate = (filter, update) => {
+        transitionFilters.push(filter);
+        return {
+            select() {
+                return this;
+            },
+            populate() {
+                return this;
+            },
+            lean: async () => {
+                currentStatus = update.$set.status;
+                return {
+                    _id: requestId,
+                    requestCode: "CFO-20261214-A1B2C3",
+                    items: [],
+                    status: currentStatus
+                };
+            }
+        };
+    };
+    t.after(() => {
+        CustomFlowerRequest.findById = originalFindById;
+        CustomFlowerRequest.findOneAndUpdate = originalFindOneAndUpdate;
+    });
+
+    const shipping = await customFlowerRequestService.updateRequestStatus({
+        requestId: String(requestId),
+        status: "SHIPPING"
+    });
+    const completed = await customFlowerRequestService.updateRequestStatus({
+        requestId: String(requestId),
+        status: "COMPLETED"
+    });
+
+    assert.equal(shipping.status, "SHIPPING");
+    assert.equal(completed.status, "COMPLETED");
+    assert.deepEqual(transitionFilters, [
+        { _id: String(requestId), status: "PREPARING" },
+        { _id: String(requestId), status: "SHIPPING" }
+    ]);
+});

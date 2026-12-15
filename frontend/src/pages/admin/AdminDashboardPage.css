@@ -1,0 +1,22 @@
+@media (min-width: 721px) {
+  .admin-dashboard .orders-panel {
+    grid-row: span 4;
+  }
+}
+
+@media (min-width: 1001px) {
+  .admin-dashboard .dashboard-shortcuts > div {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  }
+}
+
+.custom-requests-panel .text-link {
+  white-space: nowrap;
+}
+
+.revenue-total {
+  font-weight: 700;
+}
+.revenue-report-section {
+  margin-top: 24px;
+}

@@ -1258,3 +1258,13 @@
     width: 34px;
   }
 }
+
+/* Use system sans fonts for Admin headings to render Vietnamese accents consistently. */
+.admin-main h1,
+.admin-main h2,
+.admin-main h3,
+.login-panel h1 {
+  letter-spacing: normal;
+  font-kerning: normal;
+  font-family: Arial, "Segoe UI", sans-serif;
+}

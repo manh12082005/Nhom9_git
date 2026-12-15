@@ -42,14 +42,14 @@ description: "Danh sách công việc triển khai Quản lý đơn hàng Admin"
 
 **Mục tiêu**: Admin hủy PENDING/CONFIRMED theo policy; Customer chỉ hủy PENDING của mình; lưu cancellation metadata.
 
-**Nghiệm thu độc lập**: Customer không thể hủy đơn người khác hoặc đơn ngoài PENDING; Admin hủy CONFIRMED phải có lý do; actor/time/reason được lưu; SHIPPING bị từ chối khi chưa có quyết định.
+**Nghiệm thu độc lập**: Customer không thể hủy đơn người khác hoặc đơn ngoài PENDING; Admin hủy CONFIRMED phải có lý do; actor/time/reason được lưu; Admin hủy SHIPPING luôn bị từ chối theo quyết định ACCEPTED ngày 2026-12-15.
 
 - [x] T014 [US2] Cài đặt hủy PENDING/CONFIRMED phía Admin; bắt buộc lý do cho CONFIRMED và lưu actor/time/reason trong `backend/controllers/orderController.js`
 - [x] T015 [US2] Cài đặt Customer cancel endpoint kiểm tra quyền sở hữu và chỉ cho PENDING trong `backend/routes/api/v1/orderRoutes.js`
 - [x] T016 [US2] Bổ sung customer order service gọi endpoint cancel trong `frontend/src/services/orderService.js`
 - [ ] T017 [P] [US2] Thiết kế thao tác chuyển trạng thái và hộp thoại xác nhận hủy yêu cầu lý do khi cần trong `frontend/src/pages/admin/OrderManagementPage.jsx`
 - [x] T018 [US2] Thêm hiển thị metadata hủy trong chi tiết đơn Admin trong `frontend/src/pages/admin/OrderManagementPage.jsx`
-- [x] T019 [US2] Từ chối yêu cầu Admin hủy SHIPPING cho đến khi Q-ORDER-ADMIN-001 được quyết định trong `backend/controllers/orderController.js`
+- [x] T019 [US2] Giữ hành vi hiện tại: từ chối Admin hủy SHIPPING theo Q-ORDER-ADMIN-001 [ACCEPTED / DEFERRED] trong `backend/controllers/orderController.js`
 
 ---
 
@@ -68,7 +68,7 @@ description: "Danh sách công việc triển khai Quản lý đơn hàng Admin"
 | FR-ORDER-ADMIN-001 | T004, T007–T013 | Admin list/detail/transition |
 | FR-ORDER-ADMIN-002 | T015–T016 | Customer hủy PENDING đơn của mình |
 | FR-ORDER-ADMIN-003 | T003, T014, T017–T018 | Reason và audit metadata khi Admin hủy CONFIRMED |
-| FR-ORDER-ADMIN-004 | T019 | Đang chờ quyết định hủy SHIPPING |
+| FR-ORDER-ADMIN-004 | T019 | DEFERRED: không cho Admin hủy SHIPPING; không thay đổi vận chuyển |
 | NFR-ORDER-ADMIN-001 | T005, T008, T010, T015 | RBAC và ownership server-side |
 | NFR-ORDER-ADMIN-002 | T003, T010, T014–T015 | State và metadata được lưu nhất quán |
 

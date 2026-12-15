@@ -256,9 +256,14 @@ Các thao tác:
 - Shop bắt đầu kết hợp các loại hoa để tạo thành phẩm.
 - Chuyển trạng thái sang `PREPARING`.
 
+**Start Shipping**
+
+- Sau khi bó hoa đã chuẩn bị xong, Admin chuyển yêu cầu sang `SHIPPING` khi bàn giao cho đơn vị giao hàng.
+- Customer nhìn thấy trạng thái `SHIPPING` như ở luồng đơn hàng chuẩn.
+
 **Complete Request**
 
-- Shop hoàn thành bó hoa theo yêu cầu.
+- Xác nhận bó hoa đã được giao cho Customer.
 - Chuyển trạng thái sang `COMPLETED`.
 
 ## 6. Request Status
@@ -270,7 +275,8 @@ Các trạng thái đề xuất:
 | PENDING | Customer đã gửi yêu cầu, đang chờ Shop xử lý |
 | CONFIRMED | Shop đã xác nhận yêu cầu |
 | PREPARING | Shop đang chuẩn bị và thiết kế bó hoa |
-| COMPLETED | Bó hoa đã hoàn thành |
+| SHIPPING | Bó hoa đã bàn giao và đang được giao |
+| COMPLETED | Customer đã nhận bó hoa |
 | REJECTED | Shop từ chối yêu cầu |
 
 Luồng trạng thái:
@@ -285,6 +291,9 @@ Luồng trạng thái:
       |
       v
   PREPARING
+      |
+      v
+  SHIPPING
       |
       v
   COMPLETED

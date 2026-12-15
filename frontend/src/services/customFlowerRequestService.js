@@ -44,7 +44,11 @@ export async function getMyCustomFlowerRequest(requestId) {
 }
 
 export async function getAdminCustomFlowerRequests(params = {}) {
-  return getList(unversionedApiClient.get('/admin/custom-flower-requests', { params }))
+  const normalizedParams = { ...params }
+  if (!normalizedParams.status) delete normalizedParams.status
+  return getList(unversionedApiClient.get('/admin/custom-flower-requests', {
+    params: normalizedParams,
+  }))
 }
 
 export async function getAdminCustomFlowerRequest(requestId) {

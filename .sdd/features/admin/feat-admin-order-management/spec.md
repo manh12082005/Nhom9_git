@@ -2,7 +2,7 @@
 
 **Feature ID:** `feat-admin-order-management`  
 **FR gốc:** FR-17  
-**Trạng thái:** TARGET; chính sách hủy khi SHIPPING còn NEEDS CLARIFICATION.
+**Trạng thái:** Luồng xử lý chính đã có trong source; quyết định ngày 2026-12-15: Admin không hủy `SHIPPING` (ACCEPTED / EXISTING BEHAVIOR). Mọi mở rộng quyền này DEFERRED.
 
 ## 1. Tổng quan tính năng và bối cảnh nghiệp vụ
 Admin theo dõi đơn và chuyển trạng thái theo quy trình một chiều; Customer chỉ thao tác hủy trong giới hạn trạng thái được phép.
@@ -30,7 +30,7 @@ Admin theo dõi đơn và chuyển trạng thái theo quy trình một chiều; 
 
 ## 6. Trường hợp biên
 - COMPLETED và CANCELLED là trạng thái cuối.
-- Admin hủy SHIPPING chưa được quyết định.
+- Admin hủy `SHIPPING` bị từ chối theo hành vi hiện tại; mở rộng quyền này được DEFERRED.
 - Thao tác nhầm được giải quyết bằng tạo đơn mới, không đảo trạng thái.
 - Giá/trạng thái hoa thay đổi sau khi đặt không sửa snapshot đơn đã tạo.
 
@@ -39,21 +39,21 @@ Admin theo dõi đơn và chuyển trạng thái theo quy trình một chiều; 
 - **BR-ORDER-002 (TARGET):** nhánh hủy từ PENDING/CONFIRMED; không chuyển ngược.
 - **BR-ORDER-003 (TARGET):** Customer được hủy PENDING; không hủy CONFIRMED (liên hệ cửa hàng), SHIPPING hoặc COMPLETED.
 - **BR-ORDER-004 (TARGET):** Admin được hủy PENDING và CONFIRMED; hủy CONFIRMED bắt buộc lý do.
-- **BR-ORDER-005 (NEEDS CLARIFICATION):** quyền Admin hủy SHIPPING.
+- **BR-ORDER-005 (ACCEPTED / EXISTING BEHAVIOR):** Admin không được hủy `SHIPPING`; API từ chối transition này. Mở rộng quyền Admin hủy `SHIPPING` là DEFERRED và không nằm trong scope hiện tại.
 - **BR-ORDER-006 (TARGET):** COMPLETED/CANCELLED cuối; ghi người hủy, thời điểm, lý do; không đảo trạng thái.
 
 ## 8. Yêu cầu chức năng
 - **FR-ORDER-ADMIN-001 (TARGET):** Admin xem danh sách/chi tiết và cập nhật trạng thái hợp lệ.
 - **FR-ORDER-ADMIN-002 (TARGET):** Customer hủy đơn PENDING của mình.
 - **FR-ORDER-ADMIN-003 (TARGET):** bắt buộc lý do khi Admin hủy CONFIRMED và lưu audit hủy.
-- **FR-ORDER-ADMIN-004 (NEEDS CLARIFICATION):** xử lý yêu cầu hủy SHIPPING của Admin.
+- **FR-ORDER-ADMIN-004 (DEFERRED):** không triển khai xử lý hủy `SHIPPING` của Admin. Giữ nguyên quy trình vận chuyển hiện tại cho tới khi có quyết định mới.
 
 ## 9. Yêu cầu phi chức năng
 - **NFR-ORDER-ADMIN-001 (TARGET):** kiểm tra quyền sở hữu Customer và quyền Admin phía server.
 - **NFR-ORDER-ADMIN-002 (TARGET):** chuyển trạng thái và metadata hủy được lưu nhất quán.
 
 ## 10. Thực thể chính
-- **Order (AS-BUILT):** model hiện có trạng thái enum và snapshot mặt hàng/địa chỉ; lịch sử chuyển trạng thái, người hủy, thời gian/lý do hủy chưa xác nhận có trong model.
+- **Order (AS-BUILT):** model lưu snapshot item `name`/`price`/`quantity`, tổng tiền và địa chỉ; trạng thái enum và metadata hủy `cancelledBy`/`cancelledAt`/`cancellationReason`.
 - **Cancellation record (TARGET):** tác nhân, thời điểm, lý do.
 
 ## 11. Tiêu chí thành công
@@ -69,4 +69,4 @@ Admin theo dõi đơn và chuyển trạng thái theo quy trình một chiều; 
 - `feat-admin-dashboard` tổng hợp số đơn theo trạng thái.
 
 ## 14. Câu hỏi mở
-- **Q-ORDER-ADMIN-001:** Admin có được hủy SHIPPING khi giao thất bại không, và cần lý do/audit nào?
+- **Q-ORDER-ADMIN-001 [RESOLVED — DEFERRED, 2026-12-15]:** Không mở quyền Admin hủy `SHIPPING`; giữ hành vi hiện tại, không đổi status hoặc quy trình vận chuyển. Có thể xem xét lại sau bằng quyết định riêng.

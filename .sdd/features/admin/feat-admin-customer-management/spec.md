@@ -33,8 +33,8 @@ Admin cần tra cứu thông tin cơ bản và quản lý trạng thái tài kho
 - Tài khoản đã có đơn hàng: không xóa lịch sử đơn do đổi trạng thái.
 
 ## 7. Quy tắc nghiệp vụ
-- **BR-USER-001 (TARGET):** chỉ Admin được quản lý tài khoản Customer.
-- **BR-USER-002 (TARGET):** không hiển thị thông tin xác thực.
+- **BR-USER-001 (ACCEPTED / EXISTING BEHAVIOR):** chỉ Admin được quản lý tài khoản Customer; role phải được kiểm tra tại Backend trên mọi Admin endpoint, không dựa vào frontend.
+- **BR-USER-002 (ACCEPTED):** không hiển thị hoặc trả về password, passwordHash, accessToken, refreshToken, resetToken, secret hoặc thông tin xác thực khác.
 - **BR-USER-003 (TARGET):** status gồm ACTIVE/INACTIVE; chỉ Admin thay đổi; INACTIVE bị chặn login và mọi API yêu cầu xác thực; ACTIVE có thể được mở lại.
 
 ## 8. Yêu cầu chức năng
@@ -43,8 +43,8 @@ Admin cần tra cứu thông tin cơ bản và quản lý trạng thái tài kho
 - **FR-USER-003 (TARGET):** loại trừ trường xác thực khỏi dữ liệu quản trị.
 
 ## 9. Yêu cầu phi chức năng
-- **NFR-USER-001 (TARGET):** giới hạn truy cập theo vai trò Admin.
-- **NFR-USER-002 (TARGET):** phản hồi quản trị không chứa password/hash hoặc bí mật xác thực.
+- **NFR-USER-001 (ACCEPTED / EXISTING BEHAVIOR):** mọi endpoint quản trị kiểm tra role `ADMIN` ở Backend; UI guard không thay thế.
+- **NFR-USER-002 (ACCEPTED / EXISTING BEHAVIOR):** response quản trị chỉ dùng allowlist `_id`, `fullName`, `email`, `phone`, `createdAt`, `status`; không trả password, passwordHash, accessToken, refreshToken, resetToken hoặc dữ liệu xác thực/bí mật khác.
 
 ## 10. Thực thể chính
 - **User (AS-BUILT/TARGET):** model có thông tin người dùng, xử lý mật khẩu và status ACTIVE/INACTIVE.
@@ -64,4 +64,4 @@ Admin cần tra cứu thông tin cơ bản và quản lý trạng thái tài kho
 ## 14. Câu hỏi mở
 - **Q-USER-001: RESOLVED:** status ACTIVE/INACTIVE; Admin được khóa và mở lại Customer.
 - **Q-USER-002: RESOLVED:** INACTIVE bị từ chối đăng nhập và API ngay; middleware kiểm tra status hiện tại từ DB theo mỗi request.
-- **Q-USER-003:** Admin được xem những trường cơ bản nào?
+- **Q-USER-003 [RESOLVED — ACCEPTED, 2026-12-15]:** giữ allowlist tối thiểu hiện có `_id`, `fullName`, `email`, `phone`, `createdAt`, `status`; không thêm trường Customer khác nếu chưa có quyết định mới.

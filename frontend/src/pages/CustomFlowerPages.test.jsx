@@ -101,6 +101,7 @@ describe('CustomFlowerOrderPage', () => {
         ],
         note: 'Bó gọn giúp tôi',
         preferredDate: '2026-12-20',
+        referenceImages: [],
       })
     })
     expect(await screen.findByTestId('location')).toHaveTextContent('/custom-orders/request-1')
@@ -159,9 +160,24 @@ describe('Customer custom request pages', () => {
     )
 
     expect(await screen.findByRole('heading', { name: 'CFO-20261214-A1B2C3' })).toBeInTheDocument()
-    expect(screen.getByText('Đã xác nhận')).toBeInTheDocument()
+    expect(screen.getByText('Cửa hàng đã xác nhận')).toBeInTheDocument()
     expect(screen.getByText('Hoa hồng đỏ')).toBeInTheDocument()
     expect(getMyCustomFlowerRequest).toHaveBeenCalledWith('request-1')
+  })
+
+  it('shows the shipping step in the customer request progress', async () => {
+    getMyCustomFlowerRequest.mockResolvedValue({ ...request, status: 'SHIPPING' })
+    render(
+      <MemoryRouter initialEntries={['/custom-orders/request-1']}>
+        <Routes>
+          <Route path="/custom-orders/:id" element={<CustomRequestDetailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findAllByText('Đang giao')).toHaveLength(2)
+    expect(screen.getByText('Cửa hàng đã xác nhận')).toBeInTheDocument()
+    expect(screen.getByText('Đang chuẩn bị bó hoa')).toBeInTheDocument()
   })
 })
 
@@ -189,5 +205,34 @@ describe('Admin custom request processing', () => {
       )
     })
     expect(await screen.findByText('Đã cập nhật trạng thái yêu cầu.')).toBeInTheDocument()
+  })
+
+  it('lets Admin mark a prepared custom bouquet as shipping and then delivered', async () => {
+    const { default: AdminCustomRequestDetailPage } = await import(
+      './admin/AdminCustomRequestDetailPage'
+    )
+    getAdminCustomFlowerRequest.mockResolvedValue({ ...request, status: 'PREPARING' })
+    updateCustomFlowerRequestStatus
+      .mockResolvedValueOnce({ ...request, status: 'SHIPPING' })
+      .mockResolvedValueOnce({ ...request, status: 'COMPLETED' })
+    render(
+      <MemoryRouter initialEntries={['/admin/custom-flower-requests/request-1']}>
+        <Routes>
+          <Route path="/admin/custom-flower-requests/:id" element={<AdminCustomRequestDetailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Chuyển sang đang giao' }))
+    await waitFor(() => expect(updateCustomFlowerRequestStatus).toHaveBeenLastCalledWith(
+      'request-1',
+      { status: 'SHIPPING' },
+    ))
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Xác nhận đã giao' }))
+    await waitFor(() => expect(updateCustomFlowerRequestStatus).toHaveBeenLastCalledWith(
+      'request-1',
+      { status: 'COMPLETED' },
+    ))
   })
 })

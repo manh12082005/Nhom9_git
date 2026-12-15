@@ -48,14 +48,14 @@ description: "Danh sách công việc triển khai Quản lý sản phẩm Admin
 - [x] T015 [US2] Lọc `AVAILABLE` trong endpoint catalog list và product detail công khai trong `backend/controllers/productController.js`
 - [x] T016 [P] [US2] Thêm thao tác đổi trạng thái và thông báo thành công/thất bại trong `frontend/src/pages/admin/ProductManagementPage.jsx`
 - [x] T017 [US2] Cập nhật seed data với trạng thái sản phẩm mẫu trong `backend/seed.js`
-- [ ] T018 [US2] Tích hợp kiểm tra availability vào Cart/checkout khi các endpoint Customer được triển khai; hiện repository chỉ có model Cart/Order và chưa có cart/checkout controller theo `backend/models/Cart.js`, `.sdd/features/customer/feat-customer-cart/spec.md` và `.sdd/features/customer/feat-customer-order/spec.md`
+- [x] T018 [US2] Xác minh Cart/checkout chặn Product không còn Available: `cartService.addItem` kiểm tra `status`, `orderService.createOrder` kiểm tra từng cart item trong transaction; Admin availability update đồng bộ trường tương thích `status` trong `backend/controllers/productController.js`
 
 ---
 
 ## Giai đoạn 5: Hoàn thiện và Kiểm tra chéo
 
 - [ ] T019 [P] Rà soát responsive, preview ảnh, form validation, focus/keyboard và bảo đảm UI không hiển thị số tồn kho trong `frontend/src/pages/admin/ProductManagementPage.jsx`
-- [ ] T020 Xác minh API catalog, product detail, cart và order dùng chung availability contract trong `backend/controllers` và `frontend/src/services`
+- [x] T020 Xác minh API catalog/product detail lọc `availability`, Cart/checkout kiểm tra trạng thái tương thích `status`, Admin đổi availability đồng bộ cả hai field trong `backend/controllers/productController.js`, `backend/services/cartService.js` và `backend/services/orderService.js`
 - [x] T021 Đối chiếu FR-PROD-001..004 và các quyết định Q-PROD-001..003 với `spec.md`; giữ stock, dùng URL ảnh và không tạo inventory logic
 - [x] T022 Thêm cờ `isFeatured` cho Product, API Admin validation/serialization và checkbox trong form sản phẩm; chỉ bó hoa thành phẩm được phép nổi bật.
 

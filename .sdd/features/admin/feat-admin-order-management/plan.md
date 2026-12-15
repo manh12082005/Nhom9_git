@@ -6,7 +6,7 @@
 
 ## Tóm tắt
 
-Triển khai trang Admin xem danh sách/chi tiết đơn, cập nhật trạng thái theo luồng một chiều, ghi nhận thông tin hủy khi hủy theo quyền, đồng thời giữ Customer chỉ được hủy đơn PENDING của chính mình. Cần bổ sung metadata hủy (actor, time, reason) vào Order. Hủy đơn SHIPPING của Admin đang là câu hỏi mở và phải bị từ chối cho tới khi spec được chốt.
+Trang Admin xem danh sách/chi tiết đơn, cập nhật trạng thái theo luồng một chiều, ghi nhận thông tin hủy khi hủy theo quyền, đồng thời giữ Customer chỉ được hủy đơn PENDING của chính mình. Quyết định ngày 2026-12-15: Admin không hủy đơn SHIPPING; đây là mở rộng DEFERRED, giữ API hiện tại và không đổi quy trình vận chuyển.
 
 ## Bối cảnh kỹ thuật
 
@@ -70,7 +70,7 @@ Envelope `{ success, data, error, meta }`. Status transition phải kiểm tra c
 - Enum hiện có: `PENDING`, `CONFIRMED`, `SHIPPING`, `COMPLETED`, `CANCELLED`.
 - Cho phép `PENDING → CONFIRMED → SHIPPING → COMPLETED`; nhánh hủy từ PENDING/CONFIRMED; trạng thái cuối không thể đổi tiếp.
 - Customer chỉ hủy PENDING của mình. Admin hủy CONFIRMED phải cung cấp lý do.
-- Q-ORDER-ADMIN-001: hủy SHIPPING không được phép trước khi nhóm quyết định; tuyệt đối không giả định cho phép.
+- Q-ORDER-ADMIN-001 [RESOLVED / DEFERRED]: Admin không được hủy SHIPPING. Giữ hành vi hiện tại, không thêm status/API cho đến quyết định mới.
 - Không sửa `items` snapshot khi Product đổi tên/giá; không thêm payment/refund/carrier logic.
 
 ## Rủi ro và phụ thuộc
@@ -88,6 +88,6 @@ Envelope `{ success, data, error, meta }`. Status transition phải kiểm tra c
 
 - Dùng `AdminLayout` và điều hướng sidebar chung được tạo trong feature Category.
 - Trang Đơn hàng mở đầu bằng tiêu đề và bộ lọc trạng thái, tìm kiếm mã đơn/tên khách, khoảng ngày nếu dữ liệu hỗ trợ; bảng thể hiện mã, khách hàng, ngày tạo, tổng tiền, trạng thái và nút xem.
-- Chi tiết đơn trình bày rõ snapshot sản phẩm, địa chỉ giao, tổng tiền và timeline/trạng thái hiện tại; hành động chuyển trạng thái chỉ hiện khi hợp lệ. Hủy CONFIRMED mở hộp thoại yêu cầu lý do.
+- Chi tiết đơn trình bày rõ snapshot sản phẩm, địa chỉ giao, tổng tiền và trạng thái hiện tại; hành động chuyển trạng thái chỉ hiện khi hợp lệ. Hủy CONFIRMED yêu cầu lý do; không hiển thị hoặc gửi thao tác hủy SHIPPING.
 - Trạng thái dùng nhãn chữ nhất quán; trạng thái cuối không có control chỉnh sửa. Loading, empty, lỗi API và lỗi transition được đặt gần vùng thao tác.
 - Responsive theo `DESIGN.md`: bảng có cuộn nội bộ hoặc layout hàng gọn; detail xếp dọc trên mobile; modal/form hỗ trợ keyboard, focus và label.

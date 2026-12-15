@@ -5,11 +5,12 @@ const Product = require("../models/Product");
 const User = require("../models/User");
 const { getPublicCatalog, isPubliclyVisible } = require("./productService");
 
-const REQUEST_STATUSES = ["PENDING", "CONFIRMED", "PREPARING", "COMPLETED", "REJECTED"];
+const REQUEST_STATUSES = ["PENDING", "CONFIRMED", "PREPARING", "SHIPPING", "COMPLETED", "REJECTED"];
 const STATUS_TRANSITIONS = {
     PENDING: ["CONFIRMED", "REJECTED"],
     CONFIRMED: ["PREPARING"],
-    PREPARING: ["COMPLETED"]
+    PREPARING: ["SHIPPING"],
+    SHIPPING: ["COMPLETED"]
 };
 const MAX_REQUEST_CODE_ATTEMPTS = 3;
 const requestFields = "_id requestCode customer recipientName recipientPhone shippingAddress items note referenceImages preferredDate status rejectionReason createdAt updatedAt";
