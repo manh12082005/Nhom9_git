@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { cancelCustomerOrder, markCustomerOrderReceived } from '../services/orderService'
+import ConfirmationDialog from './ConfirmationDialog'
 
 function CustomerOrderActions({ order, onOrderUpdated }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [showCancelDialog, setShowCancelDialog] = useState(false)
   const canCancel = order.status === 'PENDING'
   const canConfirmReceipt = order.status === 'SHIPPING'
 
@@ -13,10 +15,6 @@ function CustomerOrderActions({ order, onOrderUpdated }) {
   }
 
   const handleAction = async (action) => {
-    if (action === 'cancel' && !window.confirm('Bạn có chắc muốn hủy đơn hàng đang chờ xác nhận này?')) {
-      return
-    }
-
     setBusy(true)
     setError('')
     setMessage('')
@@ -27,8 +25,10 @@ function CustomerOrderActions({ order, onOrderUpdated }) {
         await markCustomerOrderReceived(order.id)
       }
       onOrderUpdated({ ...order, status: action === 'cancel' ? 'CANCELLED' : 'COMPLETED' })
+      setShowCancelDialog(false)
       setMessage(action === 'cancel' ? 'Đơn hàng đã được hủy.' : 'Đã xác nhận nhận hàng. Đơn hàng đã hoàn tất.')
     } catch (requestError) {
+      setShowCancelDialog(false)
       setError(
         requestError?.response?.data?.message ||
           requestError?.response?.data?.error?.message ||
@@ -46,7 +46,7 @@ function CustomerOrderActions({ order, onOrderUpdated }) {
           className="secondary-button customer-order-cancel"
           type="button"
           disabled={busy}
-          onClick={() => handleAction('cancel')}
+          onClick={() => setShowCancelDialog(true)}
         >
           {busy ? 'Đang xử lý…' : 'Hủy đơn hàng'}
         </button>
@@ -63,6 +63,17 @@ function CustomerOrderActions({ order, onOrderUpdated }) {
       )}
       {error && <p className="customer-order-action-message is-error" role="alert">{error}</p>}
       {message && <p className="customer-order-action-message" role="status">{message}</p>}
+      {showCancelDialog && (
+        <ConfirmationDialog
+          title="Hủy đơn hàng?"
+          confirmLabel="Hủy đơn hàng"
+          busy={busy}
+          onCancel={() => setShowCancelDialog(false)}
+          onConfirm={() => handleAction('cancel')}
+        >
+          Đơn hàng đang chờ xác nhận sẽ được hủy và không thể tiếp tục xử lý. Bạn có muốn hủy đơn này không?
+        </ConfirmationDialog>
+      )}
     </div>
   )
 }

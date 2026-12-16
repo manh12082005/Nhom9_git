@@ -96,6 +96,8 @@ best-effort writes.
 - [x] T022 Lưu ảnh sản phẩm vào snapshot item khi tạo Order và hiển thị ảnh trong chi tiết đơn mua; nếu đơn cũ thiếu ảnh, tải ảnh từ sản phẩm theo productId.
 - [x] T023 Xóa sản phẩm khỏi Cart cùng transaction tạo Order và cập nhật CartContext về rỗng sau khi checkout thành công.
   **Bằng chứng:** frontend production build đạt; `git diff --check` sạch.
+- [x] T024 Thay hộp thoại confirm mặc định khi khách hủy đơn bằng dialog xác nhận riêng của Bloomify; dùng chung dialog cho hủy/nhận yêu cầu hoa.
+- [x] T025 Cho phép khách lọc theo nhóm Đang xử lý, Hoàn thành, Đã hủy trên trang Theo dõi đơn hàng; nhóm Đã hủy gồm Order CANCELLED và request CANCELLED/REJECTED.
 
 **Bằng chứng hiện có:** Backend `npm test` đạt 34/34; Frontend lint sạch,
 Vitest đạt 37/37 và production build thành công. Service tests bao phủ

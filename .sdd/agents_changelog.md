@@ -2,6 +2,8 @@
 
 | Ngày | Thay đổi |
 |---|---|
+| 2026-12-16 | Thêm lọc trạng thái Đang xử lý/Hoàn thành/Đã hủy vào các thẻ tổng quan trang Theo dõi đơn hàng; gộp yêu cầu hoa bị từ chối vào Đã hủy. |
+| 2026-12-16 | Thay `window.confirm` ở thao tác Customer bằng dialog xác nhận Bloomify có nút quay lại/xác nhận, hỗ trợ Escape và bố cục responsive. |
 | 2026-12-16 | Checkout thành công thì xóa item khỏi Cart trong transaction tạo Order, cập nhật CartContext và sửa thông báo xác nhận. |
 | 2026-12-16 | Khắc phục đơn mua cũ chưa có snapshot ảnh: chi tiết đơn tải ảnh sản phẩm theo `productId` khi API chưa trả ảnh. |
 | 2026-12-16 | Snapshot và hiển thị ảnh sản phẩm trong chi tiết đơn mua; tính phí thiết kế 20% từ tổng tiền hoa snapshot của yêu cầu đặt hoa, hiển thị riêng và lưu tổng tạm tính phía server. |

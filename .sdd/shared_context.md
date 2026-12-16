@@ -20,7 +20,7 @@ Bloomify là website bán hoa trực tuyến. Repository gồm Frontend React v�
 - Với CustomFlowerRequest, Customer có thể hủy yêu cầu của mình khi `PENDING` (sang `CANCELLED`) hoặc xác nhận đã nhận khi `SHIPPING` (sang `COMPLETED`); backend kiểm tra quyền sở hữu và trạng thái hiện tại bằng cập nhật có điều kiện.
 - CustomFlowerRequest tính tiền hoa từ snapshot `unitPrice × quantity`; phí thiết kế là 20% tiền hoa (làm tròn đến đồng), tổng tạm tính gồm hai khoản. Backend tính và lưu các giá trị này, không tin tổng tiền từ client; cửa hàng xác nhận giá cuối.
 - Trang Customer `/orders` tổng hợp Order và CustomFlowerRequest của cùng Customer theo thứ tự mới nhất; mỗi loại giữ trang chi tiết và thao tác trạng thái riêng.
-- Trang theo dõi `/orders` có lọc Tất cả/Đơn mua/Hoa theo yêu cầu và tổng số đang xử lý/hoàn thành/đã đóng.
+- Trang theo dõi `/orders` có lọc loại đơn và trạng thái Đang xử lý/Hoàn thành/Đã hủy; nhóm Đã hủy gồm Order `CANCELLED` và CustomFlowerRequest `CANCELLED`/`REJECTED`.
 - Trang chi tiết Order và CustomFlowerRequest dùng chung hệ thống bố cục trạng thái/tiến độ/thông tin, nhưng vẫn giữ dữ liệu và thao tác riêng theo loại.
 - Checkout lưu `customerNote` tùy chọn tối đa 500 ký tự cùng Order; ghi chú hiển thị ở chi tiết đơn Customer/Admin và là một phần của payload idempotency.
 - Checkout xóa các item khỏi Cart trong cùng MongoDB transaction tạo Order; CartContext được cập nhật về rỗng khi tạo đơn thành công.

@@ -39,6 +39,7 @@ function OrderHistoryPage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [retry, setRetry] = useState(0);
   const [typeFilter, setTypeFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   useEffect(() => {
     let cancelled = false;
@@ -86,10 +87,16 @@ function OrderHistoryPage() {
     ...orders.map((order) => ({ ...order, entryType: "order" })),
     ...customRequests.map((request) => ({ ...request, entryType: "custom-request" })),
   ].sort((left, right) => new Date(right.createdAt) - new Date(left.createdAt));
+  const getStatusGroup = (entry) => {
+    if (entry.status === "COMPLETED") return "completed";
+    if (["CANCELLED", "REJECTED"].includes(entry.status)) return "cancelled";
+    return "processing";
+  };
   const filteredEntries = trackingEntries.filter((entry) => (
-    typeFilter === "all"
-    || (typeFilter === "orders" && entry.entryType === "order")
-    || (typeFilter === "requests" && entry.entryType === "custom-request")
+    (typeFilter === "all"
+      || (typeFilter === "orders" && entry.entryType === "order")
+      || (typeFilter === "requests" && entry.entryType === "custom-request"))
+    && (statusFilter === "all" || getStatusGroup(entry) === statusFilter)
   ));
   const activeCount = trackingEntries.filter((entry) => !["COMPLETED", "CANCELLED", "REJECTED"].includes(entry.status)).length;
   const completedCount = trackingEntries.filter((entry) => entry.status === "COMPLETED").length;
@@ -146,10 +153,22 @@ function OrderHistoryPage() {
         </div>
       ) : (
         <>
-          <section className="tracking-overview" aria-label="Tổng quan đơn hàng">
-            <article><span>Đang xử lý</span><strong>{activeCount}</strong></article>
-            <article><span>Hoàn thành</span><strong>{completedCount}</strong></article>
-            <article><span>Đã đóng</span><strong>{closedCount}</strong></article>
+          <section className="tracking-overview" role="group" aria-label="Lọc theo trạng thái">
+            {[
+              ["processing", "Đang xử lý", activeCount],
+              ["completed", "Hoàn thành", completedCount],
+              ["cancelled", "Đã hủy", closedCount],
+            ].map(([value, label, count]) => (
+              <button
+                className={statusFilter === value ? "is-active" : ""}
+                type="button"
+                key={value}
+                aria-pressed={statusFilter === value}
+                onClick={() => setStatusFilter((current) => current === value ? "all" : value)}
+              >
+                <span>{label}</span><strong>{count}</strong>
+              </button>
+            ))}
           </section>
           <section className="tracking-content" aria-label="Lọc và danh sách đơn hàng">
             <div className="tracking-toolbar">
@@ -248,7 +267,7 @@ function OrderHistoryPage() {
               </section>
             ) : (
               <div className="tracking-filter-empty">
-                <p>Không có {typeFilter === "orders" ? "đơn mua" : "yêu cầu hoa"} nào trong mục này.</p>
+                <p>Không có đơn hàng hoặc yêu cầu hoa phù hợp với bộ lọc này.</p>
               </div>
             )}
           </section>

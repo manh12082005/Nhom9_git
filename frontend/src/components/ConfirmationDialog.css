@@ -1,0 +1,97 @@
+.confirmation-dialog {
+  width: min(440px, calc(100% - 32px));
+  max-width: none;
+  padding: 0;
+  color: var(--ink, #171614);
+  background: var(--paper, #fff);
+  border: 1px solid var(--line, #e5e2dd);
+  box-shadow: 0 24px 80px rgb(31 25 20 / 22%);
+}
+
+.confirmation-dialog::backdrop {
+  background: rgb(25 23 21 / 48%);
+  backdrop-filter: blur(3px);
+}
+
+.confirmation-dialog-content {
+  padding: clamp(24px, 5vw, 36px);
+}
+
+.confirmation-dialog-eyebrow {
+  margin: 0 0 12px;
+  color: var(--muted, #817c76);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.confirmation-dialog h2 {
+  margin: 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: clamp(25px, 5vw, 32px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.confirmation-dialog-description {
+  margin-top: 14px;
+  color: var(--muted, #6f6a64);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.confirmation-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.confirmation-dialog-actions button {
+  min-height: 44px;
+  padding: 10px 17px;
+  border: 1px solid var(--line, #e5e2dd);
+  border-radius: 0;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.confirmation-dialog-actions button:focus-visible {
+  outline: 3px solid rgb(48 91 69 / 38%);
+  outline-offset: 2px;
+}
+
+.confirmation-dialog-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.confirmation-dialog-back {
+  color: var(--ink, #171614);
+  background: var(--paper, #fff);
+}
+
+.confirmation-dialog-back:hover:not(:disabled) {
+  background: var(--canvas-warm, #f1eee8);
+}
+
+.confirmation-dialog-confirm {
+  color: #fff;
+  background: #812e2e;
+  border-color: #812e2e !important;
+}
+
+.confirmation-dialog-confirm:hover:not(:disabled) {
+  background: #692323;
+}
+
+@media (max-width: 420px) {
+  .confirmation-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .confirmation-dialog-actions button {
+    width: 100%;
+  }
+}
