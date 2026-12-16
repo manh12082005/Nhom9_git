@@ -3,7 +3,8 @@ const {
     cancelCustomerOrder,
     checkout,
     getOrderDetail,
-    getOrderHistory
+    getOrderHistory,
+    markCustomerOrderReceived
 } = require("../controllers/orderController");
 const {
     authenticate,
@@ -18,5 +19,6 @@ router.post("/", checkout);
 router.get("/", getOrderHistory);
 router.get("/:id", getOrderDetail);
 router.patch("/:orderId/cancel", cancelCustomerOrder);
+router.patch("/:orderId/received", markCustomerOrderReceived);
 
 module.exports = router;

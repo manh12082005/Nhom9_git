@@ -9,5 +9,7 @@ router.get("/available-flowers", customFlowerRequestController.getAvailableFlowe
 router.post("/", customFlowerRequestController.createRequest);
 router.get("/my-requests", customFlowerRequestController.getMyRequests);
 router.get("/my-requests/:id", customFlowerRequestController.getMyRequestById);
+router.patch("/my-requests/:id/cancel", customFlowerRequestController.cancelMyRequest);
+router.patch("/my-requests/:id/received", customFlowerRequestController.confirmMyRequestReceived);
 
 module.exports = router;

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import RequestStatusBadge from '../components/custom-flower-order/RequestStatusBadge'
+import CustomerRequestActions from '../components/custom-flower-order/CustomerRequestActions'
 import { getMyCustomFlowerRequests } from '../services/customFlowerRequestService'
 import './CustomFlowerOrderPage.css'
 
@@ -50,6 +51,12 @@ export default function MyCustomRequestsPage() {
     setPage(nextPage)
   }
 
+  const updateRequest = (updatedRequest) => {
+    setRequests((current) => current.map((request) => (
+      request.id === updatedRequest.id ? updatedRequest : request
+    )))
+  }
+
   return (
     <main className="custom-flower-page custom-requests-page">
       <header className="custom-flower-heading">
@@ -89,6 +96,7 @@ export default function MyCustomRequestsPage() {
                   <RequestStatusBadge status={request.status} />
                 </header>
                 <p>{request.items.length} loại hoa · {quantity} cành</p>
+                <CustomerRequestActions request={request} onUpdated={updateRequest} />
                 <Link to={`/custom-orders/${request.id}`}>Xem chi tiết</Link>
               </article>
             )

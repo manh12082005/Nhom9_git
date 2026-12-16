@@ -214,7 +214,6 @@ export default function LoginPage() {
                 fieldErrors.email ? "login-email-error" : undefined
               }
               disabled={isSubmitting}
-              required
             />
             {fieldErrors.email && (
               <p id="login-email-error" className="login-error" role="status">
@@ -242,7 +241,6 @@ export default function LoginPage() {
                 fieldErrors.password ? "login-password-error" : undefined
               }
               disabled={isSubmitting}
-              required
             />
             {fieldErrors.password && (
               <p

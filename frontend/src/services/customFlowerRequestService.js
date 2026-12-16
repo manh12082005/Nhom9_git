@@ -43,6 +43,18 @@ export async function getMyCustomFlowerRequest(requestId) {
   ))
 }
 
+export async function cancelMyCustomFlowerRequest(requestId) {
+  return getItem(customerRequestClient.patch(
+    `/my-requests/${encodeURIComponent(requestId)}/cancel`,
+  ))
+}
+
+export async function confirmMyCustomFlowerRequestReceived(requestId) {
+  return getItem(customerRequestClient.patch(
+    `/my-requests/${encodeURIComponent(requestId)}/received`,
+  ))
+}
+
 export async function getAdminCustomFlowerRequests(params = {}) {
   const normalizedParams = { ...params }
   if (!normalizedParams.status) delete normalizedParams.status

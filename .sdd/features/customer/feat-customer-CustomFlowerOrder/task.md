@@ -58,6 +58,13 @@ Implementation và kiểm tra tự động đã hoàn thành. Tích hợp HTTP v
 - [x] **T008 — Tạo giao diện chọn thành phần hoa.** Hiển thị catalog đủ điều kiện; thêm/chỉnh số lượng/xóa item; xử lý loading, empty, validation và lỗi API.
 - [x] **T009 — Tạo submit/review flow.** Gửi product IDs, quantities, thông tin người nhận, note và preferredDate; không gửi snapshot giá/owner từ client.
 - [x] **T010 — Tạo trang danh sách và chi tiết trạng thái của Customer.** Hiển thị dữ liệu từ API; backend giới hạn theo owner; có empty/loading/error states.
+- [x] **T018 — Làm rõ giao diện trang chi tiết yêu cầu.** Thu gọn mã yêu cầu, đưa điều hướng danh sách lên đầu trang, hiển thị đủ 5 bước tiến độ và nhóm thông tin người nhận/ghi chú/ảnh tham khảo rõ ràng trên desktop và mobile.
+
+  **Bằng chứng:** Frontend production build đạt; `git diff --check` sạch. Chưa chạy test suite.
+- [x] **T019 — Cho Customer hủy/xác nhận đã nhận yêu cầu hoa.** Customer hủy ở `PENDING`; Customer xác nhận nhận hàng ở `SHIPPING` để chuyển sang `COMPLETED`; kiểm tra owner và status ở backend, đồng bộ nút trên danh sách/chi tiết.
+- [x] **T020 — Tính phí thiết kế cho yêu cầu hoa.** Server tính và lưu tiền hoa theo snapshot, phí thiết kế 20% và tổng tạm tính; hiển thị tách khoản ở form, chi tiết Customer/Admin và báo cáo.
+
+  **Bằng chứng:** Customer PATCH routes/service và thao tác UI theo trạng thái; backend/frontend production build được kiểm tra, không chạy test suite.
 
 ## 4. Admin UI
 

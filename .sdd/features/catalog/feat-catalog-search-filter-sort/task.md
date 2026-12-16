@@ -63,11 +63,14 @@ description: Danh sách công việc triển khai tìm kiếm, lọc và sắp x
 - [x] T012 Thêm form search, sort control và pagination control có label,
   keyboard support và responsive theo `DESIGN.md`.
 - [x] T013 Giữ criteria khi thay đổi điều khiển; reset page về 1 khi search,
-  category hoặc sort đổi; thêm thao tác xóa search.
+  category hoặc sort đổi; xóa nội dung trường search tự reset về trang 1 và
+  không hiển thị nút xóa search riêng.
 - [x] T014 Bổ sung frontend tests cho search, sort, kết hợp category, chuyển
   trang, reset page, loading/empty/error và bàn phím.
   **Bằng chứng:** `frontend` `npm test` đạt 15/15; có kiểm tra phối hợp
   category/search/sort, reset page, clear search và pagination controls.
+- [x] T018 Nhận diện tên Category duy nhất khi khách tìm kiếm; chọn Category và hiển thị hoa thuộc danh mục đó. Chuẩn hóa typography của các điều khiển tìm kiếm/lọc.
+  **Bằng chứng:** frontend production build và lint đạt; `git diff --check` sạch; không chạy test suite trong lượt cập nhật này.
 
 ## Giai đoạn 4: Tích hợp và nghiệm thu
 

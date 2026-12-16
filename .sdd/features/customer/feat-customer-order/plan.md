@@ -27,7 +27,7 @@ Không triển khai dependency Auth/Cart trong feature order.
 - `Cart` model có `user` unique, `items[{ product, quantity, reviewedPrice }]`,
   optimistic concurrency và giới hạn quantity tối đa 20; Cart API enforce
   ownership, availability, stale-price review và totals server-side.
-- `Order` model lưu `user`, item snapshot (`product`, `name`, `price`,
+- `Order` model lưu `user`, item snapshot (`product`, `name`, `image`, `price`,
   `quantity`), `totalAmount`, recipient và shipping address riêng, status enum
   cùng `idempotencyKey`; unique partial index theo Customer/key đã được thêm
   theo clarifications đã duyệt.
@@ -51,6 +51,13 @@ Không triển khai dependency Auth/Cart trong feature order.
   snapshot. Lưu người nhận, điện thoại và địa chỉ thành các field riêng.
 - Cho Customer xem danh sách/chi tiết/trạng thái mới nhất chỉ thuộc tài khoản
   của họ; giữ cart sau khi đặt thành công.
+- Trang Theo dõi đơn hàng đồng thời tổng hợp các CustomFlowerRequest của chính
+  Customer; mỗi loại giữ nguyên API, status và trang chi tiết riêng của feature.
+- Trang theo dõi cung cấp lọc theo loại, số lượng theo nhóm trạng thái và thẻ
+  nội dung có thứ bậc rõ ràng, hành động/link có vùng bấm dễ nhận biết.
+- Trang chi tiết Order dùng cùng hệ thống tiêu đề, status badge, progress và
+  các section thông tin như chi tiết CustomFlowerRequest; giữ dữ liệu Order và
+  thao tác trạng thái hiện có.
 - Tích hợp với auth, cart và Admin order status lifecycle theo contract của
   các feature sở hữu đó.
 
@@ -113,13 +120,14 @@ phải theo contract của feature sở hữu.
 
 - Auth: Customer đã xác thực; từ chối Visitor/Admin theo contract access-control.
 - Header: `Idempotency-Key` bắt buộc cho request checkout.
-- Body: `{ recipientName, recipientPhone, shippingAddress }`. Không nhận
+- Body: `{ recipientName, recipientPhone, shippingAddress, customerNote? }`. Ghi chú tùy chọn, trim whitespace, tối đa 500 ký tự; thiếu/rỗng được lưu thành `""`. Không nhận
   `userId`, `items`, `price` hoặc `totalAmount` như nguồn dữ liệu order.
 - Backend: nạp cart của actor; kiểm tra không rỗng; kiểm tra từng Product tồn
   tại, `Available`, và giá theo chính sách Q-CART-003; tạo item snapshot và
   tính `totalAmount`; lưu status `PENDING`.
 - Idempotency: khóa lưu trên Order và unique theo Customer; replay cùng key và
-  cùng checkout payload trả Order đã tạo, key reuse với payload khác trả `409`.
+  cùng checkout payload (bao gồm ghi chú) trả Order đã tạo, key reuse với
+  payload khác trả `409`.
 - Transaction: đọc Cart/Product, xác minh availability/giá và tạo Order trong
   MongoDB transaction. Cart không bị xóa/sửa sau khi đặt.
 - Thành công: HTTP `201`; body là Order object (public fields đã chọn).
@@ -173,12 +181,15 @@ Customer history/detail
   sàng; dùng middleware được feature auth sở hữu, không tự parse token riêng.
 - Giữ logic cart, Product validation, giá/tổng, snapshot, idempotency và
   persistence trong service; controller chỉ điều phối HTTP.
-- Cập nhật `Order` schema để lưu `recipientName`, `recipientPhone` và
+- Cập nhật `Order` schema để lưu `recipientName`, `recipientPhone`,
+  `customerNote` (optional, default `""`, tối đa 500 ký tự) và
   `idempotencyKey`; thêm unique compound index theo Customer/key dùng partial
   filter để không xung đột với Order cũ chưa có key. Giữ `shippingAddress`.
 - Dùng MongoDB transaction; kiểm tra ứng dụng kết nối được replica set trước
   khi bật checkout. Không có fallback bỏ transaction.
-- Cart giữ nguyên sau checkout; không gọi clear/remove trên success.
+- Sau khi lưu Order thành công, xóa các item trong Cart và lưu Cart trong cùng
+  MongoDB transaction để thao tác tạo đơn/xóa giỏ có tính nguyên tử. Frontend
+  cập nhật CartContext về giỏ rỗng khi nhận response tạo đơn thành công.
 
 ### Frontend
 
@@ -188,6 +199,8 @@ Customer history/detail
 - Tạo pages/components theo convention hiện có: checkout review/address,
   history list và detail; giữ loading/empty/error/success states, label, focus
   bàn phím và responsive theo `DESIGN.md`.
+- Form checkout có textarea ghi chú tùy chọn; order detail Customer và Admin
+  hiển thị ghi chú đã lưu.
 - Cart UI hiển thị lỗi giá/availability theo cart API; checkout không tự sửa
   line/giá phía client. Sau thành công hiển thị Order và thông báo cart còn
   nguyên theo quyết định đã chốt.

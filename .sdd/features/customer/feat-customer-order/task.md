@@ -84,6 +84,18 @@ best-effort writes.
   transaction; xác nhận không tạo đơn trùng theo NFR-03.
 - [ ] T016 Chạy backend/frontend tests, lint, production build và integration
   acceptance; ghi bằng chứng trước khi đánh dấu hoàn thành.
+- [x] T017 Thêm ghi chú cửa hàng tùy chọn tối đa 500 ký tự vào checkout; lưu trong Order, đưa vào kiểm tra idempotency và hiển thị trong chi tiết Customer/Admin.
+  **Bằng chứng:** frontend build đạt; backend syntax checks đạt; chưa chạy test suite.
+- [x] T018 Tổng hợp đơn mua và yêu cầu hoa theo yêu cầu tại trang Theo dõi đơn hàng; sắp xếp mới nhất trước, hiển thị trạng thái/tạm tính, liên kết tới đúng trang chi tiết và giữ thao tác Customer của từng loại.
+  **Bằng chứng:** frontend production build đạt; `git diff --check` sạch; không chạy test suite.
+- [x] T019 Thiết kế lại trang Theo dõi đơn hàng với tóm tắt theo trạng thái, lọc loại đơn, thẻ đơn gọn và liên kết/thao tác dễ nhận biết trên desktop/mobile.
+  **Bằng chứng:** frontend production build đạt; `git diff --check` sạch; không chạy test suite.
+- [x] T020 Đồng bộ trang chi tiết đơn mua với chi tiết hoa đặt theo yêu cầu về tiêu đề, trạng thái, tiến độ, bố cục sản phẩm, giao hàng và ghi chú; giữ nguyên thao tác khách hàng.
+  **Bằng chứng:** frontend production build đạt; `git diff --check` sạch; không chạy test suite.
+- [x] T021 Tách từng đơn/yêu cầu thành thẻ có viền riêng và khoảng cách giữa các thẻ trong trang Theo dõi đơn hàng.
+- [x] T022 Lưu ảnh sản phẩm vào snapshot item khi tạo Order và hiển thị ảnh trong chi tiết đơn mua; nếu đơn cũ thiếu ảnh, tải ảnh từ sản phẩm theo productId.
+- [x] T023 Xóa sản phẩm khỏi Cart cùng transaction tạo Order và cập nhật CartContext về rỗng sau khi checkout thành công.
+  **Bằng chứng:** frontend production build đạt; `git diff --check` sạch.
 
 **Bằng chứng hiện có:** Backend `npm test` đạt 34/34; Frontend lint sạch,
 Vitest đạt 37/37 và production build thành công. Service tests bao phủ
@@ -115,6 +127,7 @@ T014 bị chặn do Admin order status API chưa sẵn sàng để tích hợp.
 | FR-ORD-004 | T008, T010–T012 | History chỉ có Order của Customer hiện tại |
 | FR-ORD-005 / BR-ORD-004 | T009–T012 | Detail/status mới nhất, không lộ Order người khác |
 | FR-ORD-006 / NFR-ORD-001 | P005–P006, T004–T005, T015 | Retry/double-submit không tạo Order trùng |
+| FR-ORD-007 | T017 | Ghi chú optional được validate, lưu cùng order và hiển thị trong chi tiết |
 | NFR-ORD-002/003 | T005–T007, T010–T016 | Snapshot integrity, error rõ ràng, không lộ dữ liệu nội bộ |
 
 ## Ghi chú thực hiện

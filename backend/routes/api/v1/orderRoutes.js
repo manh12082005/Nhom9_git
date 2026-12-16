@@ -6,5 +6,6 @@ const orderController = require("../../../controllers/orderController");
 const router = express.Router();
 
 router.patch("/:orderId/cancel", authenticateMiddleware, authorizeCustomerMiddleware, orderController.cancelCustomerOrder);
+router.patch("/:orderId/received", authenticateMiddleware, authorizeCustomerMiddleware, orderController.markCustomerOrderReceived);
 
 module.exports = router;

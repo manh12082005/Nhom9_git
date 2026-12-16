@@ -29,6 +29,30 @@ const validateRecipientInfo = (values) => {
 
   return errors
 }
+const getTodayDateValue = () => {
+  const today = new Date()
+  const year = today.getFullYear()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+const validatePreferredDate = (value) => {
+  if (!value) return 'Vui lòng chọn ngày muốn nhận hoa.'
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return 'Ngày mong muốn không hợp lệ.'
+  }
+  const parsedDate = new Date(`${value}T00:00:00`)
+  const normalizedDate = Number.isNaN(parsedDate.getTime())
+    ? ''
+    : `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, '0')}-${String(parsedDate.getDate()).padStart(2, '0')}`
+  if (normalizedDate !== value) {
+    return 'Ngày mong muốn không hợp lệ.'
+  }
+  if (value < getTodayDateValue()) {
+    return 'Ngày nhận hoa không thể là ngày đã qua.'
+  }
+  return ''
+}
 
 export default function CustomFlowerOrderPage() {
   const [flowers, setFlowers] = useState([])
@@ -40,7 +64,8 @@ export default function CustomFlowerOrderPage() {
   const [note, setNote] = useState('')
   const [referenceImages, setReferenceImages] = useState([])
   const [imageError, setImageError] = useState('')
-  const [preferredDate, setPreferredDate] = useState('')
+  const [preferredDate, setPreferredDate] = useState(getTodayDateValue)
+  const [preferredDateError, setPreferredDateError] = useState('')
   const [recipientInfo, setRecipientInfo] = useState({
     recipientName: '',
     recipientPhone: '',
@@ -105,6 +130,8 @@ export default function CustomFlowerOrderPage() {
     ),
     [selectedFlowers],
   )
+  const estimatedServiceFee = Math.round(estimatedTotal * 0.2)
+  const estimatedGrandTotal = estimatedTotal + estimatedServiceFee
 
   const addFlower = (flower) => {
     setSubmitError('')
@@ -169,6 +196,13 @@ export default function CustomFlowerOrderPage() {
     setRecipientErrors(validationErrors)
     if (Object.keys(validationErrors).length) {
       setSubmitError('Vui lòng nhập đầy đủ thông tin người nhận hợp lệ.')
+      return
+    }
+
+    const dateError = validatePreferredDate(preferredDate)
+    setPreferredDateError(dateError)
+    if (dateError) {
+      setSubmitError('Vui lòng kiểm tra lại ngày mong muốn nhận hoa.')
       return
     }
 
@@ -343,7 +377,7 @@ export default function CustomFlowerOrderPage() {
             </ul>
           )}
 
-          <form className="custom-flower-request-form" onSubmit={handleSubmit}>
+          <form className="custom-flower-request-form" onSubmit={handleSubmit} noValidate>
             <div className="custom-flower-recipient-fields" aria-label="Thông tin người nhận">
               <p className="custom-flower-recipient-heading">Thông tin người nhận</p>
               <label htmlFor="custom-recipient-name">
@@ -353,7 +387,6 @@ export default function CustomFlowerOrderPage() {
                   name="recipientName"
                   autoComplete="name"
                   maxLength={100}
-                  required
                   value={recipientInfo.recipientName}
                   aria-invalid={Boolean(recipientErrors.recipientName)}
                   aria-describedby={recipientErrors.recipientName ? 'custom-recipient-name-error' : undefined}
@@ -372,7 +405,6 @@ export default function CustomFlowerOrderPage() {
                   type="tel"
                   autoComplete="tel"
                   maxLength={30}
-                  required
                   value={recipientInfo.recipientPhone}
                   aria-invalid={Boolean(recipientErrors.recipientPhone)}
                   aria-describedby={recipientErrors.recipientPhone ? 'custom-recipient-phone-error' : undefined}
@@ -390,7 +422,6 @@ export default function CustomFlowerOrderPage() {
                   name="shippingAddress"
                   autoComplete="street-address"
                   maxLength={300}
-                  required
                   value={recipientInfo.shippingAddress}
                   aria-invalid={Boolean(recipientErrors.shippingAddress)}
                   aria-describedby={recipientErrors.shippingAddress ? 'custom-recipient-address-error' : undefined}
@@ -453,19 +484,36 @@ export default function CustomFlowerOrderPage() {
               </div>
             )}
             <label>
-              <span>Ngày mong muốn nhận hoa (không bắt buộc)</span>
+              <span>Ngày mong muốn nhận hoa</span>
               <input
                 type="date"
                 value={preferredDate}
-                onChange={(event) => setPreferredDate(event.target.value)}
+                min={getTodayDateValue()}
+                aria-invalid={Boolean(preferredDateError)}
+                aria-describedby={preferredDateError ? 'preferred-date-error' : undefined}
+                onChange={(event) => {
+                  const value = event.target.value
+                  setPreferredDate(value)
+                  setPreferredDateError(validatePreferredDate(value))
+                  setSubmitError('')
+                }}
               />
+              {preferredDateError && (
+                <span id="preferred-date-error" className="custom-flower-form-error" role="alert">
+                  {preferredDateError}
+                </span>
+              )}
             </label>
             <div className="custom-flower-estimate">
-              <span>Tạm tính theo giá hiện tại</span>
+              <span>Tiền hoa tạm tính</span>
               <strong>{formatMoney(estimatedTotal)}</strong>
+              <span>Phí thiết kế (20%)</span>
+              <strong>{formatMoney(estimatedServiceFee)}</strong>
+              <span className="custom-flower-estimate-total">Tổng tạm tính</span>
+              <strong className="custom-flower-estimate-total">{formatMoney(estimatedGrandTotal)}</strong>
             </div>
             <p className="custom-flower-price-note">
-              Giá tạm tính chưa phải xác nhận cuối cùng của cửa hàng.
+              Phí thiết kế 20% đã được cộng vào tổng tạm tính. Cửa hàng sẽ xác nhận giá cuối cùng.
             </p>
             {submitError && <p className="custom-flower-form-error" role="alert">{submitError}</p>}
             <button

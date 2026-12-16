@@ -37,9 +37,15 @@ function ProductDetailPage() {
     event.preventDefault()
     clearError()
     setCartNotice('')
+    const quantityValue = Number(quantity)
+
+    if (!Number.isInteger(quantityValue) || quantityValue < 1 || quantityValue > 20) {
+      setCartNotice('Số lượng cần là số nguyên từ 1 đến 20.')
+      return
+    }
 
     try {
-      await addItem({ productId: id, quantity: Number(quantity) })
+      await addItem({ productId: id, quantity: quantityValue })
       setCartNotice('Đã thêm hoa vào giỏ hàng.')
     } catch (error) {
       if (error.response?.status === 401) {
@@ -133,7 +139,7 @@ function ProductDetailPage() {
           <p className="product-detail-price">{formatPrice(product.price)}</p>
           <p className="product-description">{product.description}</p>
           {user?.role === 'CUSTOMER' ? (
-            <form className="product-add-form" onSubmit={handleAddToCart}>
+            <form className="product-add-form" onSubmit={handleAddToCart} noValidate>
               <label htmlFor="product-quantity">Số lượng</label>
               <input
                 id="product-quantity"
@@ -141,7 +147,6 @@ function ProductDetailPage() {
                 min="1"
                 max="20"
                 step="1"
-                required
                 value={quantity}
                 onChange={(event) => setQuantity(event.target.value)}
                 disabled={isMutating}

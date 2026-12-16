@@ -161,6 +161,10 @@ function CartPage() {
       <header className="cart-heading">
         <p className="eyebrow">Bloomify</p>
         <h1>Giỏ hàng</h1>
+        <p className="cart-heading-note">
+          {cart.items.length} sản phẩm đang chờ bạn. Kiểm tra số lượng trước khi
+          đặt hàng.
+        </p>
       </header>
 
       {errorMessage ? (
@@ -176,6 +180,10 @@ function CartPage() {
 
       <div className="cart-layout">
         <section className="cart-lines" aria-label="Sản phẩm trong giỏ">
+          <div className="cart-lines-heading">
+            <h2>Sản phẩm của bạn</h2>
+            <span>{cart.items.length} sản phẩm</span>
+          </div>
           {cart.items.map((item) => (
             <article className="cart-line" key={item.productId}>
               {item.product ? (
@@ -234,6 +242,7 @@ function CartPage() {
                 <form
                   className="cart-quantity-form"
                   onSubmit={(event) => handleUpdateQuantity(event, item)}
+                  noValidate
                 >
                   <label htmlFor={`quantity-${item.productId}`}>Số lượng</label>
                   <input
@@ -242,7 +251,6 @@ function CartPage() {
                     min="1"
                     max="20"
                     step="1"
-                    required
                     aria-describedby={`quantity-help-${item.productId}`}
                     value={quantities[item.productId] ?? String(item.quantity)}
                     disabled={isMutating || item.isMissing}
@@ -269,11 +277,14 @@ function CartPage() {
                 </form>
               </div>
 
-              <p className="cart-line-subtotal">
-                {item.lineSubtotal === null
-                  ? "Chưa tính được"
-                  : formatPrice(item.lineSubtotal)}
-              </p>
+              <div className="cart-line-total">
+                <span>Thành tiền</span>
+                <strong className="cart-line-subtotal">
+                  {item.lineSubtotal === null
+                    ? "Chưa tính được"
+                    : formatPrice(item.lineSubtotal)}
+                </strong>
+              </div>
             </article>
           ))}
         </section>
@@ -288,11 +299,14 @@ function CartPage() {
                 : formatPrice(cart.subtotal)}
             </strong>
           </p>
-          <p className="cart-summary-row">
+          <p className="cart-summary-row is-total">
             <span>Tổng tiền hàng</span>
             <strong>
               {cart.total === null ? "Chưa thể tính" : formatPrice(cart.total)}
             </strong>
+          </p>
+          <p className="cart-summary-hint">
+            Phí giao hàng sẽ được thông báo khi xác nhận thông tin nhận hoa.
           </p>
           {hasMissingProduct ? (
             <p className="cart-status is-unavailable">

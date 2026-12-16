@@ -308,7 +308,6 @@ export default function ForgotPasswordPage() {
                   fieldErrors.email ? "forgot-email-error" : undefined
                 }
                 disabled={isSubmitting}
-                required
               />
               {fieldErrors.email && (
                 <p
@@ -365,7 +364,6 @@ export default function ForgotPasswordPage() {
                   fieldErrors.otp ? "forgot-otp-error" : "forgot-otp-hint"
                 }
                 disabled={isSubmitting}
-                required
               />
               <p id="forgot-otp-hint" className="forgot-hint">
                 Mã có hiệu lực trong 5 phút.
@@ -441,7 +439,6 @@ export default function ForgotPasswordPage() {
                 aria-invalid={Boolean(fieldErrors.newPassword)}
                 aria-describedby="forgot-password-hint forgot-newPassword-error"
                 disabled={isSubmitting}
-                required
               />
               <p id="forgot-password-hint" className="forgot-hint">
                 Từ 8 đến 64 ký tự và tối đa 72 byte UTF-8.
@@ -478,7 +475,6 @@ export default function ForgotPasswordPage() {
                     : undefined
                 }
                 disabled={isSubmitting}
-                required
               />
               {fieldErrors.confirmPassword && (
                 <p

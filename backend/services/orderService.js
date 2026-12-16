@@ -7,6 +7,29 @@ const MAX_IDEMPOTENCY_KEY_LENGTH = 128;
 const MAX_RECIPIENT_NAME_LENGTH = 100;
 const MAX_RECIPIENT_PHONE_LENGTH = 30;
 const MAX_SHIPPING_ADDRESS_LENGTH = 300;
+const MAX_CUSTOMER_NOTE_LENGTH = 500;
+
+const parsePreferredDate = (value) => {
+    if (value === undefined || value === null || value === "") {
+        const today = new Date();
+        today.setUTCHours(0, 0, 0, 0);
+        return today;
+    }
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        throw validationError("Ngày muốn nhận hoa không hợp lệ.");
+    }
+
+    const date = new Date(`${value}T00:00:00.000Z`);
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+        throw validationError("Ngày muốn nhận hoa không hợp lệ.");
+    }
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    if (date < today) {
+        throw validationError("Ngày muốn nhận hoa không thể là ngày đã qua.");
+    }
+    return date;
+};
 
 class OrderServiceError extends Error {
     constructor(statusCode, code, message, changedItems) {
@@ -44,6 +67,12 @@ const validateCheckoutPayload = (payload) => {
         typeof payload.shippingAddress === "string"
             ? payload.shippingAddress.trim()
             : "";
+    const customerNote =
+        payload.customerNote === undefined || payload.customerNote === null
+            ? ""
+            : typeof payload.customerNote === "string"
+              ? payload.customerNote.trim()
+              : null;
 
     if (
         recipientName.length < 2 ||
@@ -69,8 +98,17 @@ const validateCheckoutPayload = (payload) => {
             "Địa chỉ giao hàng phải có từ 5 đến 300 ký tự."
         );
     }
+    if (customerNote === null || customerNote.length > MAX_CUSTOMER_NOTE_LENGTH) {
+        throw validationError("Ghi chú không được vượt quá 500 ký tự.");
+    }
 
-    return { recipientName, recipientPhone, shippingAddress };
+    return {
+        recipientName,
+        recipientPhone,
+        shippingAddress,
+        customerNote,
+        preferredDate: parsePreferredDate(payload.preferredDate)
+    };
 };
 
 const validateIdempotencyKey = (idempotencyKey) => {
@@ -96,6 +134,7 @@ const getOrderResponse = (order) => ({
     items: (order.items || []).map((item) => ({
         productId: item.product ? String(item.product._id || item.product) : null,
         name: item.name,
+        image: item.image || item.product?.image || "",
         price: item.price,
         quantity: item.quantity
     })),
@@ -103,6 +142,8 @@ const getOrderResponse = (order) => ({
     recipientName: order.recipientName || "",
     recipientPhone: order.recipientPhone || "",
     shippingAddress: order.shippingAddress,
+    customerNote: order.customerNote || "",
+    preferredDate: order.preferredDate || null,
     status: order.status,
     createdAt: order.createdAt,
     updatedAt: order.updatedAt
@@ -111,14 +152,17 @@ const getOrderResponse = (order) => ({
 const matchesCheckoutPayload = (order, payload) =>
     order.recipientName === payload.recipientName &&
     order.recipientPhone === payload.recipientPhone &&
-    order.shippingAddress === payload.shippingAddress;
+    order.shippingAddress === payload.shippingAddress &&
+    (order.customerNote || "") === payload.customerNote &&
+    (order.preferredDate ? new Date(order.preferredDate).toISOString().slice(0, 10) : "") ===
+        (payload.preferredDate ? payload.preferredDate.toISOString().slice(0, 10) : "");
 
 const getProductsForCart = async (cart, session) => {
     const productIds = [
         ...new Set(cart.items.map((item) => String(item.product)))
     ];
     const products = await Product.find({ _id: { $in: productIds } })
-        .select("_id name price status")
+        .select("_id name image price status")
         .session(session)
         .lean();
     return new Map(products.map((product) => [String(product._id), product]));
@@ -215,6 +259,7 @@ const createOrder = async ({ userId, payload, idempotencyKey }) => {
                 return {
                     product: product._id,
                     name: product.name,
+                    image: product.image || "",
                     price: product.price,
                     quantity: cartItem.quantity
                 };
@@ -232,6 +277,8 @@ const createOrder = async ({ userId, payload, idempotencyKey }) => {
                 status: "PENDING"
             });
             await order.save({ session });
+            cart.items = [];
+            await cart.save({ session });
 
             return { order: getOrderResponse(order), replayed: false };
         });
@@ -274,6 +321,7 @@ const createOrder = async ({ userId, payload, idempotencyKey }) => {
 
 const getOrderHistory = async (userId) => {
     const orders = await Order.find({ user: userId })
+        .populate("items.product", "image")
         .sort({ createdAt: -1, _id: -1 })
         .lean();
     return { orders: orders.map(getOrderResponse) };
@@ -284,10 +332,40 @@ const getOrderById = async (userId, orderId) => {
         throw notFoundError();
     }
 
-    const order = await Order.findOne({ _id: orderId, user: userId }).lean();
+    const order = await Order.findOne({ _id: orderId, user: userId })
+        .populate("items.product", "image")
+        .lean();
     if (!order) {
         throw notFoundError();
     }
+    return getOrderResponse(order);
+};
+
+const markOrderReceived = async (userId, orderId) => {
+    if (!mongoose.isValidObjectId(orderId)) {
+        throw notFoundError();
+    }
+
+    const order = await Order.findOneAndUpdate(
+        { _id: orderId, user: userId, status: "SHIPPING" },
+        { $set: { status: "COMPLETED" } },
+        { new: true, runValidators: true }
+    ).lean();
+
+    if (!order) {
+        const ownedOrder = await Order.findOne({
+            _id: orderId,
+            user: userId
+        }).select("status").lean();
+        if (!ownedOrder) {
+            throw notFoundError();
+        }
+        throw conflictError(
+            "INVALID_ORDER_TRANSITION",
+            "Chỉ có thể xác nhận đã nhận khi đơn hàng đang ở trạng thái đang giao."
+        );
+    }
+
     return getOrderResponse(order);
 };
 
@@ -298,6 +376,7 @@ module.exports = {
     getOrderById,
     getOrderHistory,
     getOrderResponse,
+    markOrderReceived,
     validateCheckoutPayload,
     validateIdempotencyKey
 };

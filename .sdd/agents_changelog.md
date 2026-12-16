@@ -2,6 +2,15 @@
 
 | Ngày | Thay đổi |
 |---|---|
+| 2026-12-16 | Checkout thành công thì xóa item khỏi Cart trong transaction tạo Order, cập nhật CartContext và sửa thông báo xác nhận. |
+| 2026-12-16 | Khắc phục đơn mua cũ chưa có snapshot ảnh: chi tiết đơn tải ảnh sản phẩm theo `productId` khi API chưa trả ảnh. |
+| 2026-12-16 | Snapshot và hiển thị ảnh sản phẩm trong chi tiết đơn mua; tính phí thiết kế 20% từ tổng tiền hoa snapshot của yêu cầu đặt hoa, hiển thị riêng và lưu tổng tạm tính phía server. |
+| 2026-12-16 | Chuẩn hóa phông chữ điều khiển catalog, bỏ nút xóa search riêng, tự reset về trang đầu khi xóa input và cho phép tìm bằng tên Category để lọc sản phẩm thuộc danh mục. |
+| 2026-12-16 | Thêm khoảng cách và viền riêng cho từng thẻ đơn trên trang Theo dõi đơn hàng để các mục không bị dính liền. |
+| 2026-12-16 | Đồng bộ chi tiết đơn mua với chi tiết hoa đặt theo yêu cầu về tiêu đề, trạng thái, tiến độ, sản phẩm, giao hàng và ghi chú; giữ nguyên thao tác hủy/xác nhận nhận hàng. |
+| 2026-12-16 | Thiết kế lại Theo dõi đơn hàng: thêm tổng quan trạng thái, bộ lọc loại đơn, thẻ gọn hơn và liên kết/hành động rõ ràng trên màn hình nhỏ/lớn. |
+| 2026-12-16 | Gộp Order và yêu cầu hoa theo yêu cầu vào trang Theo dõi đơn hàng của Customer; hiển thị trạng thái, tạm tính, chi tiết và thao tác tương ứng, sắp xếp mới nhất trước. |
+| 2026-12-16 | Bổ sung thao tác Customer hủy CustomFlowerRequest đang PENDING và xác nhận đã nhận ở SHIPPING để hoàn thành; bảo vệ owner/status ở backend và hiển thị nút trong danh sách/chi tiết. |
 | 2026-12-04 | Dọn tài liệu tính năng và bối cảnh cũ; giữ tài liệu tập trung vào Bloomify. |
 | 2026-12-04 | Tạo các spec Bloomify ban đầu cho duyệt sản phẩm, mua hàng/đơn hàng và quản trị. |
 | 2026-12-04 | Viết lại bối cảnh chung và ràng buộc dựa trên React, Node.js/Express, MongoDB và Mongoose hiện có. |
@@ -53,6 +62,9 @@
 | 2026-12-15 | Sửa API danh sách yêu cầu hoa Admin để `status=` rỗng được hiểu là không lọc trạng thái, giúp bộ lọc “Tất cả trạng thái” hoạt động. |
 | 2026-12-15 | Thêm tên người nhận, số điện thoại và địa chỉ bắt buộc vào Custom Flower Request; prefill từ hồ sơ Customer, validate/lưu snapshot ở backend và hiển thị trong chi tiết Customer/Admin. |
 | 2026-12-15 | Cho phép Admin chọn Featured trong form quản lý Product; public Catalog lọc `isFeatured`, Homepage lấy tối đa 4 lựa chọn và loại chúng khỏi New Arrivals. |
+| 2026-12-16 | Bổ sung thao tác Customer hủy đơn PENDING và xác nhận đã nhận đơn SHIPPING để chuyển COMPLETED; backend kiểm tra chủ đơn/trạng thái và cập nhật có điều kiện, giao diện có thao tác trong lịch sử/chi tiết đơn. |
+| 2026-12-16 | Thêm ghi chú cửa hàng tùy chọn khi checkout (tối đa 500 ký tự), lưu vào Order, đưa vào so khớp idempotency và hiển thị ở chi tiết đơn Customer/Admin. |
+| 2026-12-16 | Cải thiện Customer Custom Flower Request detail: mã yêu cầu gọn hơn, điều hướng danh sách ở đầu trang, timeline 5 bước không bị rớt dòng, thông tin nhận hoa/ghi chú/ảnh tham khảo được nhóm lại và tối ưu cho mobile. |
 | 2026-12-13 | Thêm lệnh `npm start` tại thư mục gốc để chạy backend và frontend cùng lúc; cập nhật hướng dẫn khởi chạy. |
 | 2026-12-13 | Hoàn tất Bloomify AI Phase 0 source audit, kiến trúc và roadmap; soạn spec/plan/tasks Phase 1 chat, ghi rõ provider/identity/retention đang chặn code. Chưa thay đổi application code hoặc chạy DB/test/build. |
 | 2026-12-13 | Triển khai lát cắt chat Bloomify AI với Gemini Free Tier `gemini-3.5-flash-lite`, backend-only key, adapter, quota caps, guest transcript TTL, PII filtering, widget catalog, cấu hình/docs và unit/UI tests. Sửa quota upsert và tuần tự hóa việc tạo message trong Mongo transaction; backend 54/54, frontend 47/47, lint/build đạt; DB/Gemini thật chưa được gọi. |

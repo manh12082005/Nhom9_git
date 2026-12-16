@@ -6,7 +6,7 @@
 
 ## Tóm tắt
 
-Trang Admin xem danh sách/chi tiết đơn, cập nhật trạng thái theo luồng một chiều, ghi nhận thông tin hủy khi hủy theo quyền, đồng thời giữ Customer chỉ được hủy đơn PENDING của chính mình. Quyết định ngày 2026-12-15: Admin không hủy đơn SHIPPING; đây là mở rộng DEFERRED, giữ API hiện tại và không đổi quy trình vận chuyển.
+Trang Admin xem danh sách/chi tiết đơn, cập nhật trạng thái theo luồng một chiều, ghi nhận thông tin hủy khi hủy theo quyền; Customer hủy PENDING và xác nhận nhận hàng từ SHIPPING cho đơn của mình. Quyết định ngày 2026-12-15 vẫn giữ Admin không hủy đơn SHIPPING; mở rộng này DEFERRED.
 
 ## Bối cảnh kỹ thuật
 
@@ -62,6 +62,7 @@ Customer cancel → authenticate → match order.user to req.user.id
 | `GET /api/v1/admin/orders/:orderId` | ADMIN | Chi tiết đơn và snapshot |
 | `PATCH /api/v1/admin/orders/:orderId/status` | ADMIN | Chuyển tiến hợp lệ; hủy PENDING/CONFIRMED; hủy CONFIRMED cần reason |
 | `PATCH /api/v1/orders/:orderId/cancel` | Customer | Chỉ chủ đơn và chỉ status PENDING |
+| `PATCH /api/orders/:orderId/received` và `/api/v1/orders/:orderId/received` | Customer | Chỉ chủ đơn ở SHIPPING; chuyển có điều kiện sang COMPLETED |
 
 Envelope `{ success, data, error, meta }`. Status transition phải kiểm tra current status ở server và xử lý cạnh tranh bằng filter có status hiện hành. Cả Admin/Customer cancellation ghi `cancelledBy`, `cancelledAt`, `cancellationReason` với lý do phù hợp.
 
@@ -70,6 +71,7 @@ Envelope `{ success, data, error, meta }`. Status transition phải kiểm tra c
 - Enum hiện có: `PENDING`, `CONFIRMED`, `SHIPPING`, `COMPLETED`, `CANCELLED`.
 - Cho phép `PENDING → CONFIRMED → SHIPPING → COMPLETED`; nhánh hủy từ PENDING/CONFIRMED; trạng thái cuối không thể đổi tiếp.
 - Customer chỉ hủy PENDING của mình. Admin hủy CONFIRMED phải cung cấp lý do.
+- Customer xác nhận đã nhận hàng chỉ khi đơn của mình đang ở SHIPPING; backend cập nhật với điều kiện `{ _id, user, status: SHIPPING }`. Trạng thái COMPLETED không thể chuyển ngược.
 - Q-ORDER-ADMIN-001 [RESOLVED / DEFERRED]: Admin không được hủy SHIPPING. Giữ hành vi hiện tại, không thêm status/API cho đến quyết định mới.
 - Không sửa `items` snapshot khi Product đổi tên/giá; không thêm payment/refund/carrier logic.
 

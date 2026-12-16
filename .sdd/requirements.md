@@ -72,7 +72,7 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
 
 ### Đơn hàng
 
-- **FR-12:** Customer xác nhận đặt hàng với thông tin người nhận và địa chỉ giao hàng; hệ thống kiểm tra lại giá và trạng thái khả dụng của từng hoa.
+- **FR-12:** Customer xác nhận đặt hàng với thông tin người nhận, địa chỉ giao hàng và ghi chú tùy chọn cho cửa hàng (tối đa 500 ký tự); hệ thống kiểm tra lại giá và trạng thái khả dụng của từng hoa.
 - **FR-13:** Customer xem danh sách, chi tiết và trạng thái các đơn thuộc tài khoản của mình.
 
 ### Hồ sơ khách hàng
@@ -88,10 +88,10 @@ Backend phải kiểm tra quyền. Ẩn trang hoặc nút ở Frontend không th
   - Danh mục `Inactive` không xuất hiện trong bộ lọc; chuyển lại `Active` khôi phục hành vi hiển thị theo chính sách đã chọn.
   - Sản phẩm `Available` thuộc danh mục `Inactive` vẫn hiện trong catalog tổng/tìm kiếm; danh mục `Inactive` bị bỏ khỏi bộ lọc (đã chốt phương án A).
 - **FR-16:** Admin tra cứu thông tin cơ bản và chuyển trạng thái Customer `ACTIVE`/`INACTIVE`; tài khoản `INACTIVE` bị từ chối login và API ngay, kể cả khi JWT cũ còn hạn. Không xem thông tin xác thực.
-- **FR-17 [ACCEPTED — 2026-12-15]:** Admin xem danh sách/chi tiết đơn và cập nhật trạng thái theo luồng một chiều `PENDING → CONFIRMED → SHIPPING → COMPLETED`; `COMPLETED` và `CANCELLED` là trạng thái cuối, không chuyển ngược. Quy tắc hủy:
+- **FR-17 [UPDATED — 2026-12-16]:** Admin xem danh sách/chi tiết đơn và cập nhật trạng thái theo luồng một chiều `PENDING → CONFIRMED → SHIPPING → COMPLETED`; Customer chủ đơn có thể xác nhận nhận hàng để chuyển `SHIPPING → COMPLETED`; `COMPLETED` và `CANCELLED` là trạng thái cuối, không chuyển ngược. Quy tắc hủy:
   - `PENDING`: Customer và Admin được hủy.
   - `CONFIRMED`: Customer không được hủy và cần liên hệ cửa hàng; Admin được hủy và phải nhập lý do.
-  - `SHIPPING`: Customer và Admin đều không được hủy. Việc mở quyền Admin hủy `SHIPPING` được **DEFERRED**, chờ quyết định sau; giữ hành vi hiện tại, không tự đổi trạng thái hoặc quy trình vận chuyển.
+  - `SHIPPING`: Customer và Admin đều không được hủy. Customer là chủ đơn có thể xác nhận đã nhận hàng để chuyển `SHIPPING → COMPLETED`. Việc mở quyền Admin hủy `SHIPPING` được **DEFERRED**, chờ quyết định sau; giữ hành vi hiện tại, không tự đổi trạng thái hoặc quy trình vận chuyển.
   - `COMPLETED`: Customer và Admin không được hủy.
   - Mọi thao tác hủy ghi nhận lý do, người hủy và thời điểm; lý do bắt buộc khi Admin hủy đơn `CONFIRMED`. `CANCELLED` là trạng thái cuối. Chỉ chuyển sang trạng thái kế tiếp trong luồng; không cho chuyển ngược. Nếu Admin thao tác nhầm, tạo đơn mới, không đảo trạng thái. Nhánh hủy là `PENDING/CONFIRMED → CANCELLED` theo quyền ở trên.
 - **FR-18 [ACCEPTED — 2026-12-15]:** Dashboard Admin cung cấp lối tắt và các thống kê vận hành đã xác định:

@@ -126,6 +126,12 @@ export function CartProvider({ children }) {
     customerId !== null && !ownsCurrentCart ? "loading" : status;
   const visibleErrorMessage = ownsCurrentCart ? errorMessage : "";
   const clearError = useCallback(() => setErrorMessage(""), []);
+  const clearCart = useCallback(() => {
+    setCart(EMPTY_CART);
+    setCartOwnerId(customerId);
+    setStatus("loaded");
+    setErrorMessage("");
+  }, [customerId]);
 
   const value = useMemo(
     () => ({
@@ -139,10 +145,12 @@ export function CartProvider({ children }) {
       removeItem,
       confirmPrice,
       clearError,
+      clearCart,
     }),
     [
       addItem,
       clearError,
+      clearCart,
       confirmPrice,
       isMutating,
       refreshCart,

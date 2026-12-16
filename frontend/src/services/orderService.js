@@ -24,6 +24,10 @@ export async function cancelCustomerOrder(orderId, reason = '') {
   return (await customerOrderClient.patch(`/${encodeURIComponent(orderId)}/cancel`, { reason })).data
 }
 
+export async function markCustomerOrderReceived(orderId) {
+  return (await customerOrderClient.patch(`/${encodeURIComponent(orderId)}/received`)).data
+}
+
 export async function createOrder(payload, idempotencyKey) {
   return (await customerOrderClient.post('/', payload, {
     headers: { 'Idempotency-Key': idempotencyKey },

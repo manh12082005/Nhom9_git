@@ -53,6 +53,7 @@ Với tư cách khách, tôi muốn tìm toàn bộ hoặc một phần tên hoa
 **Kịch bản chấp nhận:**
 
 - **Given** có sản phẩm tên chứa cụm tìm kiếm, **When** khách tìm toàn bộ hoặc một phần tên, **Then** sản phẩm khớp được trả về.
+- **Given** từ khóa trùng tên một Category đang hoạt động, **When** khách tìm kiếm, **Then** catalog chọn Category đó và hiển thị sản phẩm thuộc Category (kể cả danh mục con nếu tìm danh mục cha).
 - **Given** không có tên khớp, **When** tìm kiếm, **Then** hiển thị trạng thái rỗng.
 
 ### Story CFS-2 — Lọc và sắp xếp
@@ -68,7 +69,7 @@ Với tư cách khách, tôi muốn lọc theo category và xem giá tăng/giả
 
 ## 6. Trường hợp biên
 
-- Chuỗi tìm kiếm rỗng/whitespace được trim và tương đương không áp dụng search.
+- Chuỗi tìm kiếm rỗng/whitespace được trim và tương đương không áp dụng search; khi khách xóa nội dung trường tìm kiếm, trang trở về trang 1 và tải kết quả hiện hành.
 - Không khớp tên/category hoặc tổ hợp filter không có sản phẩm: empty state.
 - Filter category không còn active trong lúc request: không trả category như lựa chọn hợp lệ.
 - Query whitespace được trim và bỏ qua; giá bằng nhau sắp xếp theo `_id` tăng dần.
@@ -85,7 +86,7 @@ Với tư cách khách, tôi muốn lọc theo category và xem giá tăng/giả
 
 ## 8. Yêu cầu chức năng
 
-- **FR-CFS-001 [TARGET | FR-05]**: Người dùng tìm theo toàn bộ hoặc một phần tên sản phẩm.
+- **FR-CFS-001 [TARGET | FR-05]**: Người dùng tìm theo toàn bộ/một phần tên sản phẩm; từ khóa khớp duy nhất tên Category đang hoạt động được hiểu là lọc theo Category đó.
 - **FR-CFS-002 [TARGET | FR-06]**: Người dùng lọc sản phẩm theo danh mục đang được cung cấp trong catalog.
 - **FR-CFS-003 [TARGET | FR-07]**: Người dùng sắp xếp giá tăng dần hoặc giảm dần.
 - **FR-CFS-004 [TARGET | FR-05–07]**: Khi kết hợp tìm/lọc/sort, kết quả thỏa đồng thời các điều kiện.

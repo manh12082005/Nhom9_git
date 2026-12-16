@@ -348,7 +348,6 @@ export default function RegisterPage() {
                   fieldErrors.email ? "register-email-error" : undefined
                 }
                 disabled={isSubmitting}
-                required
               />
               {fieldErrors.email && (
                 <p
@@ -405,7 +404,6 @@ export default function RegisterPage() {
                   fieldErrors.otp ? "register-otp-error" : "register-otp-hint"
                 }
                 disabled={isSubmitting}
-                required
               />
               <p id="register-otp-hint" className="register-hint">
                 Mã có hiệu lực trong 5 phút.
@@ -483,7 +481,6 @@ export default function RegisterPage() {
                   fieldErrors.fullName ? "register-fullName-error" : undefined
                 }
                 disabled={isSubmitting}
-                required
               />
               {fieldErrors.fullName && (
                 <p
@@ -545,7 +542,6 @@ export default function RegisterPage() {
                 aria-invalid={Boolean(fieldErrors.password)}
                 aria-describedby="register-password-hint register-password-error"
                 disabled={isSubmitting}
-                required
               />
               <p id="register-password-hint" className="register-hint">
                 Từ 8 đến 64 ký tự và tối đa 72 byte UTF-8.
@@ -585,7 +581,6 @@ export default function RegisterPage() {
                     : undefined
                 }
                 disabled={isSubmitting}
-                required
               />
               {fieldErrors.confirmPassword && (
                 <p

@@ -11,6 +11,7 @@ const statusLabels = {
   SHIPPING: 'Đang giao',
   COMPLETED: 'Hoàn thành',
   REJECTED: 'Đã từ chối',
+  CANCELLED: 'Đã hủy',
 }
 
 export default function CustomRequestManagementPage() {

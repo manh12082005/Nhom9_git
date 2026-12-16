@@ -32,7 +32,7 @@ Clarifications của spec.
 
 | Chủ đề | Đề xuất | Trạng thái |
 |---|---|---|
-| Search | Khớp một phần, không phân biệt hoa thường, chỉ trên `Product.name` | Đã duyệt |
+| Search | Khớp một phần, không phân biệt hoa thường trên `Product.name`; tên Category khớp duy nhất chọn Category đó | Điều chỉnh theo yêu cầu người dùng |
 | Search rỗng/whitespace | Trim; chuỗi rỗng tương đương không áp dụng search | Đã duyệt |
 | Category | Dùng `categoryId` hiện có; nhóm cha gồm sản phẩm ở nhóm con trực tiếp | As-built |
 | Sort | `price_asc` hoặc `price_desc`; không truyền thì giữ thứ tự hiện tại | Đã duyệt |
@@ -90,8 +90,8 @@ Category khả dụng cả Category con có cha đang Active; giữ kiểm tra
 
 1. Mở rộng `frontend/src/services/productService.js` để truyền criteria query
    và nhận response `{items, pagination}`.
-2. Thêm form tìm theo tên, select thứ tự giá và pagination trên `CatalogPage`;
-   dùng label rõ ràng, Enter gửi search, 12 sản phẩm/trang.
+2. Thêm form tìm theo tên/category, select thứ tự giá và pagination trên `CatalogPage`;
+   dùng label rõ ràng, Enter gửi search, 12 sản phẩm/trang; xóa nội dung tìm kiếm tự tải trang 1 và bỏ nút xóa riêng.
 3. Dùng một criteria state cho search/category/sort/page; khi search/category/
    sort đổi, đưa page về 1 và giữ các criteria còn lại.
 4. Khi API trả kết quả, hiển thị danh sách, empty state hoặc điều hướng trang;

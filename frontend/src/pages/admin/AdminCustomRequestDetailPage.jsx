@@ -92,10 +92,13 @@ export default function AdminCustomRequestDetailPage() {
     )
   }
 
-  const estimatedTotal = request.items.reduce(
+  const calculatedSubtotal = request.items.reduce(
     (total, item) => total + item.unitPrice * item.quantity,
     0,
   )
+  const subtotal = request.subtotal ?? calculatedSubtotal
+  const serviceFee = request.serviceFee ?? Math.round(subtotal * 0.2)
+  const totalAmount = request.totalAmount ?? subtotal + serviceFee
 
   return (
     <>
@@ -140,8 +143,16 @@ export default function AdminCustomRequestDetailPage() {
             ))}
           </ul>
           <p className="order-summary-total">
-            <span>Tạm tính tại thời điểm gửi</span>
-            <strong>{formatMoney(estimatedTotal)}</strong>
+            <span>Tiền hoa</span>
+            <strong>{formatMoney(subtotal)}</strong>
+          </p>
+          <p className="order-summary-total">
+            <span>Phí thiết kế (20%)</span>
+            <strong>{formatMoney(serviceFee)}</strong>
+          </p>
+          <p className="order-summary-total request-grand-total">
+            <span>Tổng tạm tính</span>
+            <strong>{formatMoney(totalAmount)}</strong>
           </p>
         </section>
 

@@ -9,6 +9,25 @@ const loadCatalogData = (criteria) => Promise.all([
   getCatalog(criteria),
 ])
 
+const normalizeCategoryName = (value) => value
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/đ/gi, 'd')
+  .trim()
+  .toLocaleLowerCase('vi-VN')
+
+const findCategoryFromQuery = (categories, query) => {
+  const normalizedQuery = normalizeCategoryName(query)
+  if (normalizedQuery.length < 3) return null
+
+  const allCategories = categories.flatMap((category) => [category, ...category.children])
+  const matches = allCategories.filter((category) => {
+    const name = normalizeCategoryName(category.name)
+    return name === normalizedQuery || name.includes(normalizedQuery)
+  })
+  return matches.length === 1 ? matches[0] : null
+}
+
 function CatalogPage() {
   const location = useLocation()
   const initialParams = new URLSearchParams(location.search)
@@ -83,6 +102,17 @@ function CatalogPage() {
   const handleSearchSubmit = (event) => {
     event.preventDefault()
     const nextSearchQuery = searchInput.trim()
+    const matchingCategory = findCategoryFromQuery(categories, nextSearchQuery)
+
+    if (matchingCategory) {
+      setStatus('loading')
+      setPage(1)
+      setSearchInput('')
+      setSearchQuery('')
+      setSelectedCategoryId(matchingCategory._id)
+      return
+    }
+
     if (nextSearchQuery !== searchQuery || page !== 1) {
       setStatus('loading')
     }
@@ -90,13 +120,17 @@ function CatalogPage() {
     setSearchQuery(nextSearchQuery)
   }
 
-  const handleSearchClear = () => {
-    if (searchInput || searchQuery || page !== 1) {
-      setStatus('loading')
+  const handleSearchInputChange = (event) => {
+    const nextValue = event.target.value
+    setSearchInput(nextValue)
+
+    if (!nextValue.trim()) {
+      if (searchQuery || page !== 1) {
+        setStatus('loading')
+      }
+      setSearchQuery('')
+      setPage(1)
     }
-    setSearchInput('')
-    setSearchQuery('')
-    setPage(1)
   }
 
   const handleSortChange = (event) => {
@@ -132,13 +166,15 @@ function CatalogPage() {
   }
 
   const hasSearch = Boolean(searchQuery)
-  const hasSearchInput = Boolean(searchQuery || searchInput)
 
   return (
     <main className="page catalog-page">
       <header className="catalog-heading">
-        <p className="eyebrow">Bộ sưu tập</p>
-        <h1>Hoa tươi</h1>
+        <div>
+          <p className="eyebrow">Bộ sưu tập</p>
+          <h1>Hoa tươi</h1>
+        </div>
+        <p className="catalog-heading-description">Khám phá những bó hoa được tuyển chọn cho mọi dịp đặc biệt.</p>
       </header>
 
       <CategoryNavigation
@@ -158,15 +194,10 @@ function CatalogPage() {
               id="catalog-search-input"
               type="search"
               value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
+              onChange={handleSearchInputChange}
               placeholder="Nhập tên hoa"
             />
             <button type="submit" className="primary-button">Tìm kiếm</button>
-            {hasSearchInput && (
-              <button type="button" className="catalog-secondary-button" onClick={handleSearchClear}>
-                Xóa tìm kiếm
-              </button>
-            )}
           </div>
         </form>
 
@@ -179,6 +210,13 @@ function CatalogPage() {
           </select>
         </div>
       </section>
+
+      {status === 'success' && (
+        <p className="catalog-result-count" aria-live="polite">
+          {pagination?.totalItems ?? products.length} sản phẩm
+          {searchQuery ? <> phù hợp với “{searchQuery}”</> : null}
+        </p>
+      )}
 
       {status === 'loading' && (
         <div className="state-panel" role="status" aria-live="polite">
@@ -197,16 +235,11 @@ function CatalogPage() {
           </h2>
           <p>
             {hasSearch
-              ? 'Thử từ khóa khác hoặc xóa tìm kiếm để xem thêm sản phẩm.'
+              ? 'Thử một từ khóa khác để xem sản phẩm phù hợp.'
               : selectedCategoryId
                 ? 'Thử chọn danh mục khác để xem thêm sản phẩm.'
                 : 'Vui lòng quay lại sau để xem bộ sưu tập mới.'}
           </p>
-          {hasSearch && (
-            <button type="button" className="primary-button" onClick={handleSearchClear}>
-              Xóa tìm kiếm
-            </button>
-          )}
           {!hasSearch && selectedCategoryId && (
             <button type="button" className="primary-button" onClick={() => handleCategorySelect(null)}>
               Xem tất cả hoa

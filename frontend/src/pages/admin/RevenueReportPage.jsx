@@ -8,10 +8,11 @@ import { EmptyState, LoadingRows, Notice, PageHeader, Pagination, StatusLabel } 
 const PAGE_SIZE = 10
 
 function customRequestTotal(request) {
-  return (request.items || []).reduce(
+  const subtotal = (request.items || []).reduce(
     (sum, item) => sum + (Number(item.unitPrice) || 0) * (Number(item.quantity) || 0),
     0,
   )
+  return request.totalAmount ?? subtotal + Math.round(subtotal * 0.2)
 }
 
 export default function RevenueReportPage() {
@@ -106,7 +107,7 @@ export default function RevenueReportPage() {
       {requestError && <Notice>{requestError}</Notice>}
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Mã yêu cầu / khách hàng</th><th>Ngày gửi</th><th>Số loại hoa</th><th>Tạm tính snapshot</th><th>Trạng thái</th><th><span className="sr-only">Chi tiết</span></th></tr></thead>
+          <thead><tr><th>Mã yêu cầu / khách hàng</th><th>Ngày gửi</th><th>Số loại hoa</th><th>Tổng dự kiến (đã gồm phí thiết kế)</th><th>Trạng thái</th><th><span className="sr-only">Chi tiết</span></th></tr></thead>
           <tbody>
             {requestBusy ? <tr><td colSpan="6"><LoadingRows rows={3} columns={5} /></td></tr> : requests.map((request) => (
               <tr key={request.id}>

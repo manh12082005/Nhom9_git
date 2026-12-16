@@ -5,7 +5,7 @@ const Product = require("../models/Product");
 const User = require("../models/User");
 const { getPublicCatalog, isPubliclyVisible } = require("./productService");
 
-const REQUEST_STATUSES = ["PENDING", "CONFIRMED", "PREPARING", "SHIPPING", "COMPLETED", "REJECTED"];
+const REQUEST_STATUSES = ["PENDING", "CONFIRMED", "PREPARING", "SHIPPING", "COMPLETED", "REJECTED", "CANCELLED"];
 const STATUS_TRANSITIONS = {
     PENDING: ["CONFIRMED", "REJECTED"],
     CONFIRMED: ["PREPARING"],
@@ -38,7 +38,9 @@ const validateCustomerId = (customerId) => {
 
 const parsePreferredDate = (value) => {
     if (value === undefined || value === null || value === "") {
-        return null;
+        const today = new Date();
+        today.setUTCHours(0, 0, 0, 0);
+        return today;
     }
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
         throw validationError("Ngày mong muốn không hợp lệ.");
@@ -47,6 +49,11 @@ const parsePreferredDate = (value) => {
     const date = new Date(`${value}T00:00:00.000Z`);
     if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
         throw validationError("Ngày mong muốn không hợp lệ.");
+    }
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    if (date < today) {
+        throw validationError("Ngày nhận hoa không thể là ngày đã qua.");
     }
     return date;
 };
@@ -138,6 +145,19 @@ const toRequestResponse = (request) => {
             phone: source.customer.phone || ""
         }
         : undefined;
+    const calculatedSubtotal = (source.items || []).reduce(
+        (total, item) => total + (Number(item.unitPrice) || 0) * (Number(item.quantity) || 0),
+        0
+    );
+    const subtotal = typeof source.subtotal === "number" && Number.isFinite(source.subtotal)
+        ? source.subtotal
+        : calculatedSubtotal;
+    const serviceFee = typeof source.serviceFee === "number" && Number.isFinite(source.serviceFee)
+        ? source.serviceFee
+        : Math.round(subtotal * 0.2);
+    const totalAmount = typeof source.totalAmount === "number" && Number.isFinite(source.totalAmount)
+        ? source.totalAmount
+        : subtotal + serviceFee;
 
     return {
         id: String(source._id || source.id),
@@ -153,6 +173,9 @@ const toRequestResponse = (request) => {
             quantity: item.quantity,
             unitPrice: item.unitPrice
         })),
+        subtotal,
+        serviceFee,
+        totalAmount,
         note: source.note || "",
         referenceImages: source.referenceImages || [],
         preferredDate: source.preferredDate || null,
@@ -224,6 +247,9 @@ const createRequest = async ({ customerId, payload }) => {
             unitPrice: product.price
         };
     });
+    const subtotal = items.reduce((total, item) => total + item.unitPrice * item.quantity, 0);
+    const serviceFee = Math.round(subtotal * 0.2);
+    const totalAmount = subtotal + serviceFee;
 
     for (let attempt = 0; attempt < MAX_REQUEST_CODE_ATTEMPTS; attempt += 1) {
         const request = new CustomFlowerRequest({
@@ -233,6 +259,9 @@ const createRequest = async ({ customerId, payload }) => {
             recipientPhone: normalized.recipientPhone,
             shippingAddress: normalized.shippingAddress,
             items,
+            subtotal,
+            serviceFee,
+            totalAmount,
             note: normalized.note,
             referenceImages: normalized.referenceImages,
             preferredDate: normalized.preferredDate,
@@ -292,6 +321,38 @@ const getMyRequestById = async ({ customerId, requestId }) => {
     }
     return toRequestResponse(request);
 };
+
+const updateMyRequestStatus = async ({ customerId, requestId, expectedStatus, status }) => {
+    validateCustomerId(customerId);
+    if (!mongoose.isValidObjectId(requestId)) {
+        throw new CustomFlowerRequestError(400, "INVALID_ID", "Mã yêu cầu không hợp lệ.");
+    }
+
+    const request = await CustomFlowerRequest.findOneAndUpdate(
+        { _id: requestId, customer: customerId, status: expectedStatus },
+        { $set: { status, rejectionReason: "" } },
+        { new: true, runValidators: true }
+    ).select(requestFields).lean();
+    if (request) return toRequestResponse(request);
+
+    const ownedRequest = await CustomFlowerRequest.findOne({ _id: requestId, customer: customerId })
+        .select("_id")
+        .lean();
+    if (!ownedRequest) throw notFoundError();
+    throw new CustomFlowerRequestError(
+        409,
+        "INVALID_TRANSITION",
+        "Trạng thái yêu cầu đã thay đổi. Hãy tải lại thông tin."
+    );
+};
+
+const cancelMyRequest = ({ customerId, requestId }) => updateMyRequestStatus({
+    customerId, requestId, expectedStatus: "PENDING", status: "CANCELLED"
+});
+
+const confirmMyRequestReceived = ({ customerId, requestId }) => updateMyRequestStatus({
+    customerId, requestId, expectedStatus: "SHIPPING", status: "COMPLETED"
+});
 
 const getAdminRequests = async ({ search = "", status, page = 1, limit = 10 } = {}) => {
     const filter = {};
@@ -403,6 +464,8 @@ const updateRequestStatus = async ({ requestId, status, rejectionReason = "" }) 
 module.exports = {
     CustomFlowerRequestError,
     createRequest,
+    cancelMyRequest,
+    confirmMyRequestReceived,
     getAdminRequestById,
     getAdminRequests,
     getAvailableFlowers,

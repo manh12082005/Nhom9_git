@@ -18,12 +18,12 @@ export default function AdminLoginPage() {
       navigate('/admin', { replace: true })
     } catch (err) { setError(getErrorMessage(err)) } finally { setBusy(false) }
   }
-  return <main className="login-page"><form className="login-panel" onSubmit={submit}>
+  return <main className="login-page"><form className="login-panel" onSubmit={submit} noValidate>
     <a className="login-wordmark" href="/admin/login">Bloomify</a><p className="eyebrow">KHU VỰC QUẢN TRỊ</p>
     <h1>Đăng nhập</h1><p className="muted">Đăng nhập bằng tài khoản quản trị viên của bạn.</p>
     {error && <div className="notice notice--error" role="alert">{error}</div>}
-    <label className="field"><span>Email</span><input autoComplete="username" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
-    <label className="field"><span>Mật khẩu</span><input autoComplete="current-password" type="password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
+    <label className="field"><span>Email</span><input autoComplete="username" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+    <label className="field"><span>Mật khẩu</span><input autoComplete="current-password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
     <button className="button button--primary button--wide" disabled={busy}>{busy ? 'Đang xác thực…' : 'Đăng nhập quản trị'}</button>
   </form></main>
 }

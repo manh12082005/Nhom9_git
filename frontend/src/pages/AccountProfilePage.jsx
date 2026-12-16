@@ -468,7 +468,6 @@ export default function AccountProfilePage() {
                       : undefined
                   }
                   disabled={isSavingProfile}
-                  required
                 />
                 {profileErrors.fullName ? (
                   <p
@@ -615,7 +614,6 @@ export default function AccountProfilePage() {
                           : undefined
                       }
                       disabled={isSavingPassword}
-                      required
                     />
                     {passwordErrors.currentPassword ? (
                       <p
@@ -652,7 +650,6 @@ export default function AccountProfilePage() {
                           : "account-newPassword-hint"
                       }
                       disabled={isSavingPassword}
-                      required
                     />
                     <p id="account-newPassword-hint" className="account-hint">
                       Từ 8 đến 64 ký tự (tối đa 72 byte UTF-8).
@@ -694,7 +691,6 @@ export default function AccountProfilePage() {
                           : undefined
                       }
                       disabled={isSavingPassword}
-                      required
                     />
                     {passwordErrors.confirmNewPassword ? (
                       <p

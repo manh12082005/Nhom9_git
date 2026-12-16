@@ -278,16 +278,17 @@ Các trạng thái đề xuất:
 | SHIPPING | Bó hoa đã bàn giao và đang được giao |
 | COMPLETED | Customer đã nhận bó hoa |
 | REJECTED | Shop từ chối yêu cầu |
+| CANCELLED | Customer hủy khi yêu cầu còn chờ xác nhận |
 
 Luồng trạng thái:
 
 ```text
         PENDING
            |
-      +----+----+
-      |         |
-      v         v
-  CONFIRMED   REJECTED
+      +----+----+---------+
+      |         |         |
+      v         v         v
+  CONFIRMED   REJECTED  CANCELLED
       |
       v
   PREPARING
@@ -296,10 +297,10 @@ Luồng trạng thái:
   SHIPPING
       |
       v
-  COMPLETED
+  COMPLETED (Shop hoặc Customer xác nhận đã nhận)
 ```
 
-Không cho phép chuyển trạng thái tùy ý. Backend phải kiểm tra trạng thái hiện tại trước khi cập nhật.
+Customer chỉ được hủy yêu cầu của chính mình ở `PENDING`; khi yêu cầu ở `SHIPPING`, Customer có thể xác nhận đã nhận để chuyển sang `COMPLETED`. Hai thao tác phải kiểm tra ownership và trạng thái hiện tại ở backend; các trạng thái terminal không thể thay đổi tiếp. Không cho phép chuyển trạng thái tùy ý.
 
 ## 7. Data Model
 

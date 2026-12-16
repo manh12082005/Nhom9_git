@@ -58,6 +58,8 @@ description: "Danh sách công việc triển khai Quản lý đơn hàng Admin"
 - [ ] T020 [P] Rà soát responsive, keyboard/focus, nhãn trạng thái, form lý do và trạng thái tải/lỗi theo `DESIGN.md` trong `frontend/src/pages/admin/OrderManagementPage.jsx`
 - [x] T021 Đối chiếu route Admin/Customer, ownership, conditional updates và cancellation metadata trong `backend/routes/api/v1` và `backend/controllers/orderController.js`
 - [x] T022 Đối chiếu FR-ORDER-ADMIN-001..004 với transition matrix trong `backend/controllers/orderController.js` và `spec.md`
+- [x] T023 [US3] Thêm thao tác Customer hủy đơn PENDING và xác nhận nhận hàng cho đơn SHIPPING trong history/detail; API kiểm tra ownership và cập nhật có điều kiện sang CANCELLED/COMPLETED.
+  **Bằng chứng:** endpoint nhận hàng lọc đồng thời theo order ID, `user` hiện tại và status `SHIPPING`; UI chỉ hiện thao tác tương ứng theo status. Backend syntax check và frontend production build đạt; chưa chạy test suite.
 
 ---
 
@@ -66,11 +68,12 @@ description: "Danh sách công việc triển khai Quản lý đơn hàng Admin"
 | FR | Task(s) | Ghi chú |
 |---|---|---|
 | FR-ORDER-ADMIN-001 | T004, T007–T013 | Admin list/detail/transition |
-| FR-ORDER-ADMIN-002 | T015–T016 | Customer hủy PENDING đơn của mình |
+| FR-ORDER-ADMIN-002 | T015–T016, T023 | Customer hủy PENDING đơn của mình |
 | FR-ORDER-ADMIN-003 | T003, T014, T017–T018 | Reason và audit metadata khi Admin hủy CONFIRMED |
 | FR-ORDER-ADMIN-004 | T019 | DEFERRED: không cho Admin hủy SHIPPING; không thay đổi vận chuyển |
-| NFR-ORDER-ADMIN-001 | T005, T008, T010, T015 | RBAC và ownership server-side |
-| NFR-ORDER-ADMIN-002 | T003, T010, T014–T015 | State và metadata được lưu nhất quán |
+| FR-ORDER-ADMIN-005 | T023 | Customer xác nhận đã nhận chỉ cho đơn SHIPPING thuộc mình |
+| NFR-ORDER-ADMIN-001 | T005, T008, T010, T015, T023 | RBAC và ownership server-side |
+| NFR-ORDER-ADMIN-002 | T003, T010, T014–T015, T023 | State và metadata được lưu nhất quán |
 
 ## Phụ thuộc và triển khai
 

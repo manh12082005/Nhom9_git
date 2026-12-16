@@ -2,7 +2,7 @@
 
 **Feature ID:** `feat-customer-order`  
 **FR gốc:** FR-12, FR-13  
-**Trạng thái:** TARGET; Order model tồn tại nhưng luồng checkout/history chưa được triển khai.
+**Trạng thái:** Checkout/history/detail đã được triển khai; bổ sung ghi chú tùy chọn cho cửa hàng trong checkout.
 
 ## Clarifications
 
@@ -20,7 +20,7 @@
 - Q-ORD-003 → Dùng `Idempotency-Key` theo Customer, lưu trên Order với unique
   constraint để retry không tạo đơn trùng; cập nhật schema/index được duyệt.
 - Q-ORD-004 → Dùng MongoDB transaction và yêu cầu môi trường MongoDB chạy
-  replica set. Cart được giữ nguyên sau khi Order tạo thành công.
+  replica set. Xóa các sản phẩm khỏi Cart cùng transaction khi Order tạo thành công.
 - Customer order history không phân trang trong phạm vi hiện tại; trả danh sách
   mới nhất trước. Checkout/detail trả Order object; history dùng `{ orders }`.
 - Auth/session/access-control và Cart API vẫn do các feature tương ứng sở hữu;
@@ -41,7 +41,7 @@ Customer gửi thông tin giao hàng để đặt các hoa trong giỏ, sau đó
 ## 3. Ngoài phạm vi
 
 - Thanh toán trực tuyến/COD/hoàn tiền/phí ship/giảm giá chưa xác nhận.
-- Admin search/status/cancellation workflow: `feat-admin-order-management` sở hữu FR-17.
+- Admin status/cancellation workflow và Customer actions hủy PENDING/xác nhận nhận hàng SHIPPING: `feat-admin-order-management` sở hữu FR-17.
 - Email/SMS/push, cam kết thời gian giao.
 
 ## 4. Tác nhân và tóm tắt phân quyền
@@ -75,6 +75,8 @@ Với tư cách Customer, tôi muốn xem đơn đã đặt để kiểm tra s�
 **Kịch bản chấp nhận:**
 
 - **Given** Customer có đơn, **When** mở history/detail của mình, **Then** thấy snapshot và trạng thái mới nhất.
+- **Given** Customer đã gửi yêu cầu hoa theo yêu cầu, **When** mở mục Theo dõi đơn hàng, **Then** yêu cầu đó xuất hiện cùng các đơn mua thông thường, có trạng thái, tạm tính và liên kết đến chi tiết yêu cầu.
+- **Given** history có nhiều loại mục, **When** Customer dùng bộ lọc, **Then** có thể xem tất cả, chỉ đơn mua hoặc chỉ yêu cầu hoa; trang tóm tắt số mục đang xử lý, hoàn thành và đã đóng.
 - **Given** Customer khác yêu cầu đơn đó, **When** Backend kiểm tra ownership, **Then** dữ liệu đơn không bị tiết lộ.
 
 ## 6. Trường hợp biên
@@ -101,6 +103,7 @@ Với tư cách Customer, tôi muốn xem đơn đã đặt để kiểm tra s�
 - **FR-ORD-004 [TARGET | FR-13]**: Customer xem danh sách đơn thuộc tài khoản mình.
 - **FR-ORD-005 [TARGET | FR-13]**: Customer xem chi tiết/snapshot/trạng thái mới nhất của đơn mình.
 - **FR-ORD-006 [TARGET | NFR-03]**: Retry checkout không tạo đơn trùng; cách idempotency được chốt trong plan.
+- **FR-ORD-007 [TARGET | FR-12]**: Customer có thể gửi ghi chú tùy chọn tối đa 500 ký tự; ghi chú được lưu trong Order và hiển thị ở chi tiết Customer/Admin. Ghi chú rỗng được chuẩn hóa thành chuỗi rỗng.
 
 ## 9. Yêu cầu phi chức năng
 
@@ -111,7 +114,7 @@ Với tư cách Customer, tôi muốn xem đơn đã đặt để kiểm tra s�
 ## 10. Thực thể chính
 
 - **Cart [AS-BUILT]:** user và item product/quantity.
-- **Order [AS-BUILT / ACCEPTED]:** model lưu user, snapshot item name/price/quantity, total amount, shippingAddress và status enum. Product edits trong tương lai không ghi ngược vào Order cũ.
+- **Order [AS-BUILT / ACCEPTED]:** model lưu user, snapshot item name/image/price/quantity, total amount, shippingAddress, customerNote tùy chọn và status enum. Product edits trong tương lai không ghi ngược vào Order cũ.
 - **Address contract [RESOLVED]:** lưu riêng người nhận, số điện thoại và địa
   chỉ giao hàng; schema hiện có cần cập nhật theo plan đã duyệt.
 - **Payment [OUT OF SCOPE]:** không tích hợp thanh toán hoặc COD trong feature
@@ -123,6 +126,7 @@ Với tư cách Customer, tôi muốn xem đơn đã đặt để kiểm tra s�
 - **SC-ORD-002 [TARGET]**: Cart có hoa `Unavailable`, giá invalid hoặc address sai không tạo đơn.
 - **SC-ORD-003 [TARGET]**: Catalog state đổi sau tạo không sửa Order snapshot.
 - **SC-ORD-004 [TARGET]**: Customer không thể đọc đơn của Customer khác.
+- **SC-ORD-005 [TARGET]**: Ghi chú hợp lệ được lưu cùng Order và hiển thị trong chi tiết đơn; ghi chú vượt 500 ký tự bị từ chối ở frontend/backend.
 
 ## 12. Giả định
 
@@ -130,7 +134,8 @@ Với tư cách Customer, tôi muốn xem đơn đã đặt để kiểm tra s�
 - **[TARGET]** Cart yêu cầu đăng nhập và checkout dùng cart server-side theo data model; cụ thể API cần plan xác nhận.
 - **[RESOLVED]** Payment/COD ngoài phạm vi; address gồm người nhận, số điện
   thoại, địa chỉ giao hàng; idempotency dùng key lưu trên Order; transaction
-  yêu cầu MongoDB replica set; cart giữ nguyên sau checkout.
+  yêu cầu MongoDB replica set; sản phẩm trong cart được xóa cùng transaction
+  sau khi checkout thành công.
 - **[DEPENDENCY]** Contract server-verifiable để phát hiện giá trong cart đã
   thay đổi do `feat-customer-cart` sở hữu.
 

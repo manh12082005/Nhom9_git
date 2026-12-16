@@ -78,6 +78,18 @@ const customFlowerRequestSchema = new mongoose.Schema(
                 message: "Yêu cầu phải có ít nhất một loại hoa."
             }
         },
+        subtotal: {
+            type: Number,
+            min: 0
+        },
+        serviceFee: {
+            type: Number,
+            min: 0
+        },
+        totalAmount: {
+            type: Number,
+            min: 0
+        },
         note: {
             type: String,
             default: "",
@@ -93,7 +105,7 @@ const customFlowerRequestSchema = new mongoose.Schema(
         },
         status: {
             type: String,
-            enum: ["PENDING", "CONFIRMED", "PREPARING", "SHIPPING", "COMPLETED", "REJECTED"],
+            enum: ["PENDING", "CONFIRMED", "PREPARING", "SHIPPING", "COMPLETED", "REJECTED", "CANCELLED"],
             default: "PENDING",
             index: true
         },

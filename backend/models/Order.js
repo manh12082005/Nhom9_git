@@ -18,6 +18,10 @@ const orderSchema = new mongoose.Schema(
                     type: String,
                     required: true
                 },
+                image: {
+                    type: String,
+                    default: ""
+                },
                 price: {
                     type: Number,
                     required: true
@@ -46,6 +50,16 @@ const orderSchema = new mongoose.Schema(
             type: String,
             required: true,
             trim: true
+        },
+        customerNote: {
+            type: String,
+            default: "",
+            trim: true,
+            maxlength: 500
+        },
+        preferredDate: {
+            type: Date,
+            default: null
         },
         idempotencyKey: {
             type: String,

@@ -4,13 +4,41 @@ import { useCart } from "../context/CartContext";
 import { fetchAccountProfile } from "../services/accountService";
 import { createOrder } from "../services/orderService";
 
+const getTodayDateValue = () => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
 const INITIAL_VALUES = {
   recipientName: "",
   recipientPhone: "",
   shippingAddress: "",
+  customerNote: "",
 };
 
 const formatPrice = (price) => `${Number(price).toLocaleString("vi-VN")} đ`;
+
+const validatePreferredDate = (value) => {
+  if (!value) return "Vui lòng chọn ngày muốn nhận hoa.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return "Ngày muốn nhận hoa không hợp lệ.";
+  }
+
+  const parsedDate = new Date(`${value}T00:00:00`);
+  const normalizedDate = Number.isNaN(parsedDate.getTime())
+    ? ""
+    : `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, "0")}-${String(parsedDate.getDate()).padStart(2, "0")}`;
+  if (normalizedDate !== value) {
+    return "Ngày muốn nhận hoa không hợp lệ.";
+  }
+  if (value < getTodayDateValue()) {
+    return "Ngày muốn nhận hoa không thể là ngày đã qua.";
+  }
+  return "";
+};
 
 const validateDeliveryDetails = (values) => {
   const errors = {};
@@ -26,6 +54,10 @@ const validateDeliveryDetails = (values) => {
   }
   if (shippingAddress.length < 5 || shippingAddress.length > 300) {
     errors.shippingAddress = "Địa chỉ phải có từ 5 đến 300 ký tự.";
+  }
+  const preferredDateError = validatePreferredDate(values.preferredDate);
+  if (preferredDateError) {
+    errors.preferredDate = preferredDateError;
   }
 
   return errors;
@@ -48,8 +80,12 @@ function CheckoutPage() {
     status,
     errorMessage,
     refreshCart,
+    clearCart,
   } = useCart();
-  const [values, setValues] = useState(INITIAL_VALUES);
+  const [values, setValues] = useState(() => ({
+    ...INITIAL_VALUES,
+    preferredDate: getTodayDateValue(),
+  }));
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [cartReloadError, setCartReloadError] = useState("");
@@ -67,6 +103,7 @@ function CheckoutPage() {
           return;
         }
         setValues((current) => ({
+          ...current,
           recipientName: current.recipientName || data.user.fullName || "",
           recipientPhone: current.recipientPhone || data.user.phone || "",
           shippingAddress: current.shippingAddress || data.user.address || "",
@@ -122,6 +159,8 @@ function CheckoutPage() {
       recipientName: values.recipientName.trim(),
       recipientPhone: values.recipientPhone.trim(),
       shippingAddress: values.shippingAddress.trim(),
+      customerNote: values.customerNote.trim(),
+      ...(values.preferredDate ? { preferredDate: values.preferredDate } : {}),
     };
     const payloadFingerprint = JSON.stringify(payload);
     if (idempotencyRequest.current?.payloadFingerprint !== payloadFingerprint) {
@@ -143,6 +182,7 @@ function CheckoutPage() {
 
     try {
       const order = await createOrder(payload, idempotencyRequest.current.key);
+      clearCart();
       setCreatedOrder(order);
     } catch (error) {
       const response = error?.response?.data;
@@ -207,7 +247,7 @@ function CheckoutPage() {
             Đơn hàng <strong>{createdOrder.id}</strong> đã được ghi nhận và đang
             chờ xác nhận.
           </p>
-          <p>Giỏ hàng của bạn vẫn được giữ nguyên sau khi đặt hàng.</p>
+          <p>Các sản phẩm đã đặt được xóa khỏi giỏ hàng.</p>
           <div className="order-actions">
             <Link className="primary-button" to={`/orders/${createdOrder.id}`}>
               Xem đơn hàng
@@ -298,6 +338,7 @@ function CheckoutPage() {
         <form
           className="order-form"
           onSubmit={handleSubmit}
+          noValidate
           aria-busy={isSubmitting}
         >
           <div className="order-field">
@@ -309,7 +350,6 @@ function CheckoutPage() {
               value={values.recipientName}
               minLength={2}
               maxLength={100}
-              required
               disabled={isSubmitting}
               aria-invalid={Boolean(fieldErrors.recipientName)}
               aria-describedby={
@@ -334,7 +374,6 @@ function CheckoutPage() {
               value={values.recipientPhone}
               minLength={8}
               maxLength={30}
-              required
               disabled={isSubmitting}
               aria-invalid={Boolean(fieldErrors.recipientPhone)}
               aria-describedby={
@@ -359,7 +398,6 @@ function CheckoutPage() {
               minLength={5}
               maxLength={300}
               rows={4}
-              required
               disabled={isSubmitting}
               aria-invalid={Boolean(fieldErrors.shippingAddress)}
               aria-describedby={
@@ -372,6 +410,45 @@ function CheckoutPage() {
                 {fieldErrors.shippingAddress}
               </p>
             ) : null}
+          </div>
+
+          <div className="order-field">
+            <label htmlFor="preferredDate">Ngày muốn nhận hoa</label>
+            <input
+              id="preferredDate"
+              name="preferredDate"
+              type="date"
+              value={values.preferredDate}
+              min={getTodayDateValue()}
+              disabled={isSubmitting}
+              aria-invalid={Boolean(fieldErrors.preferredDate)}
+              aria-describedby={
+                fieldErrors.preferredDate ? "preferredDate-error" : undefined
+              }
+              onChange={handleChange}
+            />
+            {fieldErrors.preferredDate ? (
+              <p id="preferredDate-error" className="order-field-error" role="status">
+                {fieldErrors.preferredDate}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="order-field">
+            <label htmlFor="customerNote">Ghi chú cho cửa hàng (không bắt buộc)</label>
+            <textarea
+              id="customerNote"
+              name="customerNote"
+              value={values.customerNote}
+              maxLength={500}
+              rows={4}
+              disabled={isSubmitting}
+              aria-describedby="customerNote-help"
+              onChange={handleChange}
+            />
+            <p id="customerNote-help" className="order-summary-note">
+              Tối đa 500 ký tự ({values.customerNote.length}/500).
+            </p>
           </div>
 
           <button

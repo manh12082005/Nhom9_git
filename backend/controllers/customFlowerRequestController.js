@@ -1,7 +1,7 @@
 const { sendSuccess, sendError } = require("../utils/apiResponse");
 const customFlowerRequestService = require("../services/customFlowerRequestService");
 
-const REQUEST_STATUSES = ["PENDING", "CONFIRMED", "PREPARING", "SHIPPING", "COMPLETED", "REJECTED"];
+const REQUEST_STATUSES = ["PENDING", "CONFIRMED", "PREPARING", "SHIPPING", "COMPLETED", "REJECTED", "CANCELLED"];
 
 const parsePagination = (query, { defaultLimit = 10, maxLimit = 100 } = {}) => {
     const pageValue = query.page;
@@ -88,6 +88,30 @@ const getMyRequestById = async (req, res, next) => {
     }
 };
 
+const cancelMyRequest = async (req, res, next) => {
+    try {
+        const request = await customFlowerRequestService.cancelMyRequest({
+            customerId: req.user.id,
+            requestId: req.params.id
+        });
+        return sendSuccess(res, 200, request);
+    } catch (error) {
+        return handleServiceError(res, next, error);
+    }
+};
+
+const confirmMyRequestReceived = async (req, res, next) => {
+    try {
+        const request = await customFlowerRequestService.confirmMyRequestReceived({
+            customerId: req.user.id,
+            requestId: req.params.id
+        });
+        return sendSuccess(res, 200, request);
+    } catch (error) {
+        return handleServiceError(res, next, error);
+    }
+};
+
 const getAdminRequests = async (req, res, next) => {
     if (req.query.search !== undefined && typeof req.query.search !== "string") {
         return sendError(res, 400, "Từ khóa tìm kiếm không hợp lệ.", "VALIDATION_ERROR");
@@ -145,6 +169,8 @@ const updateRequestStatus = async (req, res, next) => {
 };
 
 module.exports = {
+    cancelMyRequest,
+    confirmMyRequestReceived,
     createRequest,
     getAdminRequestById,
     getAdminRequests,

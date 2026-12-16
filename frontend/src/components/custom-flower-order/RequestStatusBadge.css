@@ -24,6 +24,7 @@
   color: var(--botanical, #53634d);
 }
 
-.custom-request-status--rejected {
+.custom-request-status--rejected,
+.custom-request-status--cancelled {
   color: var(--error, #a52d2d);
 }

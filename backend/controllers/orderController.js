@@ -3,7 +3,7 @@ const Order = require("../models/Order");
 const User = require("../models/User");
 const { sendSuccess, sendError } = require("../utils/apiResponse");
 
-const orderFields = "_id user items totalAmount shippingAddress status cancelledBy cancelledAt cancellationReason createdAt updatedAt";
+const orderFields = "_id user items totalAmount shippingAddress customerNote preferredDate status cancelledBy cancelledAt cancellationReason createdAt updatedAt";
 const nextStatus = {
     PENDING: "CONFIRMED",
     CONFIRMED: "SHIPPING",
@@ -132,7 +132,8 @@ const {
     OrderServiceError,
     createOrder,
     getOrderById,
-    getOrderHistory: getCustomerOrderHistory
+    getOrderHistory: getCustomerOrderHistory,
+    markOrderReceived
 } = require("../services/orderService");
 
 const handleOrderError = (res, error, action) => {
@@ -198,11 +199,21 @@ const getOrderDetail = async (req, res) => {
     }
 };
 
+const markCustomerOrderReceived = async (req, res) => {
+    try {
+        const order = await markOrderReceived(req.user.id, req.params.orderId);
+        return res.status(200).json(order);
+    } catch (error) {
+        return handleOrderError(res, error, "mark received");
+    }
+};
+
 module.exports = {
     getAdminOrders,
     getAdminOrder,
     updateOrderStatus,
     cancelCustomerOrder,
+    markCustomerOrderReceived,
     checkout,
     getOrderDetail,
     getOrderHistory

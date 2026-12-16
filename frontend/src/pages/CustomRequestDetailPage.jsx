@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import RequestStatusBadge from '../components/custom-flower-order/RequestStatusBadge'
+import CustomerRequestActions from '../components/custom-flower-order/CustomerRequestActions'
 import { getMyCustomFlowerRequest } from '../services/customFlowerRequestService'
 import { getProductImageUrl } from '../services/productService'
 import './CustomFlowerOrderPage.css'
@@ -74,23 +75,36 @@ export default function CustomRequestDetailPage() {
   }
 
   const totalQuantity = request.items.reduce((total, item) => total + item.quantity, 0)
-  const estimatedTotal = request.items.reduce(
+  const calculatedSubtotal = request.items.reduce(
     (total, item) => total + item.unitPrice * item.quantity,
     0,
   )
+  const subtotal = request.subtotal ?? calculatedSubtotal
+  const serviceFee = request.serviceFee ?? Math.round(subtotal * 0.2)
+  const totalAmount = request.totalAmount ?? subtotal + serviceFee
   const activeStep = timeline.findIndex(([status]) => status === request.status)
 
   return (
     <main className="custom-flower-page">
+      <nav className="custom-request-detail-toolbar" aria-label="Điều hướng yêu cầu">
+        <Link to="/custom-orders">← Danh sách yêu cầu</Link>
+      </nav>
       <header className="custom-flower-heading custom-request-detail-heading">
         <p className="custom-flower-eyebrow">Bloomify · Chi tiết yêu cầu</p>
         <h1>{request.requestCode}</h1>
-        <RequestStatusBadge status={request.status} />
-        <p>Gửi lúc {formatDate(request.createdAt)}</p>
+        <div className="custom-request-detail-meta">
+          <RequestStatusBadge status={request.status} />
+          <time dateTime={request.createdAt}>Gửi lúc {formatDate(request.createdAt)}</time>
+        </div>
       </header>
 
       <article className="custom-request-detail">
-        {request.status === 'REJECTED' ? (
+        {request.status === 'CANCELLED' ? (
+          <section className="custom-request-progress">
+            <h2>Yêu cầu đã được hủy</h2>
+            <p>Yêu cầu này đã được hủy theo xác nhận của bạn.</p>
+          </section>
+        ) : request.status === 'REJECTED' ? (
           <section className="custom-request-progress">
             <h2>Yêu cầu đã bị từ chối</h2>
             <p>{request.rejectionReason}</p>
@@ -101,8 +115,9 @@ export default function CustomRequestDetailPage() {
             <ol>
               {timeline.map(([status, label], index) => (
                 <li
-                  className={index <= activeStep ? 'is-complete' : ''}
+                  className={index < activeStep ? 'is-complete' : index === activeStep ? 'is-current' : ''}
                   key={status}
+                  aria-current={index === activeStep ? 'step' : undefined}
                 >
                   <span aria-hidden="true">{index < activeStep ? '✓' : index + 1}</span>
                   {label}
@@ -116,7 +131,7 @@ export default function CustomRequestDetailPage() {
           <h2>Thông tin người nhận</h2>
           <dl className="custom-request-information">
             <div><dt>Người nhận</dt><dd>{request.recipientName || 'Chưa cung cấp'}</dd></div>
-            <div><dt>Số điện thoại</dt><dd>{request.recipientPhone || 'Chưa cung cấp'}</dd></div>
+            <div><dt>Số điện thoại</dt><dd>{request.recipientPhone ? <a href={`tel:${request.recipientPhone}`}>{request.recipientPhone}</a> : 'Chưa cung cấp'}</dd></div>
             <div><dt>Địa chỉ</dt><dd>{request.shippingAddress || 'Chưa cung cấp'}</dd></div>
           </dl>
         </section>
@@ -140,31 +155,45 @@ export default function CustomRequestDetailPage() {
             ))}
           </ul>
           <p className="custom-request-total">
-            <span>{totalQuantity} cành · Tạm tính</span>
-            <strong>{formatMoney(estimatedTotal)}</strong>
+            <span>{totalQuantity} cành · Tiền hoa</span>
+            <strong>{formatMoney(subtotal)}</strong>
+          </p>
+          <p className="custom-request-total custom-request-fee">
+            <span>Phí thiết kế (20%)</span>
+            <strong>{formatMoney(serviceFee)}</strong>
+          </p>
+          <p className="custom-request-total custom-request-grand-total">
+            <span>Tổng tạm tính</span>
+            <strong>{formatMoney(totalAmount)}</strong>
           </p>
           <p className="custom-flower-price-note">Giá hiển thị là snapshot tại lúc gửi yêu cầu, chưa phải giá xác nhận cuối cùng.</p>
         </section>
 
         <section className="custom-request-progress">
           <h2>Thông tin bổ sung</h2>
-          <dl className="custom-request-information">
-            <div><dt>Ngày mong muốn</dt><dd>{formatDate(request.preferredDate)}</dd></div>
+          <div className="custom-request-additional">
             <div>
-              <dt>Ghi chú</dt>
-              <dd>{request.note || 'Không có ghi chú.'}</dd>
+              <span>Ngày mong muốn</span>
+              <strong>{formatDate(request.preferredDate)}</strong>
+            </div>
+            <div>
+              <span>Ghi chú</span>
+              <p>{request.note || 'Không có ghi chú.'}</p>
               {request.referenceImages?.length > 0 && (
                 <div className="custom-flower-reference-previews" aria-label="Ảnh tham khảo">
                   {request.referenceImages.map((image, index) => (
-                    <img key={`${index}-${image.length}`} src={image} alt={`Ảnh tham khảo ${index + 1}`} />
+                    <a key={`${index}-${image.length}`} href={image} target="_blank" rel="noreferrer" aria-label={`Mở ảnh tham khảo ${index + 1}`}>
+                      <img src={image} alt={`Ảnh tham khảo ${index + 1}`} />
+                    </a>
                   ))}
                 </div>
               )}
             </div>
-          </dl>
+          </div>
         </section>
       </article>
-      <Link className="custom-flower-back-link" to="/custom-orders">Về danh sách yêu cầu</Link>
+      <CustomerRequestActions request={request} onUpdated={setRequest} />
+      <Link className="custom-flower-back-link" to="/custom-orders">Trở về danh sách yêu cầu</Link>
     </main>
   )
 }
