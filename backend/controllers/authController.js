@@ -87,7 +87,9 @@ const parseDurationToMs = (duration, fallbackMs) => {
 
 const getCookieOptions = (isProduction) => ({
     httpOnly: true,
-    sameSite: "lax",
+    // The Vercel frontend and Render API use different sites by default.
+    // Cross-site session requests require SameSite=None and Secure.
+    sameSite: isProduction ? "none" : "lax",
     secure: isProduction,
     path: "/"
 });
