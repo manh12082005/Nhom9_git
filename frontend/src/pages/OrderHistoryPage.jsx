@@ -143,13 +143,15 @@ function OrderHistoryPage() {
       )}
 
       {trackingEntries.length === 0 ? (
-        <div className="state-panel">
+        <div className="state-panel order-empty-state">
           <h2>Chưa có đơn hàng hoặc yêu cầu hoa</h2>
           <p>Các đơn bạn mua và yêu cầu đặt hoa sẽ xuất hiện tại đây.</p>
-          <Link className="primary-button" to="/">
-            Khám phá hoa
-          </Link>
-          <Link to="/custom-flower-order">Đặt hoa theo yêu cầu</Link>
+          <div className="order-empty-actions">
+            <Link className="primary-button" to="/">
+              Khám phá hoa
+            </Link>
+            <Link to="/custom-flower-order">Đặt hoa theo yêu cầu</Link>
+          </div>
         </div>
       ) : (
         <>
