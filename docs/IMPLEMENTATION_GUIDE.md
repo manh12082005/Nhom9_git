@@ -64,7 +64,7 @@ Trình duyệt chạy ứng dụng React SPA được build bằng Vite. Các se
 - **Trang:** trang cửa hàng/khách hàng nằm trong `frontend/src/pages/`; màn hình quản trị nằm trong `frontend/src/pages/admin/`.
 - **State:** context xác thực, xác thực admin và giỏ hàng giữ state dùng chung; biểu mẫu và dữ liệu trang dùng hook cục bộ.
 - **API service:** `frontend/src/services/` bao các endpoint danh mục công khai, tài khoản/xác thực, giỏ hàng, đơn hàng, yêu cầu thiết kế, quản trị và AI.
-- **API clients:** `apiClient.js` creates versioned admin and unversioned Bearer clients. Customer endpoints create cookie-credential Axios clients. `VITE_API_URL` is the backend root; `VITE_API_BASE_URL` defaults to `/api/v1` and is stripped to a root only where custom request service needs it.
+- **Client API:** `apiClient.js` tạo client Bearer cho API admin có phiên bản và một số endpoint admin không phiên bản. Endpoint khách hàng dùng các client Axios gửi kèm cookie. `VITE_API_URL` là URL gốc backend; `VITE_API_BASE_URL` mặc định là `/api/v1` và được rút về URL gốc tại service yêu cầu thiết kế khi cần.
 - **Kiểm soát truy cập:** `ProtectedRoute` và `AdminRoute` hỗ trợ điều hướng giao diện. Middleware server vẫn là nơi quyết định quyền gọi API.
 
 ### 3.3 Kiến trúc backend
@@ -86,6 +86,7 @@ Luồng xử lý thường là **route → middleware → controller → service
 
 - **Google Identity Services:** frontend nhận credential; backend xác minh bằng `google-auth-library` và `GOOGLE_CLIENT_ID` đã cấu hình.
 - **Gemini API:** `GeminiFreeProvider` phía backend gửi ngữ cảnh chat bằng `GEMINI_API_KEY`. Nội dung response provider không được ghi log. Luồng chat hiện chưa bật công cụ tra cứu danh mục/đơn hàng.
+- **SMTP email:** `emailService.js` dùng Nodemailer và các biến `SMTP_*` để gửi OTP đăng ký và đặt lại mật khẩu. Không cấu hình SMTP thì hai luồng gửi OTP không hoạt động.
 - **MongoDB Atlas:** kết nối qua `MONGODB_URI`; môi trường phát triển có thể gặp khác biệt DNS/mạng khi đổi mạng, nên allow-list Atlas và DNS resolver tùy môi trường.
 - **Nhà cung cấp thanh toán/vận chuyển:** không tìm thấy trong source.
 
@@ -118,7 +119,7 @@ flowchart LR
 │   ├── middleware/             Role checks and AI request controls
 │   ├── middlewares/            Cookie/JWT auth and role middleware
 │   ├── migrations/             Category migration
-│   ├── models/                 Nine Mongoose models
+│   ├── models/                 Ten Mongoose models
 │   ├── routes/                 Legacy and /api/v1 routes
 │   ├── scripts/                Seed/migration commands
 │   ├── services/               Business services and AI provider adapter
@@ -266,6 +267,20 @@ Repository còn có tài liệu yêu cầu và kế hoạch trong `.sdd/`. Nội
 | `expiresAt` | Date | Required | Chỉ mục TTL. |
 | timestamps | Ngày giờ | Tự động | `createdAt`, `updatedAt`. |
 
+#### `otpcodes` (`OtpCode`)
+
+| Trường | Kiểu dữ liệu | Bắt buộc / mặc định | Kiểm tra / quan hệ / chỉ mục |
+|---|---|---|---|
+| `email` | Chuỗi | Bắt buộc | Chuẩn hóa chữ thường và loại khoảng trắng đầu/cuối. |
+| `purpose` | Chuỗi | Bắt buộc | Enum `REGISTER`, `RESET_PASSWORD`. |
+| `codeHash`, `codeSalt` | Chuỗi | Bắt buộc | Ẩn khỏi truy vấn mặc định; mã OTP không lưu dạng rõ. |
+| `attempts`, `maxAttempts` | Số | `0`, `5` | Theo dõi số lần nhập mã. |
+| `expiresAt` | Ngày giờ | Bắt buộc | OTP hết hạn sau 5 phút theo service. |
+| `consumedAt`, `invalidatedAt` | Ngày giờ | `null` | Đánh dấu mã đã dùng hoặc bị vô hiệu hóa. |
+| `actionTokenHash`, `actionTokenExpiresAt`, `actionTokenConsumedAt` | Chuỗi/ngày giờ | `null` | Lưu hash và vòng đời token một lần được cấp sau khi OTP hợp lệ. |
+| `cleanupAt` | Ngày giờ | Bắt buộc | Chỉ mục TTL xóa bản ghi sau thời hạn dọn dẹp. |
+| timestamps/indexes | Ngày giờ/chỉ mục | Tự động | Chỉ mục theo email/mục đích/thời gian; TTL trên `cleanupAt`; chỉ mục thưa trên hash token. |
+
 Không tìm thấy collection/model thanh toán.
 
 ### 5.3 Quan hệ giữa các thực thể
@@ -295,15 +310,15 @@ erDiagram
   CHAT_MESSAGE o|--o| CHAT_MESSAGE : phản_hồi_cho
 ```
 
-`AI_USAGE_COUNTER` is a standalone collection keyed by guest-session usage buckets; it has no direct reference to `CONVERSATION`. Order and request line-item fields are embedded snapshots; the diagram's product links do not imply that historical snapshot values are dynamically read from Product.
+`AI_USAGE_COUNTER` và `OtpCode` là các collection độc lập, không có quan hệ tham chiếu trực tiếp trong sơ đồ này. Order và yêu cầu thiết kế lưu dòng hàng dưới dạng snapshot; liên kết Product trên sơ đồ không có nghĩa snapshot lịch sử được đọc động từ Product.
 
 ### 5.5 Tính toàn vẹn dữ liệu
 
-- Chỉ mục duy nhất bảo vệ email, tên danh mục, Google ID (nếu có), giỏ thuộc người dùng, khóa idempotency của đơn hàng, mã yêu cầu, khóa nhóm AI và mã/thứ tự tin nhắn trong từng cuộc hội thoại.
+- Các chỉ mục bảo vệ email, tên danh mục, Google ID (nếu có), giỏ thuộc người dùng, khóa idempotency của đơn hàng, mã yêu cầu, khóa nhóm AI, thứ tự/ID tin nhắn theo hội thoại và truy vấn OTP theo email/mục đích/thời gian.
 - Transaction khi checkout và cập nhật có điều kiện theo trạng thái giúp giảm ghi trùng hoặc ghi dữ liệu cũ.
 - Service giới hạn dữ liệu theo khách hàng trong truy vấn tài khoản/giỏ/đơn/yêu cầu thiết kế.
 - Sản phẩm được xóa mềm để giữ nguyên tham chiếu lịch sử.
-- Bộ theo dõi TTL của MongoDB xóa bản ghi chat/bộ đếm hết hạn không đồng bộ, không đúng chính xác tại một thời điểm.
+- Bộ theo dõi TTL của MongoDB xóa bản ghi chat/bộ đếm/OTP hết hạn không đồng bộ, không đúng chính xác tại một thời điểm.
 - Chưa triển khai xóa dây chuyền theo quan hệ tham chiếu hoặc sổ cái thanh toán.
 
 ## 6. Cấu hình môi trường
@@ -326,11 +341,16 @@ Dùng `backend/.env.example` làm mẫu. Các giá trị secret để trống tr
 | `GOOGLE_CLIENT_ID` | Chỉ bắt buộc khi dùng Google | Để trống | Audience token mà server mong đợi. Đây là mã định danh client, không phải secret riêng tư. |
 | `GEMINI_API_KEY` | Chỉ bắt buộc khi dùng AI | Để trống | Secret truy cập Gemini; chỉ lưu ở backend. |
 | `AI_CHAT_MAX_REQUESTS_PER_DAY` | Không | 20 | Có thể giảm giới hạn số request AI mỗi ngày. |
-| `AI_CHAT_MAX_REQUESTS_PER_MINUTE` | Không | Tối đa cứng 4; file mẫu đặt 2 | Có thể giảm giới hạn request AI mỗi phút; middleware theo phiên còn bắt buộc cách nhau ít nhất 10 giây. |
+| `AI_CHAT_MAX_REQUESTS_PER_MINUTE` | Không | 4 | Có thể giảm giới hạn request AI mỗi phút; middleware theo phiên còn bắt buộc cách nhau ít nhất 10 giây. |
 | `AI_CHAT_MAX_TOKENS_PER_MINUTE` | Không | 12.000 | Có thể giảm ngân sách token ước tính mỗi phút. |
 | `AI_CHAT_MAX_OUTPUT_TOKENS` | Không | 384 | Có thể giảm số token đầu ra tối đa từ provider. |
+| `SMTP_HOST` | Không; cần khi gửi OTP | `smtp.gmail.com` | Máy chủ SMTP dùng để gửi mã OTP xác minh đăng ký và đặt lại mật khẩu. |
+| `SMTP_PORT` | Không; cần khi gửi OTP | `465` | Cổng SMTP; cổng 465 thường dùng TLS bảo mật ngay từ đầu. |
+| `SMTP_SECURE` | Không | Tự suy ra theo cổng; `true` với 465 | Bật TLS bảo mật ngay từ đầu khi kết nối SMTP. |
+| `SMTP_USER`, `SMTP_PASS` | Cần khi gửi OTP | Không có | Tài khoản và mật khẩu SMTP; với Gmail dùng mật khẩu ứng dụng. |
+| `SMTP_FROM` | Không | Địa chỉ `SMTP_USER` | Tên/địa chỉ người gửi hiển thị trong email OTP. |
 
-Service giới hạn các giá trị AI tùy chọn theo mức tối đa cố định trong code. Các biến `AI_CHAT_MAX_*` có trong file example hiện tại; nếu không khai báo trong `.env` của lập trình viên thì dùng giá trị mặc định trong code.
+Service giới hạn các giá trị AI tùy chọn theo mức tối đa cố định trong code. Các biến `AI_CHAT_MAX_*` được hỗ trợ nhưng hiện không có trong `backend/.env.example`; nếu không khai báo trong `backend/.env`, hệ thống dùng giới hạn mặc định nêu trong bảng. SMTP được dùng bởi các luồng OTP đăng ký và đặt lại mật khẩu; thiếu `SMTP_USER` hoặc `SMTP_PASS` khiến thao tác gửi mã thất bại.
 
 ### 6.2 Biến môi trường frontend
 
@@ -357,7 +377,7 @@ Copy-Item backend/.env.example backend/.env
 Copy-Item frontend/.env.example frontend/.env
 ```
 
-Điền `MONGODB_URI` và `JWT_SECRET` ngẫu nhiên dài tối thiểu 32 byte trong `backend/.env`. Chỉ cấu hình Google ID khớp nhau nếu bật đăng nhập Google. Chỉ đặt `GEMINI_API_KEY` trong env backend. `.env` frontend chỉ chứa URL/định danh công khai. Bộ nạp env backend tìm `backend/.env` bất kể thư mục hiện tại của shell; Vite đọc `frontend/.env` từ thư mục gốc frontend.
+Điền `MONGODB_URI` và `JWT_SECRET` ngẫu nhiên dài tối thiểu 32 byte trong `backend/.env`. Chỉ cấu hình Google ID khớp nhau nếu bật đăng nhập Google. Chỉ đặt `GEMINI_API_KEY` trong env backend. Để gửi OTP đăng ký/đặt lại mật khẩu, điền `SMTP_USER` và `SMTP_PASS`; nếu địa chỉ `SMTP_FROM` khác `SMTP_USER`, nhà cung cấp cần cho phép địa chỉ đó làm alias. `.env` frontend chỉ chứa URL/định danh công khai. Bộ nạp env backend tìm `backend/.env` bất kể thư mục hiện tại của shell; Vite đọc `frontend/.env` từ thư mục gốc frontend.
 
 ### 6.4 Lưu ý bảo mật
 
@@ -463,6 +483,8 @@ Xử lý đăng ký/đăng nhập/phiên nằm trong `authRoutes.js` và `authCo
 
 `User` băm mật khẩu khi lưu thay đổi bằng bcryptjs cost 10. Phiên cookie mặc định hết hạn sau 7 ngày với khách hàng và 8 giờ với admin. Cookie có thuộc tính `HttpOnly`, `SameSite=Lax`, path `/` và `Secure` khi `NODE_ENV=production`. Endpoint đăng nhập versioned cấp JWT HS256, thời hạn lấy từ `JWT_EXPIRES_IN` (mặc định 8 giờ); API client admin đính kèm token Bearer lấy từ session storage. Route guard trình duyệt chỉ hỗ trợ trải nghiệm; middleware vai trò backend mới là ranh giới bảo mật.
 
+Đăng ký cần OTP email đã xác minh: OTP gồm 6 chữ số, hết hạn sau 5 phút, giới hạn 5 lần nhập sai, cách nhau tối thiểu 60 giây giữa các lần gửi và tối đa 5 lần gửi mỗi giờ cho cùng email/mục đích. OTP được lưu dưới dạng hash; xác minh thành công cấp token dùng một lần có hiệu lực 10 phút. Luồng quên mật khẩu dùng OTP và token tương tự. Email được gửi qua Nodemailer/SMTP bằng `SMTP_*`.
+
 ### 8.2 Danh mục và quản lý sản phẩm
 
 Logic danh mục công khai được triển khai trong `publicCatalogController` và `services/productService.js`. Service lọc trạng thái sản phẩm và cây danh mục đang hoạt động, escape biểu thức chính quy, áp dụng bộ lọc loại/nổi bật/danh mục/tìm kiếm, sắp xếp và phân trang. Giao diện danh mục công khai gửi `q`, `categoryId`, `sort` và `page`; API còn hỗ trợ lọc loại và sản phẩm nổi bật.
@@ -503,14 +525,14 @@ Các thao tác gần với CRUD cho sản phẩm/danh mục quản trị nằm t
 
 ### 9.1 Tổng quan API
 
-URL gốc backend mặc định là `http://localhost:5000`. Máy chủ cung cấp cả nhóm endpoint không phiên bản `/api/*` và nhóm có phiên bản `/api/v1/*`. Có **54 endpoint được khai báo trong router**, ngoài ra còn có handler trạng thái/chào mừng `GET /`. Nhóm `admin` có phiên bản dùng cấu trúc phản hồi `sendSuccess`/`sendError`. Route cũ có thể trả về DTO thô hoặc đối tượng thông báo. CORS cho phép các origin trong `CLIENT_URL`; request ghi có header Origin cũng được kiểm tra bởi `verifyOrigin`.
+URL gốc backend mặc định là `http://localhost:5000`. Máy chủ cung cấp cả nhóm endpoint không phiên bản `/api/*` và nhóm có phiên bản `/api/v1/*`. Có **59 endpoint được khai báo trong router**, ngoài ra còn có handler trạng thái/chào mừng `GET /`. Nhóm `admin` có phiên bản dùng cấu trúc phản hồi `sendSuccess`/`sendError`. Route cũ có thể trả về DTO thô hoặc đối tượng thông báo. CORS cho phép các origin trong `CLIENT_URL`; request ghi có header Origin cũng được kiểm tra bởi `verifyOrigin`.
 
 ### 9.2 Quy ước xác thực
 
-- **Cookie auth:** `bloomify_token`; frontend uses `withCredentials`. Required for `/api/account`, `/api/cart`, `/api/orders`, `/api/custom-flower-requests` customer routes, and admin custom request routes when called through cookie middleware.
+- **Xác thực bằng cookie:** `bloomify_token`; frontend gửi cookie kèm request. Dùng cho `/api/account`, `/api/cart`, `/api/orders` và các route yêu cầu thiết kế dành cho khách hàng.
 - **Bearer auth:** `Authorization: Bearer <JWT>`; used by `/api/v1/admin/*` and its matching admin UI client.
-- **Guest AI:** separate `bloomify_ai_session` cookie; no customer login required.
-- **Public:** catalog/category GETs and root health handler.
+- **Chat AI khách:** cookie `bloomify_ai_session` riêng; không cần đăng nhập tài khoản khách hàng.
+- **Công khai:** các GET danh mục/sản phẩm và endpoint trạng thái gốc.
 
 ### 9.3 Danh sách endpoint
 
@@ -533,6 +555,11 @@ Phần lớn request body có định dạng JSON. `sendSuccess` means `{success
 | Phương thức / endpoint | Quyền truy cập | Tham số / query / body | Phản hồi thành công | Kiểm tra / lỗi | Tệp triển khai |
 |---|---|---|---|---|---|
 | `POST /api/auth/register` | Public | `{fullName,email,phone?,password}` | 201 `{message,user}`; role assigned CUSTOMER. | 400 invalid fields; 409 email exists; 500 internal. Password 8–64 chars, ≤72 UTF-8 bytes. | `authController.register`, `User` |
+| `POST /api/auth/register/send-otp` | Công khai | `{email}` | 200 kèm thông báo đã gửi OTP. | 400 email sai định dạng; 409 email đã đăng ký; 429 vượt giới hạn gửi; 500 lỗi SMTP/cấu hình. | `authController`, `otpService`, `emailService` |
+| `POST /api/auth/register/verify-otp` | Công khai | `{email,otp}` | 200 kèm thông báo xác minh và `verificationToken` dùng một lần (hiệu lực 10 phút). | 400 OTP sai/hết hạn; 429 vượt số lần thử; 500 lỗi nội bộ. | `authController`, `otpService` |
+| `POST /api/auth/forgot-password/send-otp` | Công khai | `{email}` | 200 với thông báo chung, không tiết lộ email có tài khoản hay không. | 400 email sai định dạng; 429 vượt giới hạn gửi; 500 lỗi SMTP/cấu hình. | `authController`, `otpService`, `emailService` |
+| `POST /api/auth/forgot-password/verify-otp` | Công khai | `{email,otp}` | 200 kèm thông báo xác minh và `resetToken` dùng một lần (hiệu lực 10 phút). | 400 OTP sai/hết hạn; 429 vượt số lần thử; 500 lỗi nội bộ. | `authController`, `otpService` |
+| `POST /api/auth/forgot-password/reset` | Công khai | `{email,resetToken,newPassword}` | 200 kèm thông báo đặt lại mật khẩu thành công. | 400 mật khẩu/token sai; 401 token sai/hết hạn; 500 lỗi nội bộ. | `authController`, `otpService` |
 | `POST /api/auth/login` | Public | `{email,password}` | 200 `{message,user}` and sets `bloomify_token` cookie. | 400 missing/invalid email; 401 invalid credentials; 403 unavailable account; 500 internal/config. | `authController.login` |
 | `POST /api/auth/google` | Public | `{credential,mode?}` | 200/201 `{message,user}` and sets cookie. | 401 invalid credential; 4xx account conflict; 500 Google config/network error. | `authController.loginWithGoogle`, `googleAuthService` |
 | `POST /api/auth/logout` | Public/session optional | No required body. | 200 `{message}` and clears auth cookie. | Normally 200. | `authController.logout` |
@@ -565,9 +592,9 @@ Phần lớn request body có định dạng JSON. `sendSuccess` means `{success
 | `POST /api/custom-flower-requests` | Cookie + CUSTOMER | `{items:[{productId,quantity}],recipientName,recipientPhone,shippingAddress,note?,referenceImages?,preferredDate?}`. | 201 standard envelope containing request DTO/code. | 400 validation; 401/403; 404 unavailable product; 500. | `customFlowerRequestController`, `customFlowerRequestService` |
 | `GET /api/custom-flower-requests/my-requests` | Cookie + CUSTOMER | Query `page`, `limit`. | 200 standard envelope with own requests and pagination. | 400 invalid paging; 401/403; 500. | `customFlowerRequestController`, service |
 | `GET /api/custom-flower-requests/my-requests/:id` | Cookie + CUSTOMER | Path request ID. | 200 standard envelope with owned request DTO. | 400 invalid ID; 404 missing/not owned; 401/403. | `customFlowerRequestController`, service |
-| `GET /api/admin/custom-flower-requests` | Cookie auth + ADMIN | Query `search`, `status`, `page`, `limit`. | 200 standard envelope with request list/pagination. | 400 invalid status/search/paging; 401/403; 500. | `adminCustomFlowerRequestRoutes`, controller/service |
-| `GET /api/admin/custom-flower-requests/:id` | Cookie auth + ADMIN | Path request ID. | 200 standard envelope with request/customer DTO. | 400 invalid ID; 404 missing; 401/403. | `customFlowerRequestController` |
-| `PATCH /api/admin/custom-flower-requests/:id/status` | Cookie auth + ADMIN | `{status,rejectionReason?}`. | 200 standard envelope with updated request. | 400 invalid status/body/reason; 404 missing; 409 transition/stale request; 401/403. | `customFlowerRequestController`, service |
+| `GET /api/admin/custom-flower-requests` | Bearer JWT + ADMIN | Query `search`, `status`, `page`, `limit`. | 200 envelope chuẩn với danh sách yêu cầu và phân trang. | 400 trạng thái/tìm kiếm/phân trang sai; 401/403; 500. | `adminCustomFlowerRequestRoutes`, controller/service |
+| `GET /api/admin/custom-flower-requests/:id` | Bearer JWT + ADMIN | ID yêu cầu trong path. | 200 envelope chuẩn với DTO yêu cầu/khách hàng. | 400 ID sai; 404 không tìm thấy; 401/403. | `customFlowerRequestController` |
+| `PATCH /api/admin/custom-flower-requests/:id/status` | Bearer JWT + ADMIN | `{status,rejectionReason?}`. | 200 envelope chuẩn với yêu cầu đã cập nhật. | 400 trạng thái/body/lý do sai; 404 không tìm thấy; 409 chuyển trạng thái/xung đột dữ liệu cũ; 401/403. | `customFlowerRequestController`, service |
 
 #### Chat AI dành cho khách
 

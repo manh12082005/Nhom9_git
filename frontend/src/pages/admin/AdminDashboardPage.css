@@ -20,3 +20,78 @@
 .revenue-report-section {
   margin-top: 24px;
 }
+
+.order-notifications {
+  margin-bottom: 18px;
+}
+
+.order-notifications-count {
+  margin: -4px 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.order-notification-list {
+  border-bottom: 1px solid var(--line);
+}
+
+.order-notification {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--body);
+  text-decoration: none;
+}
+
+.order-notification:hover {
+  background: var(--soft);
+}
+
+.order-notification-details {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.order-notification-details strong {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.order-notification-details small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.order-notification-total {
+  flex: none;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.order-notifications-empty {
+  margin: 0;
+  padding: 16px 0 2px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 720px) {
+  .order-notification {
+    gap: 10px;
+    padding-inline: 8px;
+  }
+
+  .order-notification-total {
+    font-size: 11px;
+  }
+}

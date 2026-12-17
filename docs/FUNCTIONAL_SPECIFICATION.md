@@ -46,6 +46,7 @@ Dự án cung cấp một ứng dụng web thống nhất để giới thiệu s
 
 - Trang chủ công khai, danh mục sản phẩm, điều hướng danh mục, tìm kiếm, sắp xếp, lọc, phân trang và trang chi tiết sản phẩm.
 - Khách hàng đăng ký, đăng nhập bằng mật khẩu hoặc tùy chọn Google, đăng xuất, cập nhật hồ sơ và đổi mật khẩu.
+- Xác minh email khi đăng ký và đặt lại mật khẩu bằng OTP gửi qua SMTP.
 - Khách hàng quản lý giỏ, xác nhận lại giá, checkout, xem lịch sử/chi tiết đơn và hủy đơn khi đủ điều kiện.
 - Gửi yêu cầu thiết kế hoa, xem lịch sử/chi tiết yêu cầu và để quản trị viên xử lý trạng thái.
 - Bảng điều khiển quản trị, quản lý sản phẩm/danh mục, trạng thái khách hàng, xử lý đơn hàng và báo cáo doanh thu.
@@ -95,7 +96,7 @@ Dự án cung cấp một ứng dụng web thống nhất để giới thiệu s
 | Quản lý danh mục/sản phẩm | Không | Không | Có |
 | Xem/quản lý trạng thái tài khoản khách hàng | Không | Không | Có, chỉ áp dụng tài khoản khách hàng |
 | Bảng điều khiển/báo cáo doanh thu | Không | Không | Có |
-| Use AI chat | Guest-scoped | Guest-scoped; authentication is not required by AI API | Guest-scoped; authentication is not required by AI API |
+| Dùng chat AI | Theo phiên khách | Theo phiên khách; API AI không yêu cầu đăng nhập | Theo phiên khách; API AI không yêu cầu đăng nhập |
 
 ## 4. Yêu cầu chức năng
 
@@ -157,17 +158,17 @@ Mức ưu tiên dùng để đánh giá nghiệp vụ, không phải tiến đ�
 | Thuộc tính | Mô tả |
 |---|---|
 | Mã yêu cầu | FR-04 |
-| Tên yêu cầu | Register customer |
-| Description | Khách có thể tạo tài khoản khách hàng. Hệ thống luôn gán vai trò `CUSTOMER`; client không thể tự chọn `ADMIN`. Model User băm mật khẩu trước khi lưu. |
+| Tên yêu cầu | Đăng ký tài khoản khách hàng |
+| Description | Khách nhập thông tin tài khoản, xác minh email bằng OTP rồi mới hoàn tất đăng ký. Hệ thống luôn gán vai trò `CUSTOMER`; client không thể tự chọn `ADMIN`. Model User băm mật khẩu trước khi lưu. |
 | Tác nhân | Guest |
-| Điều kiện tiên quyết | Email is not already registered. |
-| Đầu vào | `fullName`, `email`, optional `phone`, `password`. |
-| Xử lý | Frontend validates form values; backend normalizes email, validates the payload, checks uniqueness, creates the user, and hashes password with bcryptjs cost 10. |
-| Đầu ra | HTTP 201 and user-facing registration result; user is directed to sign in. |
-| Kiểm tra hợp lệ | Email format; non-empty full name; optional phone 8–30 chars; password 8–64 Unicode chars and at most 72 UTF-8 bytes. |
-| Xử lý lỗi | HTTP 400 validation; HTTP 409 duplicate email; HTTP 500 unexpected failure. |
+| Điều kiện tiên quyết | Email chưa được đăng ký; dịch vụ SMTP được cấu hình để gửi OTP. |
+| Đầu vào | `fullName`, `email`, `phone` tùy chọn, `password`, OTP và `verificationToken`. |
+| Xử lý | Frontend kiểm tra dữ liệu; backend chuẩn hóa email, gửi OTP, xác minh OTP rồi cấp token dùng một lần. Khi hoàn tất đăng ký, backend kiểm tra token, email duy nhất và dữ liệu, sau đó tạo user với mật khẩu bcryptjs cost 10. |
+| Đầu ra | HTTP 201 và thông báo đăng ký thành công; giao diện hướng người dùng đến trang đăng nhập. |
+| Kiểm tra hợp lệ | Email đúng định dạng; họ tên không rỗng; số điện thoại tùy chọn dài 8–30 ký tự; mật khẩu dài 8–64 ký tự Unicode và tối đa 72 byte UTF-8; OTP gồm 6 chữ số. |
+| Xử lý lỗi | HTTP 400 dữ liệu/OTP không hợp lệ; HTTP 409 email trùng; HTTP 429 vượt hạn mức OTP; HTTP 500 lỗi SMTP hoặc lỗi ngoài dự kiến. |
 | Mức ưu tiên | High |
-| Trạng thái triển khai | Đã triển khai in UI/API/database source; E2E UNVERIFIED. |
+| Trạng thái triển khai | Đã triển khai trong UI/API/database; luồng E2E và gửi SMTP thật chưa xác minh. |
 
 ### FR-05 — Đăng nhập, khôi phục phiên và đăng xuất
 
@@ -424,6 +425,22 @@ Mức ưu tiên dùng để đánh giá nghiệp vụ, không phải tiến đ�
 | Mức ưu tiên | Medium |
 | Trạng thái triển khai | Đã triển khai in source; accessibility/responsive behavior across devices UNVERIFIED. |
 
+### FR-20 — Xác minh email và đặt lại mật khẩu bằng OTP
+
+| Thuộc tính | Mô tả |
+|---|---|
+| Mã yêu cầu | FR-20 |
+| Tên yêu cầu | Xác minh email đăng ký và khôi phục mật khẩu bằng OTP |
+| Mô tả | Khách có thể yêu cầu mã OTP qua email để xác minh đăng ký hoặc đặt lại mật khẩu. OTP có 6 chữ số, hết hạn sau 5 phút; xác minh thành công cấp token dùng một lần có hiệu lực 10 phút. OTP chỉ lưu dạng hash. |
+| Tác nhân | Khách chưa đăng nhập |
+| Điều kiện tiên quyết | Backend và MongoDB hoạt động; SMTP có `SMTP_USER` và `SMTP_PASS` hợp lệ để gửi thư. |
+| Đầu vào | Email, OTP; khi đặt lại mật khẩu còn cần token xác minh và mật khẩu mới. |
+| Xử lý | Backend giới hạn gửi lại tối thiểu 60 giây và tối đa 5 lần mỗi giờ theo email/mục đích; giới hạn tối đa 5 lần nhập sai cho mỗi OTP. Token xác minh được tiêu thụ một lần khi hoàn tất đăng ký/đặt lại mật khẩu. |
+| Đầu ra | Thông báo gửi/xác minh OTP hoặc kết quả đặt lại mật khẩu. Với yêu cầu OTP đặt lại mật khẩu, phản hồi gửi không tiết lộ email có tồn tại hay không. |
+| Xử lý lỗi | Trả lỗi phù hợp với email/OTP/token/mật khẩu không hợp lệ, hết hạn hoặc vượt hạn mức; lỗi SMTP được báo an toàn. |
+| Mức ưu tiên | Cao |
+| Trạng thái triển khai | Đã triển khai trong giao diện/API/model; gửi email với tài khoản SMTP thật chưa được xác minh. |
+
 ## 5. Đặc tả ca sử dụng
 
 ### 5.1 Tổng quan ca sử dụng
@@ -439,6 +456,7 @@ Mức ưu tiên dùng để đánh giá nghiệp vụ, không phải tiến đ�
 | UC-07 Gửi yêu cầu thiết kế | Khách hàng | Ghi nhận yêu cầu thiết kế ở trạng thái `PENDING`. |
 | UC-08 Sử dụng khu vực quản trị | Quản trị viên | Quản lý danh mục, khách hàng, đơn hàng, yêu cầu và số liệu. |
 | UC-09 Trò chuyện với AI | Khách | Tạo và tiếp tục hội thoại gắn với phiên khách. |
+| UC-10 Xác minh email/đặt lại mật khẩu | Khách | Xác minh email đăng ký hoặc đặt mật khẩu mới bằng OTP email. |
 
 ### 5.2 Sơ đồ ca sử dụng
 
@@ -449,6 +467,7 @@ flowchart LR
   Admin([Quản trị viên])
   Browse[Xem/tìm sản phẩm]
   Register[Đăng ký/đăng nhập]
+  Password[Quên/đặt lại mật khẩu]
   Cart[Quản lý giỏ và checkout]
   Orders[Theo dõi/hủy đơn của mình]
   Custom[Gửi/theo dõi yêu cầu thiết kế]
@@ -459,6 +478,7 @@ flowchart LR
   Reports[Xem bảng điều khiển/doanh thu]
   Guest --> Browse
   Guest --> Register
+  Guest --> Password
   Guest --> Chat
   Customer --> Browse
   Customer --> Cart
@@ -478,10 +498,10 @@ flowchart LR
 - **Tác nhân chính:** Khách. **Tác nhân hỗ trợ:** MongoDB.
 - **Điều kiện tiên quyết:** Truy cập được trang đăng ký; database hoạt động.
 - **Sự kiện kích hoạt:** Khách gửi biểu mẫu đăng ký.
-- **Luồng thành công chính:** (1) Khách nhập tên, email, số điện thoại tùy chọn và mật khẩu. (2) Frontend kiểm tra dữ liệu. (3) Backend chuẩn hóa email và kiểm tra lại. (4) Backend kiểm tra email duy nhất, băm mật khẩu và tạo tài khoản `CUSTOMER`. (5) Giao diện báo thành công và dẫn đến trang đăng nhập.
-- **Luồng thay thế:** Email trùng hiển thị lỗi tại trường tương ứng; dữ liệu sai hiển thị thông báo kiểm tra hợp lệ.
-- **Luồng ngoại lệ:** Lỗi database trả về lỗi nội bộ chung.
-- **Điều kiện sau khi hoàn tất:** Document khách hàng được lưu với mật khẩu đã băm; không thể yêu cầu vai trò đặc quyền khi đăng ký.
+- **Luồng thành công chính:** (1) Khách nhập email và yêu cầu OTP. (2) Backend gửi mã qua SMTP; khách nhập OTP để xác minh. (3) Backend cấp `verificationToken` dùng một lần. (4) Khách gửi họ tên, email, số điện thoại tùy chọn, mật khẩu và token. (5) Backend kiểm tra lại dữ liệu, tiêu thụ token, băm mật khẩu và tạo tài khoản `CUSTOMER`. (6) Giao diện báo thành công và dẫn đến trang đăng nhập.
+- **Luồng thay thế:** Email đã đăng ký hiển thị lỗi; dữ liệu sai hiển thị lỗi validation; OTP sai/hết hạn cần gửi mã mới sau thời gian chờ.
+- **Luồng ngoại lệ:** OTP chưa xác minh hoặc token thiếu/hết hạn/đã dùng thì không tạo tài khoản; lỗi SMTP/database trả lỗi an toàn.
+- **Điều kiện sau khi hoàn tất:** Document khách hàng được lưu với email đã xác minh và mật khẩu đã băm; không thể yêu cầu vai trò đặc quyền khi đăng ký.
 
 #### UC-02 — Đăng nhập và đăng xuất
 
@@ -563,6 +583,16 @@ flowchart LR
 - **Luồng ngoại lệ:** Phiên khác không thể truy cập hội thoại; xung đột đang xử lý/idempotency được trả về.
 - **Điều kiện sau khi hoàn tất:** Hội thoại thuộc phiên khách và không kết nối với danh mục, đơn hàng hoặc hệ thống nhắn tin cửa hàng.
 
+#### UC-10 — Xác minh email và đặt lại mật khẩu
+
+- **Tác nhân chính:** Khách. **Hệ thống hỗ trợ:** MongoDB và dịch vụ SMTP.
+- **Điều kiện tiên quyết:** Backend/database hoạt động; SMTP được cấu hình để gửi email.
+- **Sự kiện kích hoạt:** Khách yêu cầu xác minh email đăng ký hoặc đặt lại mật khẩu.
+- **Luồng thành công chính:** (1) Khách nhập email. (2) Backend kiểm tra email và hạn mức gửi, tạo OTP 6 chữ số rồi gửi qua SMTP. (3) Khách nhập OTP; backend kiểm tra mã, thời hạn và số lần thử. (4) Backend cấp token một lần trong 10 phút. (5) Với đăng ký, token được gửi kèm biểu mẫu hoàn tất; với đặt lại mật khẩu, token được dùng để đặt mật khẩu mới.
+- **Luồng thay thế:** Email đã đăng ký không thể yêu cầu OTP đăng ký; yêu cầu đặt lại mật khẩu luôn dùng thông báo chung để không tiết lộ email có tài khoản hay không.
+- **Luồng ngoại lệ:** OTP hết hạn/sai, vượt số lần thử hoặc hạn mức gửi, SMTP không khả dụng, token hết hạn/đã dùng thì thao tác bị từ chối an toàn.
+- **Điều kiện sau khi hoàn tất:** Email đăng ký được đánh dấu xác minh hoặc mật khẩu khách hàng được cập nhật; OTP/token không thể tái sử dụng.
+
 ## 6. Quy tắc nghiệp vụ
 
 | Mã | Tên quy tắc | Mô tả | Phân hệ | Nơi thực thi | Trạng thái |
@@ -587,6 +617,11 @@ flowchart LR
 | BR-18 | Quyền riêng tư/khẳng định của AI | Request AI từ chối PII phát hiện được, giới hạn độ dài/ngữ cảnh và cấm chatbot tuyên bố đã tra cứu/đặt hàng/liên hệ. | AI | `aiPrivacy`, `aiChatService` | Đã xác nhận trong code; hành vi nhà cung cấp E2E chưa xác minh |
 | BR-19 | Hết hạn dữ liệu AI | Cookie phiên khách và hội thoại/tin nhắn lưu khoảng 30 ngày; Mongo TTL dọn bất đồng bộ. | AI | Middleware phiên và TTL index schema | Đã xác nhận/cấu hình |
 | BR-20 | Ý nghĩa doanh thu | Dashboard đếm đơn hoàn tất và cộng snapshot giá yêu cầu thiết kế hoàn tất; đây không phải bằng chứng đã thu tiền. | Báo cáo | Tổng hợp dashboard | Đã xác nhận; cần xác nhận cách hiểu kế toán |
+| BR-21 | Xác minh email đăng ký | Chỉ tạo tài khoản khách sau khi email được xác minh bằng OTP và token xác minh còn hiệu lực/chưa dùng. | Xác thực | `otpService`, `authController.register` | Đã xác nhận/triển khai |
+| BR-22 | Vòng đời OTP | OTP có 6 chữ số, hiệu lực 5 phút, tối đa 5 lần nhập; mã được lưu dưới dạng hash. | Xác thực | `otpService`, model `OtpCode` | Đã xác nhận/triển khai |
+| BR-23 | Giới hạn gửi OTP | Chờ ít nhất 60 giây giữa hai lần gửi và tối đa 5 lần gửi mỗi giờ theo email/mục đích. | Xác thực | `otpService` | Đã xác nhận/triển khai |
+| BR-24 | Token xác minh một lần | OTP hợp lệ cấp token một lần có hiệu lực 10 phút; token bị tiêu thụ khi dùng để hoàn tất thao tác. | Xác thực | `otpService`, model `OtpCode` | Đã xác nhận/triển khai |
+| BR-25 | Quyền riêng tư đặt lại mật khẩu | Endpoint gửi OTP đặt lại mật khẩu không tiết lộ email có tài khoản hay không. | Xác thực | `otpService` | Đã xác nhận/triển khai |
 
 ## 7. Luồng xử lý hệ thống
 
@@ -595,17 +630,23 @@ flowchart LR
 ```mermaid
 flowchart TD
   A[Khách mở trang đăng ký/đăng nhập] --> B{Thao tác}
-  B -->|Đăng ký| C[Frontend kiểm tra dữ liệu]
-  C --> D[POST /api/auth/register]
-  D --> E[Backend kiểm tra dữ liệu và email duy nhất]
-  E --> F[Băm mật khẩu và lưu vai trò CUSTOMER]
-  F --> G[Thông báo kết quả đăng ký]
+  B -->|Đăng ký| C[POST /api/auth/register/send-otp]
+  C --> D[Nhận OTP qua email]
+  D --> E[POST /api/auth/register/verify-otp]
+  E --> F[Nhận verificationToken]
+  F --> G[POST /api/auth/register kèm verificationToken]
+  G --> H[Kiểm tra token, băm mật khẩu và tạo CUSTOMER]
+  H --> I[Thông báo kết quả đăng ký]
   B -->|Khách hàng đăng nhập| H[POST /api/auth/login]
   H --> I[Xác minh bcrypt và trạng thái tài khoản]
   I --> J[Đặt cookie HTTP-only cho khách hàng]
   B -->|Admin đăng nhập| K[POST /api/v1/auth/login]
   K --> L[Trả JWT]
   L --> M[Frontend admin lưu token trong sessionStorage]
+  B -->|Quên mật khẩu| N[POST /api/auth/forgot-password/send-otp]
+  N --> O[Nhận và xác minh OTP]
+  O --> P[POST /api/auth/forgot-password/reset]
+  P --> Q[Đặt mật khẩu mới]
 ```
 
 ### 7.2 Checkout đơn hàng thông thường
@@ -715,6 +756,7 @@ flowchart LR
 | FR-17 | Số liệu dashboard khớp trạng thái lưu; doanh thu được ghi rõ là tổng snapshot đơn/yêu cầu hoàn tất, không phải khoản đã thu. |
 | FR-18 | Phiên khách khác không đọc được hội thoại; lỗi PII/rate/quota không gọi Gemini; lỗi nhà cung cấp hiển thị an toàn. |
 | FR-19 | Ở kích thước mobile/desktop, biểu mẫu/danh sách chính vẫn dùng được và trạng thái tải/trống/lỗi/thành công được hiển thị. |
+| FR-20 | Email đăng ký chỉ tạo tài khoản sau xác minh OTP; OTP/token hết hạn, giới hạn gửi/thử và đặt lại mật khẩu hoạt động theo các quy tắc đã nêu. |
 
 ## 11. Ma trận truy vết yêu cầu
 
@@ -739,6 +781,7 @@ flowchart LR
 | FR-17 | UC-08 | BR-20 | Dashboard/báo cáo | `AdminDashboardPage`, `RevenueReportPage`, dashboard API | Đã triển khai; cách hiểu doanh thu còn chờ xác nhận |
 | FR-18 | UC-09 | BR-18, BR-19 | Chat AI | `ChatWidget`, `/api/ai/*`, Gemini provider | Có điều kiện; provider E2E chưa xác minh |
 | FR-19 | UC-01–UC-09 | — | Giao diện | React pages, shared primitives, CSS | Có mã nguồn; chưa xác minh trên thiết bị/accessibility |
+| FR-20 | UC-01, UC-10 | BR-21–BR-25 | OTP email/khôi phục mật khẩu | `RegisterPage`, `ForgotPasswordPage`, `otpService`, `/api/auth/*otp*` | Đã triển khai; gửi SMTP thật chưa xác minh |
 
 ## 12. Vấn đề đã biết và yêu cầu đang chờ
 
