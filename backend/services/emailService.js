@@ -56,47 +56,116 @@ const createSmtpTransporter = (smtpConfig) =>
         }
     });
 
+const sendWithGoogleAppsScript = async (
+    { url, secret, to, subject, text, html },
+    deps
+) => {
+    const fetchFn = deps.fetch || fetch;
+    const response = await fetchFn(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ secret, to, subject, text, html }),
+        signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) {
+        throw new EmailServiceError(
+            502,
+            `EMAIL_PROVIDER_HTTP_${response.status}`,
+            "Email provider rejected the send request."
+        );
+    }
+    let result;
+    try {
+        result = await response.json();
+    } catch {
+        throw new EmailServiceError(
+            502,
+            "EMAIL_PROVIDER_INVALID_RESPONSE",
+            "Email provider returned an invalid response."
+        );
+    }
+    if (result?.ok !== true) {
+        throw new EmailServiceError(
+            502,
+            "EMAIL_PROVIDER_SEND_FAILED",
+            "Email provider rejected the send request."
+        );
+    }
+};
+
 const sendOtpEmail = async (
     { to, code, purpose, expiresInMinutes = 5 },
     deps = {}
 ) => {
+    const provider = (process.env.EMAIL_PROVIDER || "smtp").trim().toLowerCase();
     const smtpConfig = deps.getConfig ? deps.getConfig() : getSmtpConfig();
+    const googleAppsScriptUrl = (process.env.GOOGLE_APPS_SCRIPT_URL || "").trim();
+    const googleAppsScriptSecret = (process.env.GOOGLE_APPS_SCRIPT_SECRET || "").trim();
 
-    if (!deps.transporter && (!smtpConfig.host || !smtpConfig.user || !smtpConfig.pass)) {
-        console.error(
-            "Email service configuration error: SMTP_HOST, SMTP_USER, and SMTP_PASS must be configured."
-        );
+    if (!["smtp", "google_apps_script"].includes(provider)) {
         throw new EmailServiceError(
             500,
-            "INTERNAL_ERROR",
-            "Không thể gửi email xác thực lúc này. Vui lòng thử lại sau."
+            "EMAIL_PROVIDER_UNSUPPORTED",
+            "EMAIL_PROVIDER must be smtp or google_apps_script."
+        );
+    }
+    if (
+        (provider === "smtp" &&
+            !deps.transporter &&
+            (!smtpConfig.host || !smtpConfig.user || !smtpConfig.pass)) ||
+        (provider === "google_apps_script" &&
+            (!googleAppsScriptUrl || !googleAppsScriptSecret))
+    ) {
+        console.error("Email service configuration error", { provider });
+        throw new EmailServiceError(
+            500,
+            "EMAIL_CONFIGURATION_ERROR",
+            "Email service is temporarily unavailable."
         );
     }
 
-    const transporter = deps.transporter || createSmtpTransporter(smtpConfig);
     const { subject, text, html } = buildOtpEmailContent({
         code,
         purpose,
         expiresInMinutes
     });
-
     try {
-        await transporter.sendMail({
-            from: smtpConfig.from || smtpConfig.user,
-            to,
-            subject,
-            text,
-            html
-        });
+        if (provider === "smtp") {
+            const transporter = deps.transporter || createSmtpTransporter(smtpConfig);
+            await transporter.sendMail({
+                from: smtpConfig.from || smtpConfig.user,
+                to,
+                subject,
+                text,
+                html
+            });
+        } else {
+            await sendWithGoogleAppsScript(
+                {
+                    url: googleAppsScriptUrl,
+                    secret: googleAppsScriptSecret,
+                    to,
+                    subject,
+                    text,
+                    html
+                },
+                deps
+            );
+        }
     } catch (error) {
-        console.error(
-            "Failed to send OTP email:",
-            error ? error.message : "Unknown SMTP error"
-        );
+        console.error("Failed to send OTP email", {
+            provider,
+            statusCode: error?.statusCode || null,
+            providerCode: error?.code || "UNKNOWN",
+            command: error?.command || "UNKNOWN"
+        });
+        if (error instanceof EmailServiceError) {
+            throw error;
+        }
         throw new EmailServiceError(
             500,
             "INTERNAL_ERROR",
-            "Không thể gửi email xác thực lúc này. Vui lòng thử lại sau."
+            "Email service is temporarily unavailable."
         );
     }
 };
