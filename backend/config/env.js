@@ -18,7 +18,10 @@ const getAuthConfig = () => ({
     jwtSecret: process.env.JWT_SECRET,
     customerTokenExpiresIn: process.env.JWT_EXPIRES_IN_CUSTOMER || "7d",
     adminTokenExpiresIn: process.env.JWT_EXPIRES_IN_ADMIN || "8h",
-    clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
+    clientUrl:
+        process.env.CORS_ORIGIN ||
+        process.env.CLIENT_URL ||
+        "http://localhost:5173",
     googleClientId: (process.env.GOOGLE_CLIENT_ID || "").trim(),
     isProduction: process.env.NODE_ENV === "production"
 });
@@ -36,7 +39,7 @@ const getSmtpConfig = () => {
               ? false
               : port === 465;
     const from =
-        (process.env.SMTP_FROM || "").trim() ||
+        (process.env.EMAIL_FROM || process.env.SMTP_FROM || "").trim() ||
         (user ? `Bloomify <${user}>` : "");
 
     return {
@@ -49,8 +52,19 @@ const getSmtpConfig = () => {
     };
 };
 
+const getEmailConfig = () => {
+    const provider = (process.env.EMAIL_PROVIDER || "smtp").trim().toLowerCase();
+    return {
+        provider,
+        from: (process.env.EMAIL_FROM || process.env.SMTP_FROM || "").trim(),
+        googleAppsScriptUrl: (process.env.GOOGLE_APPS_SCRIPT_URL || "").trim(),
+        googleAppsScriptSecret: (process.env.GOOGLE_APPS_SCRIPT_SECRET || "").trim()
+    };
+};
+
 module.exports = {
     validateEnv,
     getAuthConfig,
-    getSmtpConfig
+    getSmtpConfig,
+    getEmailConfig
 };

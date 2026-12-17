@@ -1,5 +1,5 @@
 const nodemailer = require("nodemailer");
-const { getSmtpConfig } = require("../config/env");
+const { getEmailConfig, getSmtpConfig } = require("../config/env");
 
 class EmailServiceError extends Error {
     constructor(statusCode, code, message) {
@@ -97,10 +97,15 @@ const sendOtpEmail = async (
     { to, code, purpose, expiresInMinutes = 5 },
     deps = {}
 ) => {
-    const provider = (process.env.EMAIL_PROVIDER || "smtp").trim().toLowerCase();
+    const emailConfig = deps.getEmailConfig
+        ? deps.getEmailConfig()
+        : getEmailConfig();
+    const provider = (deps.provider || emailConfig.provider || "smtp")
+        .trim()
+        .toLowerCase();
     const smtpConfig = deps.getConfig ? deps.getConfig() : getSmtpConfig();
-    const googleAppsScriptUrl = (process.env.GOOGLE_APPS_SCRIPT_URL || "").trim();
-    const googleAppsScriptSecret = (process.env.GOOGLE_APPS_SCRIPT_SECRET || "").trim();
+    const googleAppsScriptUrl = emailConfig.googleAppsScriptUrl || "";
+    const googleAppsScriptSecret = emailConfig.googleAppsScriptSecret || "";
 
     if (!["smtp", "google_apps_script"].includes(provider)) {
         throw new EmailServiceError(
