@@ -173,7 +173,11 @@ export default function RegisterPage() {
       }
       setSubmitError(
         responseData?.message ||
-          "Không thể gửi mã OTP lúc này. Vui lòng thử lại sau."
+          (error?.code === "ECONNABORTED"
+            ? "Máy chủ phản hồi quá lâu. Dịch vụ có thể đang khởi động; hãy thử gửi lại sau ít phút."
+            : error?.request
+              ? "Không kết nối được máy chủ để gửi OTP. Kiểm tra mạng rồi thử lại."
+              : "Không thể gửi mã OTP lúc này. Vui lòng thử lại sau.")
       );
     } finally {
       setIsSubmitting(false);

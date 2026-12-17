@@ -1,4 +1,5 @@
 const express = require("express");
+const crypto = require("crypto");
 const cors = require("cors");
 const path = require("path");
 require("./config/loadEnv");
@@ -36,6 +37,25 @@ const allowedOrigins = String(clientUrl || "")
     .filter(Boolean);
 
 const app = express();
+
+// Give OTP requests a safe correlation id without logging email addresses,
+// request bodies, OTP values, cookies, or credentials.
+app.use((req, res, next) => {
+    const requestId = crypto.randomUUID();
+    const startedAt = Date.now();
+    req.requestId = requestId;
+    if (req.path === "/api/auth/register/send-otp") {
+        console.info("OTP request received", { requestId, method: req.method });
+        res.on("finish", () => {
+            console.info("OTP response sent", {
+                requestId,
+                statusCode: res.statusCode,
+                durationMs: Date.now() - startedAt
+            });
+        });
+    }
+    next();
+});
 
 app.use(
     cors({

@@ -136,6 +136,7 @@ const createAndSendOtp = async ({ email, purpose, deps = {} }) => {
     const OtpCodeModel = deps.OtpCodeModel || OtpCode;
     const sendEmailFn = deps.sendOtpEmailFn || sendOtpEmail;
     const now = deps.now ? deps.now() : new Date();
+    const requestId = deps.requestId || "unknown";
 
     await OtpCodeModel.updateMany(
         {
@@ -153,6 +154,7 @@ const createAndSendOtp = async ({ email, purpose, deps = {} }) => {
     const codeSalt = crypto.randomBytes(16).toString("hex");
     const codeHash = hashOtpCode(code, codeSalt);
 
+    console.info("OTP database record creation started", { requestId });
     const otpDoc = await OtpCodeModel.create({
         email,
         purpose,
@@ -164,7 +166,9 @@ const createAndSendOtp = async ({ email, purpose, deps = {} }) => {
         cleanupAt: new Date(now.getTime() + CLEANUP_TTL_SECONDS * 1000),
         createdAt: now
     });
+    console.info("OTP database record creation completed", { requestId });
 
+    console.info("OTP email provider send started", { requestId, purpose });
     try {
         await sendEmailFn({
             to: email,
@@ -172,7 +176,9 @@ const createAndSendOtp = async ({ email, purpose, deps = {} }) => {
             purpose,
             expiresInMinutes: OTP_TTL_SECONDS / 60
         });
+        console.info("OTP email provider send completed", { requestId, purpose });
     } catch (_error) {
+        console.error("OTP email provider send failed", { requestId, purpose });
         await OtpCodeModel.deleteOne({ _id: otpDoc._id });
         throw new OtpServiceError(
             500,
@@ -306,12 +312,16 @@ const consumeActionToken = async ({ email, token, purpose, deps = {} }) => {
 };
 
 const sendRegisterOtp = async ({ email } = {}, deps = {}) => {
+    const requestId = deps.requestId || "unknown";
+    console.info("OTP email validation started", { requestId });
     const normalizedEmail = assertValidEmail(email);
     const UserModel = deps.UserModel || User;
     const OtpCodeModel = deps.OtpCodeModel || OtpCode;
     const now = deps.now ? deps.now() : new Date();
 
+    console.info("OTP database email lookup started", { requestId });
     const existingUser = await UserModel.findOne({ email: normalizedEmail });
+    console.info("OTP database email lookup completed", { requestId });
     if (existingUser) {
         throw new OtpServiceError(
             409,
@@ -325,12 +335,14 @@ const sendRegisterOtp = async ({ email } = {}, deps = {}) => {
         );
     }
 
+    console.info("OTP database rate-limit check started", { requestId });
     await enforceSendRateLimit({
         OtpCodeModel,
         email: normalizedEmail,
         purpose: "REGISTER",
         now
     });
+    console.info("OTP database rate-limit check completed", { requestId });
 
     await createAndSendOtp({
         email: normalizedEmail,

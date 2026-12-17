@@ -420,12 +420,17 @@ const logout = (req, res) => {
     });
 };
 
-const handleOtpRequest = async (res, actionFn) => {
+const handleOtpRequest = async (res, actionFn, requestId = "unknown") => {
     try {
         const result = await actionFn();
         return res.status(200).json(result);
     } catch (error) {
         if (error instanceof OtpServiceError) {
+            console.warn("OTP request rejected", {
+                requestId,
+                code: error.code,
+                statusCode: error.statusCode
+            });
             return sendErrorResponse(
                 res,
                 error.statusCode,
@@ -437,7 +442,7 @@ const handleOtpRequest = async (res, actionFn) => {
 
         console.error(
             "OTP auth error:",
-            error ? error.message : "Unknown error"
+            { requestId, message: error ? error.message : "Unknown error" }
         );
         return sendErrorResponse(
             res,
@@ -449,8 +454,14 @@ const handleOtpRequest = async (res, actionFn) => {
 };
 
 const sendRegisterOtpHandler = (req, res) =>
-    handleOtpRequest(res, () =>
-        sendRegisterOtp({ email: req.body?.email })
+    handleOtpRequest(
+        res,
+        () =>
+            sendRegisterOtp(
+                { email: req.body?.email },
+                { requestId: req.requestId }
+            ),
+        req.requestId
     );
 
 const verifyRegisterOtpHandler = (req, res) =>

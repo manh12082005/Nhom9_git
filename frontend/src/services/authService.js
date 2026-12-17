@@ -12,7 +12,9 @@ export async function registerCustomer(payload) {
 }
 
 export async function sendRegisterOtp(email) {
-  return (await authClient.post('/register/send-otp', { email })).data
+  return (
+    await authClient.post('/register/send-otp', { email }, { timeout: 65000 })
+  ).data
 }
 
 export async function verifyRegisterOtp({ email, otp }) {
