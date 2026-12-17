@@ -27,10 +27,15 @@ const aiGuestSessionMiddleware = (req, res, next) => {
             `${COOKIE_NAME}=${encodeURIComponent(sessionId)}`,
             "Path=/api/ai",
             `Max-Age=${SESSION_TTL_SECONDS}`,
-            "HttpOnly",
-            "SameSite=Lax"
+            "HttpOnly"
         ];
-        if (process.env.NODE_ENV === "production") attributes.push("Secure");
+        if (process.env.NODE_ENV === "production") {
+            // The Vercel frontend and Render API are cross-site in production.
+            // Lax cookies are omitted from credentialed cross-site fetch requests.
+            attributes.push("SameSite=None", "Secure");
+        } else {
+            attributes.push("SameSite=Lax");
+        }
         res.append("Set-Cookie", attributes.join("; "));
     }
 
