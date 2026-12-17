@@ -6,17 +6,23 @@ const { containsPersonalInformation } = require("../utils/aiPrivacy");
 const { getAiLimits, reserveAiBudget } = require("./aiUsageService");
 const { getLlmProvider } = require("./llmProvider");
 const { LlmProviderError } = require("./providers/geminiFreeProvider");
+const {
+    formatCatalogContext,
+    getAiProductRecommendations,
+    parseCatalogRequest
+} = require("./aiCatalogService");
 
 const IDLE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_CONTEXT_MESSAGES = 10;
 const SYSTEM_INSTRUCTION = [
     "Bạn là Bloomify AI, trợ lý trò chuyện thân thiện của cửa hàng hoa Bloomify.",
     "Trả lời bằng tiếng Việt, ngắn gọn, lịch sự và hữu ích.",
-    "Trong giai đoạn này bạn chỉ trò chuyện tổng quát; bạn chưa có công cụ tra cứu catalog, giá, khả dụng, nhà cung cấp, báo giá, đơn hàng hoặc liên hệ shop.",
-    "Không khẳng định đã tra sản phẩm, giá, tồn kho, đặt hàng, tạo yêu cầu hoặc gửi tin cho shop.",
+    "Khi tin nhắn có yêu cầu tìm/gợi ý sản phẩm theo dịp hoặc ngân sách, hãy sử dụng kết quả catalog được đính kèm trong chỉ dẫn hệ thống của lượt hiện tại.",
+    "Chỉ nêu tên, giá và danh mục có trong kết quả catalog; không tự bịa sản phẩm, giá, tồn kho hoặc chính sách. Danh sách catalog chỉ xác nhận sản phẩm đang được niêm yết, không xác nhận số lượng tồn kho thực tế.",
+    "Nếu chỉ dẫn hệ thống báo không có sản phẩm khớp, hãy nói rõ chưa tìm thấy mẫu phù hợp và hỏi khách có muốn đổi dịp hoặc ngân sách. Nếu catalog không truy cập được, hãy nói chưa tra cứu được lúc này; không khẳng định là không có mẫu.",
+    "Không khẳng định đã đặt hàng, tạo yêu cầu hoặc gửi tin cho shop.",
     "Không yêu cầu khách gửi tên, email, số điện thoại, địa chỉ, thông tin thanh toán, mật khẩu hoặc mã xác thực.",
-    "Nếu khách cần đặt hoa riêng hoặc cần xác nhận thông tin sản phẩm, hãy hướng dẫn họ liên hệ trực tiếp với shop.",
-    "Không tự bịa thông tin thực tế, giá, tồn kho hoặc chính sách của Bloomify."
+    "Với yêu cầu đặt hoa riêng, hướng dẫn khách dùng chức năng đặt hoa theo yêu cầu trên website."
 ].join("\n");
 
 class AiChatError extends Error {
@@ -48,6 +54,7 @@ const serializeMessage = (message) => ({
     id: String(message._id),
     role: message.role,
     content: message.content,
+    recommendationProductIds: (message.recommendationProductIds || []).map(String),
     createdAt: message.createdAt
 });
 
@@ -227,10 +234,24 @@ const sendMessage = async ({ conversationId, guestSessionHash, body }) => {
         }).sort({ sequence: -1 }).limit(MAX_CONTEXT_MESSAGES).lean();
         const context = truncateContext(previousMessages, limits.contextCharacters - content.length);
         const providerMessages = [...context, { role: "USER", content }];
+        let systemInstruction = SYSTEM_INSTRUCTION;
+        let recommendationProductIds = [];
+        const catalogRequest = parseCatalogRequest(content);
+        if (catalogRequest) {
+            diagnosticStage = "catalog_lookup";
+            try {
+                const products = await getAiProductRecommendations(catalogRequest);
+                recommendationProductIds = products.map((product) => product.id);
+                systemInstruction = `${SYSTEM_INSTRUCTION}\n\n${formatCatalogContext({ request: catalogRequest, products })}`;
+            } catch (_error) {
+                systemInstruction = `${SYSTEM_INSTRUCTION}\n\nKhông truy cập được catalog ở lượt này. Nói rõ chưa thể kiểm tra sản phẩm và giá hiện tại; không tự đưa ra mẫu hoặc mức giá.`;
+                console.error("AI product catalog lookup failed");
+            }
+        }
         // UTF-8 byte count is a conservative token upper bound for the text
         // payload; character count materially underestimates Vietnamese input.
         const estimatedTokens = Buffer.byteLength(
-            `${SYSTEM_INSTRUCTION}${providerMessages.map((item) => item.content).join("")}`,
+            `${systemInstruction}${providerMessages.map((item) => item.content).join("")}`,
             "utf8"
         ) + limits.outputTokens;
 
@@ -240,7 +261,7 @@ const sendMessage = async ({ conversationId, guestSessionHash, body }) => {
 
         diagnosticStage = "provider_request";
         const providerResult = await getLlmProvider().generate({
-            systemInstruction: SYSTEM_INSTRUCTION,
+            systemInstruction,
             messages: providerMessages,
             maxOutputTokens: limits.outputTokens,
             timeoutMs: 15000
@@ -286,6 +307,7 @@ const sendMessage = async ({ conversationId, guestSessionHash, body }) => {
                         sequence: userSequence + 1,
                         role: "ASSISTANT",
                         content: safeAssistantContent,
+                        recommendationProductIds,
                         replyTo: null,
                         expiresAt
                     }

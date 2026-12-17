@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   createConversation,
   fetchConversationMessages,
   getChatError,
   sendConversationMessage,
 } from "../../services/aiChatService";
+import { getProductDetail, getProductImageUrl } from "../../services/productService";
 import "./ChatWidget.css";
 
 const STORAGE_KEY = "bloomify.ai.conversation";
@@ -44,6 +46,55 @@ function ContactShopAction() {
     >
       Liên hệ shop
     </a>
+  );
+}
+
+function RecommendedProducts({ productIds = [] }) {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(productIds.length > 0);
+  const productIdsKey = productIds.join("|");
+
+  useEffect(() => {
+    const ids = productIdsKey ? productIdsKey.split("|") : [];
+    if (!ids.length) {
+      setProducts([]);
+      setLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    setLoading(true);
+    Promise.all(ids.map((id) => getProductDetail(id).catch(() => null)))
+      .then((results) => {
+        if (active) setProducts(results.filter(Boolean));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [productIdsKey]);
+
+  if (!productIdsKey) return null;
+  if (loading) return <p className="bloomify-ai-product-loading" role="status">Đang tải ảnh hoa gợi ý…</p>;
+  if (!products.length) return null;
+
+  return (
+    <div className="bloomify-ai-product-list" aria-label="Sản phẩm Bloomify AI gợi ý">
+      {products.map((product) => (
+        <Link className="bloomify-ai-product" to={`/products/${product._id}`} key={product._id}>
+          {product.image ? (
+            <img src={getProductImageUrl(product.image)} alt="" loading="lazy" />
+          ) : (
+            <span className="bloomify-ai-product-placeholder" aria-hidden="true" />
+          )}
+          <span className="bloomify-ai-product-copy">
+            <strong>{product.name}</strong>
+            <small>{Number(product.price).toLocaleString("vi-VN")} đ</small>
+          </span>
+          <span className="bloomify-ai-product-arrow" aria-hidden="true">↗</span>
+        </Link>
+      ))}
+    </div>
   );
 }
 
@@ -219,6 +270,7 @@ export default function ChatWidget() {
                 key={message.id}
               >
                 <p>{message.content}</p>
+                <RecommendedProducts productIds={message.recommendationProductIds} />
                 {message.showContact ? <ContactShopAction /> : null}
                 {message.isError && retryRequest ? (
                   <button className="bloomify-ai-retry" type="button" onClick={retry} disabled={isSending}>

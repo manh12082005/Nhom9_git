@@ -10,6 +10,10 @@ const chatMessageSchema = new mongoose.Schema(
         sequence: { type: Number, required: true, min: 1 },
         role: { type: String, enum: ["USER", "ASSISTANT"], required: true },
         content: { type: String, required: true, maxlength: 8000 },
+        recommendationProductIds: {
+            type: [{ type: mongoose.Schema.Types.ObjectId, ref: "Product" }],
+            default: []
+        },
         clientMessageId: { type: String, default: null, maxlength: 80 },
         replyTo: { type: mongoose.Schema.Types.ObjectId, ref: "ChatMessage", default: null },
         expiresAt: { type: Date, required: true }
