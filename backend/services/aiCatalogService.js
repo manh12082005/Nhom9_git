@@ -1,6 +1,5 @@
 const Category = require("../models/Category");
-const Product = require("../models/Product");
-const { isPubliclyVisible } = require("./productService");
+const { getPublicCatalog } = require("./productService");
 
 const normalizeText = (value) => String(value || "")
     .normalize("NFD")
@@ -43,46 +42,36 @@ const parseCatalogRequest = (message) => {
 };
 
 const getAiProductRecommendations = async ({ occasion, maxPrice, limit = 5 }) => {
-    const categories = await Category.find({ status: { $in: ["Active", "ACTIVE"] } })
-        .select("_id name parentCategory status")
-        .lean();
-    const activeCategoryIds = new Set(categories.map((category) => String(category._id)));
-    const visibleCategories = categories.filter((category) => (
-        !category.parentCategory || activeCategoryIds.has(String(category.parentCategory))
-    ));
-    const visibleCategoryIds = visibleCategories.map((category) => category._id);
-    if (visibleCategoryIds.length === 0) return [];
+    let categoryId;
+    if (occasion) {
+        const categories = await Category.find({ status: { $in: ["Active", "ACTIVE"] } })
+            .select("_id name")
+            .lean();
+        categoryId = categories.find((category) => (
+            normalizeText(category.name).includes(occasion.key)
+        ))?._id;
+    }
 
-    const query = {
-        status: "Available",
-        availability: { $ne: "UNAVAILABLE" },
-        category: { $in: visibleCategoryIds }
-    };
-    if (maxPrice !== null) query.price = { $lte: maxPrice };
-
-    const products = await Product.find(query)
-        .select("_id name price description category")
-        .populate({
-            path: "category",
-            select: "name status parentCategory",
-            populate: { path: "parentCategory", select: "name status" }
-        })
-        .sort({ price: 1, _id: 1 })
-        .limit(100)
-        .lean();
-
-    const normalizedOccasion = occasion?.key;
-    return products
-        .filter(isPubliclyVisible)
+    // Reuse the same visibility and category rules as the storefront so AI
+    // suggestions cannot drift from products customers can actually see.
+    const catalog = await getPublicCatalog({
+        categoryId,
+        sort: "price_asc",
+        page: 1,
+        limit: 12,
+        includeDescription: true
+    });
+    return catalog.items
+        .filter((product) => maxPrice === null || product.price <= maxPrice)
         .filter((product) => {
-            if (!normalizedOccasion) return true;
+            if (!occasion || categoryId) return true;
             const searchableText = normalizeText([
                 product.name,
                 product.description,
                 product.category?.name,
                 product.category?.parentCategory?.name
             ].join(" "));
-            return searchableText.includes(normalizedOccasion);
+            return searchableText.includes(occasion.key);
         })
         .slice(0, limit)
         .map((product) => ({
