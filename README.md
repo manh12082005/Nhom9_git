@@ -12,7 +12,7 @@ Bloomify là website bán hoa trực tuyến. Khách có thể tìm và xem sả
 ## Yêu cầu trước khi cài đặt
 
 - Git
-- Node.js **20.19 trở lên** (hoặc **22.12 trở lên**) và npm
+- Node.js **22.12 trở lên trong nhánh 22.x** và npm (cả frontend/backend khai báo `^22.12.0`)
 - MongoDB replica set local đang chạy, hoặc một MongoDB Atlas cluster có thể truy cập từ máy của bạn. Checkout và lưu tin nhắn AI dùng transaction, nên MongoDB standalone không hỗ trợ đầy đủ các luồng này.
 
 Frontend dùng Vite 8; các phiên bản Node thấp hơn yêu cầu trên có thể không chạy được.
@@ -73,7 +73,7 @@ Sao chép kết quả vào `JWT_SECRET`. Không dùng ví dụ ở trên làm se
 
 `backend/.env.example` liệt kê các cấu hình tùy chọn khác. Google Sign-In cần cùng một Google Client ID ở `GOOGLE_CLIENT_ID` trong backend và `VITE_GOOGLE_CLIENT_ID` trong frontend. Tính năng chat AI cần `GEMINI_API_KEY`; các thiết lập giới hạn sử dụng có thể giữ mặc định.
 
-> **Lưu ý về SMTP:** `backend/.env.example` có sẵn các biến `SMTP_*` làm cấu hình mẫu, nhưng mã nguồn hiện chưa có chức năng gửi email sử dụng các biến này. Điền chúng sẽ chưa bật email xác nhận, thông báo đơn hàng hoặc email nào khác.
+> **Lưu ý về email OTP:** Đăng ký và đặt lại mật khẩu hỗ trợ gửi OTP qua Google Apps Script HTTPS hoặc SMTP Gmail. Mẫu `backend/.env.example` chọn `EMAIL_PROVIDER=google_apps_script`; cần điền `GOOGLE_APPS_SCRIPT_URL` và `GOOGLE_APPS_SCRIPT_SECRET`. Secret phải trùng với thuộc tính `SCRIPT_SHARED_SECRET` trong Apps Script. Muốn dùng SMTP, đặt `EMAIL_PROVIDER=smtp` và cấu hình `SMTP_USER`, `SMTP_PASS`; Gmail cần mật khẩu ứng dụng. Hướng dẫn Apps Script chi tiết ở [backend/scripts/GOOGLE_APPS_SCRIPT.md](backend/scripts/GOOGLE_APPS_SCRIPT.md).
 
 Mở `frontend/.env` và dùng các URL mặc định cho chạy local:
 
@@ -91,10 +91,11 @@ Nếu backend chạy ở host hoặc port khác, cập nhật cả hai URL cho k
 | `backend/.env` | `PORT`, `NODE_ENV` | Cổng API và chế độ chạy backend. |
 | `backend/.env` | `MONGODB_URI`, `MONGODB_DNS_SERVERS` | Kết nối MongoDB và DNS tùy chọn cho Atlas. |
 | `backend/.env` | `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_EXPIRES_IN_CUSTOMER`, `JWT_EXPIRES_IN_ADMIN` | Ký JWT và thời hạn phiên. `JWT_EXPIRES_IN` dùng cho endpoint đăng nhập versioned; hai biến theo role dùng cho phiên khách/admin chính. |
-| `backend/.env` | `CLIENT_URL` | Origin frontend được Express cho phép qua CORS và kiểm tra origin. Có thể khai báo nhiều origin, phân cách bằng dấu phẩy. |
+| `backend/.env` | `CLIENT_URL`, `CORS_ORIGIN` | Origin frontend được Express cho phép qua CORS và kiểm tra origin. `CORS_ORIGIN` được ưu tiên; có thể khai báo nhiều origin, phân cách bằng dấu phẩy. |
 | `backend/.env` | `GOOGLE_CLIENT_ID` | Backend xác minh Google ID token. |
 | `backend/.env` | `GEMINI_API_KEY`, `AI_CHAT_MAX_*` | Khóa Gemini và giới hạn sử dụng AI phía server. Giới hạn chỉ có thể thấp hơn hoặc bằng ngưỡng cứng trong code. |
-| `backend/.env` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Có trong file mẫu nhưng hiện chưa được đọc/sử dụng trong mã nguồn; cấu hình các biến này chưa bật chức năng gửi email. |
+| `backend/.env` | `EMAIL_PROVIDER`, `GOOGLE_APPS_SCRIPT_URL`, `GOOGLE_APPS_SCRIPT_SECRET` | Chọn `google_apps_script` để gửi OTP qua HTTPS; secret backend phải khớp với `SCRIPT_SHARED_SECRET` trong Apps Script. |
+| `backend/.env` | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Cấu hình gửi OTP qua Gmail SMTP khi `EMAIL_PROVIDER=smtp`. Dùng mật khẩu ứng dụng Gmail. |
 | `frontend/.env` | `VITE_API_URL`, `VITE_API_BASE_URL` | URL backend dùng cho API legacy/root và API `/api/v1`. |
 | `frontend/.env` | `VITE_GOOGLE_CLIENT_ID` | Google OAuth client ID công khai cần cho Google Sign-In trong trình duyệt; đặt cùng client ID với backend. Đây không phải client secret. |
 | `frontend/.env` | `VITE_SHOP_CONTACT_URL` | Địa chỉ liên hệ công khai do chủ cửa hàng xác nhận, dùng trong giao diện chat. |
@@ -149,6 +150,34 @@ npm run dev
 ```
 
 Vite sẽ in địa chỉ frontend trong terminal. Backend chỉ khởi động sau khi kết nối MongoDB thành công. Nếu đổi mạng và Atlas báo lỗi DNS hoặc kết nối, kiểm tra Network Access của Atlas và khả năng truy cập MongoDB từ mạng mới.
+
+## Deploy Vercel và Render
+
+Frontend hiện được cấu hình cho Vercel trong `frontend/vercel.json`; backend là Express service riêng. Cần đặt URL backend vào frontend và cho backend biết origin Vercel để API/cookie hoạt động xuyên domain.
+
+### Vercel
+
+- Root Directory: `frontend`
+- Build Command: `npm run build`
+- Output Directory: `dist`
+- Environment Variables:
+  - `VITE_API_URL=https://<backend-render-domain>`
+  - `VITE_API_BASE_URL=https://<backend-render-domain>/api/v1`
+  - `VITE_GOOGLE_CLIENT_ID` nếu bật Google Sign-In
+
+Thay `<backend-render-domain>` bằng domain backend Render thật, không thêm dấu `/` ở cuối URL gốc.
+
+### Render
+
+- Root Directory: `backend`
+- Build Command: `npm ci`
+- Start Command: `npm start`
+- Dùng Node.js `22.x` phiên bản `22.12` trở lên.
+- Environment Variables tối thiểu: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET` (ít nhất 32 byte) và `CORS_ORIGIN=https://bloomifyflower.vercel.app`. `CORS_ORIGIN` được ưu tiên hơn `CLIENT_URL`.
+- Để bật chat AI, đặt `GEMINI_API_KEY`.
+- Để gửi OTP theo cấu hình hiện tại, đặt `EMAIL_PROVIDER=google_apps_script`, `GOOGLE_APPS_SCRIPT_URL` và `GOOGLE_APPS_SCRIPT_SECRET`. Secret phải trùng với `SCRIPT_SHARED_SECRET` trong Apps Script. Xem [hướng dẫn Google Apps Script](backend/scripts/GOOGLE_APPS_SCRIPT.md). Nếu chọn SMTP, đặt `EMAIL_PROVIDER=smtp` cùng các biến `SMTP_*` cần thiết.
+
+Sau khi thay đổi environment variables, deploy/restart service để backend nạp cấu hình mới. Không đưa secret vào frontend hoặc Git.
 
 ## Lệnh hữu ích
 
